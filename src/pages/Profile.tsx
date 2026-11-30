@@ -61,10 +61,7 @@ const Profile = () => {
   // chrome and edit dialog.
   return (
     <StoryAppLayout
-      kicker="Your shelf"
-      title="Everything"
-      accent="you have poured."
-      lede="Every score you have left, and what it adds up to."
+      title="Everything you have poured."
       width="wide"
     >
       <ProfileContent {...profileProps} ratings={milkTests} />

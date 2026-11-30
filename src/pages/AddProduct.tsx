@@ -97,10 +97,7 @@ const AddProduct = () => {
 
   return (
     <StoryAppLayout
-      kicker="New to the board"
-      title={editProductId ? "Fix this" : "Add a"}
-      accent={editProductId ? "carton." : "carton."}
-      lede="Not on the board yet? Put it there, then rate it."
+      title={editProductId ? "Fix this carton." : "Add a carton."}
       back={{ to: "/add", label: "Back to rating" }}
     >
       <div className="story-hairline rounded-3xl bg-white p-5 md:p-7">
