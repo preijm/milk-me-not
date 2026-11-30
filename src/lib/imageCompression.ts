@@ -118,7 +118,7 @@ const renderJpeg = async (file: File, name: string, opts: RenderOptions): Promis
   let canvas = document.createElement("canvas");
   canvas.width = sourceWidth;
   canvas.height = sourceHeight;
-  let ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not get a canvas context");
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(source, 0, 0);
@@ -134,7 +134,6 @@ const renderJpeg = async (file: File, name: string, opts: RenderOptions): Promis
     nextCtx.imageSmoothingQuality = "high";
     nextCtx.drawImage(canvas, 0, 0, next.width, next.height);
     canvas = next;
-    ctx = nextCtx;
     width = next.width;
     height = next.height;
   }

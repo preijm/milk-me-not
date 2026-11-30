@@ -15,8 +15,15 @@ Object.defineProperty(window, "matchMedia", {
   }),
 });
 
-// Mock ResizeObserver for components that use it
+// Mock ResizeObserver for components that use it. The constructor takes the
+// callback like the real one does: CodeQL resolves `new ResizeObserver(cb)` in
+// app code to this class, and a no-argument mock reads as a superfluous
+// argument there (code-scanning alert #134 on PhotoRail.tsx).
 global.ResizeObserver = class ResizeObserver {
+  callback: ResizeObserverCallback;
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback;
+  }
   observe() {}
   unobserve() {}
   disconnect() {}
