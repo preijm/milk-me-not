@@ -217,8 +217,11 @@ export const StoryHeader = ({
         />
         <div
           className={cn(
-            "absolute inset-y-0 right-0 flex w-[86%] max-w-sm flex-col bg-story-cream shadow-[-30px_0_70px_rgba(27,36,33,0.25)] transition-transform duration-250 ease-out",
-            open ? "translate-x-0" : "translate-x-full",
+            "absolute inset-y-0 right-0 flex w-[86%] max-w-sm flex-col bg-story-cream transition-transform duration-250 ease-out",
+            // The shadow only while open. Closed, the panel sits just off the right
+            // edge and a 70px blur reaches back onto the page — a grey smear down
+            // the right side of every public page on a phone.
+            open ? "translate-x-0 shadow-[-30px_0_70px_rgba(27,36,33,0.25)]" : "translate-x-full",
           )}
         >
           <div className="flex h-16 items-center justify-between px-5">
