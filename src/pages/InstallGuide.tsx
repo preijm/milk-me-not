@@ -14,7 +14,7 @@ import {
   StoryLayout,
   StoryLinkButton,
 } from "@/components/story";
-import { CircleCheckBig, Compass, Download, Globe, Share, Smartphone, SquarePlus } from "lucide-react";
+import { CircleCheckBig, Compass, Download, Globe, Share, SquarePlus } from "lucide-react";
 import { FaAndroid, FaApple } from "react-icons/fa";
 
 /**
@@ -190,38 +190,21 @@ const InstallGuide = () => {
         </section>
       </Band>
 
-      {/* ── Old app + help ───────────────────────────────────────────── */}
-      <Band ground="cream-2" size="lg">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {/* People who sideloaded the old Android APK from this page. It
-              loads the live site, so it keeps working; nothing forces a move. */}
-          <StoryCard className="story-lift p-7">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-story-green-wash text-story-green-dark">
-              <Smartphone className="h-6 w-6" strokeWidth={2.2} aria-hidden />
-            </span>
-            <h3 className="story-serif mt-4 text-[1.25rem] font-bold text-story-ink">
-              Installed our Android app before?
-            </h3>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-story-muted">
-              It keeps working: it opens the same live site. You can keep it, or remove it and add the home-screen
-              version instead. Your ratings live in your account, not on the phone.
-            </p>
-          </StoryCard>
-
-          <StoryCard className="story-lift p-7">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-story-green-wash text-story-green-dark">
-              <CircleCheckBig className="h-6 w-6" strokeWidth={2.2} aria-hidden />
-            </span>
-            <h3 className="story-serif mt-4 text-[1.25rem] font-bold text-story-ink">Still stuck?</h3>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-story-muted">
-              Tell us which phone and browser you're on, and where it stopped. We'll sort it out.
-            </p>
-            <StoryLinkButton to="/contact" tone="outline" size="md" className="mt-5">
-              Contact support
-              <ArrowRight />
-            </StoryLinkButton>
-          </StoryCard>
-        </div>
+      {/* ── Help ─────────────────────────────────────────────────────── */}
+      <Band ground="cream-2" size="lg" width="prose">
+        <StoryCard className="story-lift p-7">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-story-green-wash text-story-green-dark">
+            <CircleCheckBig className="h-6 w-6" strokeWidth={2.2} aria-hidden />
+          </span>
+          <h3 className="story-serif mt-4 text-[1.25rem] font-bold text-story-ink">Still stuck?</h3>
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-story-muted">
+            Tell us which phone and browser you're on, and where it stopped. We'll sort it out.
+          </p>
+          <StoryLinkButton to="/contact" tone="outline" size="md" className="mt-5">
+            Contact support
+            <ArrowRight />
+          </StoryLinkButton>
+        </StoryCard>
       </Band>
     </StoryLayout>
   );
