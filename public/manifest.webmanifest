@@ -3,7 +3,7 @@
   "name": "Milk Me Not",
   "short_name": "Milk Me Not",
   "description": "Discover and rate plant-based milks. Real reviews from a community obsessed with taste.",
-  "start_url": "/",
+  "start_url": "/feed",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#00bf63",

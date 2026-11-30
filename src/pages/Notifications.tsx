@@ -6,16 +6,7 @@ const Notifications = () => {
   const { notifications, unreadCount, markAllAsRead } = useNotifications();
 
   return (
-    <StoryAppLayout
-      kicker="Your inbox"
-      title="Who replied,"
-      accent="who agreed."
-      lede={
-        unreadCount > 0
-          ? `${unreadCount} thing${unreadCount === 1 ? "" : "s"} you have not read yet.`
-          : "Replies, likes and news about the milks you rated."
-      }
-    >
+    <StoryAppLayout title="Who replied, who agreed.">
       <div className="story-hairline overflow-hidden rounded-3xl bg-white">
         {notifications.length > 0 && unreadCount > 0 && (
           <div className="flex justify-end border-b border-story-ink/[0.07] px-5 py-3">

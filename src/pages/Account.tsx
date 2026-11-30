@@ -51,12 +51,7 @@ const Account = () => {
   };
 
   return (
-    <StoryAppLayout
-      compact
-      kicker="Your account"
-      title="Settings"
-      lede="Your name, where you shop, your password, what reaches you, and where to find help."
-    >
+    <StoryAppLayout title="Settings">
       <div className="space-y-4">
         <Section title="You" hint="How you appear on every rating you leave.">
           <ProfileSettings />

@@ -25,16 +25,12 @@ const Index = () => {
   const isEditMode = !!location.state?.editTest;
 
   return (
-    <StoryAppLayout
-      kicker={isEditMode ? "Editing your rating" : "One carton, one score"}
-      title={isEditMode ? "Changed" : "Moo-ment"}
-      accent={isEditMode ? "your mind?" : "of truth."}
-      lede={
-        isEditMode
-          ? "Update what you said about this carton."
-          : "Honest beats generous. Takes about a minute."
-      }
-    >
+    // No title for a new rating: the form is only reached by pressing Rate, so
+    // it opens on the product search. Editing keeps one line, because the same
+    // form otherwise gives no sign of which mode it is in.
+    <StoryAppLayout title={isEditMode ? "Editing your rating" : undefined}>
+      {/* Still a page heading for screen readers and the document outline. */}
+      {!isEditMode && <h1 className="sr-only">Rate a milk</h1>}
       <AddMilkTest />
     </StoryAppLayout>
   );
