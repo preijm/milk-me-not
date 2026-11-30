@@ -22,7 +22,7 @@ export const PictureCapture: React.FC<PictureCaptureProps> = ({
 }) => {
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   
-  const { hasCameraSupport, isNativeApp, isSamsungBrowser, isMobile } = useCameraCapabilities();
+  const { hasCameraSupport, isSamsungBrowser, isMobile } = useCameraCapabilities();
   
   const {
     fileInputRef,
@@ -36,7 +36,6 @@ export const PictureCapture: React.FC<PictureCaptureProps> = ({
   } = useCameraOperations({
     setPicture,
     setPicturePreview,
-    isNativeApp,
     isSamsungBrowser,
     isMobile
   });
@@ -102,7 +101,6 @@ export const PictureCapture: React.FC<PictureCaptureProps> = ({
             <CameraOptions
               onTakePhoto={handleTakePhoto}
               onChooseFromGallery={handleChooseFromGallery}
-              isNativeApp={isNativeApp}
               hasCameraSupport={hasCameraSupport}
             />
           </div>

@@ -17,8 +17,6 @@ const base: VersionCheckResult = {
   hasUpdate: true,
   publishedIsNewer: false,
   isMajor: false,
-  requiresApkUpdate: false,
-  isNative: false,
   showUpdateNotice: true,
   dismissUpdate: () => {},
   recheckVersion: async () => {},
@@ -40,9 +38,9 @@ describe("UpdateBanner", () => {
   });
 
   it("offers the update when only the build has moved on", () => {
-    // The app_versions table carries release notes and the native APK rule,
-    // not the answer to "is this tab behind". Requiring a row here meant a
-    // correctly detected new deploy rendered nothing at all.
+    // The app_versions table carries release notes, not the answer to "is
+    // this tab behind". Requiring a row here meant a correctly detected new
+    // deploy rendered nothing at all.
     render(<UpdateBanner />);
     expect(screen.getByText("New version")).toBeInTheDocument();
     expect(screen.getByText(/fresher one of these/)).toBeInTheDocument();

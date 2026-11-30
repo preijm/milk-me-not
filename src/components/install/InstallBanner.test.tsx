@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { DISMISS_KEY } from "@/lib/installPrompt";
 
-const version = vi.hoisted(() => ({ showUpdateNotice: false, isNative: false }));
+const version = vi.hoisted(() => ({ showUpdateNotice: false }));
 vi.mock("@/contexts/VersionContext", () => ({ useVersion: () => version }));
 
 const { InstallBanner } = await import("./InstallBanner");
@@ -38,7 +38,6 @@ describe("InstallBanner", () => {
   beforeEach(() => {
     localStorage.removeItem(DISMISS_KEY);
     version.showUpdateNotice = false;
-    version.isNative = false;
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -104,13 +103,6 @@ describe("InstallBanner", () => {
   it("stays away while the update banner is up", () => {
     setUserAgent(IPHONE);
     version.showUpdateNotice = true;
-    render(<InstallBanner />);
-    expect(screen.queryByText(HEADLINE)).toBeNull();
-  });
-
-  it("stays away inside the native app", () => {
-    setUserAgent(IPHONE);
-    version.isNative = true;
     render(<InstallBanner />);
     expect(screen.queryByText(HEADLINE)).toBeNull();
   });

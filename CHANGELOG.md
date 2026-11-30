@@ -38,6 +38,7 @@ Changes since v1.0.35 (27 August 2026).
 
 ### Removed
 - react-hook-form and @hookform/resolvers, which nothing used
+- Capacitor and the native app shell; the home-screen install replaces it
 
 ### Fixed
 - The shop a tester types is no longer replaced

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Camera, Upload, Image, Loader2 } from "lucide-react";
+import { Camera, Upload, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,14 +36,12 @@ CaptureTile.displayName = "CaptureTile";
 interface CameraOptionsProps {
   onTakePhoto: () => Promise<void> | void;
   onChooseFromGallery: () => Promise<void> | void;
-  isNativeApp: boolean;
   hasCameraSupport: boolean;
 }
 
 export const CameraOptions: React.FC<CameraOptionsProps> = ({
   onTakePhoto,
   onChooseFromGallery,
-  isNativeApp,
   hasCameraSupport
 }) => {
   const [isCapturing, setIsCapturing] = useState<'camera' | 'gallery' | null>(null);
@@ -71,15 +69,6 @@ export const CameraOptions: React.FC<CameraOptionsProps> = ({
   };
 
   const disabled = isCapturing !== null;
-
-  if (isNativeApp) {
-    return (
-      <div className="flex w-full flex-col gap-2">
-        <CaptureTile ref={cameraButtonRef} icon={Camera} label="Take photo" busy={isCapturing === 'camera'} disabled={disabled} onClick={handleTakePhoto} />
-        <CaptureTile ref={galleryButtonRef} icon={Image} label="Choose from gallery" busy={isCapturing === 'gallery'} disabled={disabled} onClick={handleChooseFromGallery} />
-      </div>
-    );
-  }
 
   return (
     <div className="flex w-full flex-col gap-2">

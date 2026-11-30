@@ -21,7 +21,7 @@ export function useInstallPrompt(): {
   install: () => Promise<void>;
   dismiss: () => void;
 } {
-  const { showUpdateNotice, isNative } = useVersion();
+  const { showUpdateNotice } = useVersion();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(isDismissed);
   const [installed, setInstalled] = useState(false);
@@ -64,7 +64,6 @@ export function useInstallPrompt(): {
     userAgent: navigator.userAgent,
     maxTouchPoints: navigator.maxTouchPoints ?? 0,
     standalone: installed || isStandalone(),
-    native: isNative,
     updateShowing: showUpdateNotice,
     dismissed,
     hasDeferredPrompt: deferred !== null,

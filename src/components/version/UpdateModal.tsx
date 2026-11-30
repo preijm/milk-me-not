@@ -1,4 +1,4 @@
-import { RefreshCw, Download } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { ArrowRight, StoryButton, StoryDialog, StoryDialogActions, StoryDialogClose } from "@/components/story";
 import { useVersion } from "@/contexts/VersionContext";
 import { ReleaseNotes } from "./ReleaseNotes";
@@ -17,8 +17,6 @@ export function UpdateModal() {
     latestVersion,
     currentVersion,
     isMajor,
-    requiresApkUpdate,
-    isNative,
     dismissUpdate,
   } = useVersion();
 
@@ -26,8 +24,6 @@ export function UpdateModal() {
   if (!showUpdateNotice || !latestVersion || !isMajor) {
     return null;
   }
-
-  const needsApk = isNative && requiresApkUpdate;
 
   return (
     <StoryDialog
@@ -37,11 +33,7 @@ export function UpdateModal() {
       onOpenChange={() => {}}
       kicker="New version"
       title="There's a fresher one of these."
-      lede={
-        needsApk
-          ? "This one ships as a new APK. Installing it keeps everything you have already rated."
-          : "A refresh is all it takes. Nothing you have rated is affected."
-      }
+      lede="A refresh is all it takes. Nothing you have rated is affected."
       size="md"
       closeButton={false}
     >
@@ -65,18 +57,11 @@ export function UpdateModal() {
         <StoryButton tone="outline" size="md" onClick={() => dismissUpdate(24)}>
           Not now
         </StoryButton>
-        {needsApk ? (
-          <StoryButton size="md" onClick={() => (window.location.href = "/install-guide")}>
-            <Download className="h-4 w-4" />
-            Get the new APK
-          </StoryButton>
-        ) : (
-          <StoryButton size="md" onClick={() => window.location.reload()}>
-            <RefreshCw className="h-4 w-4" />
-            Refresh now
-            <ArrowRight />
-          </StoryButton>
-        )}
+        <StoryButton size="md" onClick={() => window.location.reload()}>
+          <RefreshCw className="h-4 w-4" />
+          Refresh now
+          <ArrowRight />
+        </StoryButton>
       </StoryDialogActions>
     </StoryDialog>
   );

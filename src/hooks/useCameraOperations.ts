@@ -1,14 +1,12 @@
 
 import { useRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { validateFile } from "@/lib/fileValidation";
 import { toFullSizeJpeg } from "@/lib/imageCompression";
 
 interface UseCameraOperationsProps {
   setPicture: (file: File | null) => void;
   setPicturePreview: (url: string | null) => void;
-  isNativeApp: boolean;
   isSamsungBrowser: boolean;
   isMobile: boolean;
 }
@@ -16,7 +14,6 @@ interface UseCameraOperationsProps {
 export const useCameraOperations = ({
   setPicture,
   setPicturePreview,
-  isNativeApp,
   isSamsungBrowser,
   isMobile
 }: UseCameraOperationsProps) => {
@@ -28,8 +25,8 @@ export const useCameraOperations = ({
   /**
    * Shrink the photo before it goes anywhere else.
    *
-   * Every path into the form funnels through here — native camera, native
-   * gallery, the file picker and the desktop webcam — so this is the one place
+   * Every path into the form funnels through here — the camera and file
+   * pickers and the desktop webcam — so this is the one place
    * that can guarantee storage never sees a 3000x4000 original.
    *
    * It used to compress only above 5MB, which no phone photo reaches, so the
@@ -45,9 +42,7 @@ export const useCameraOperations = ({
       const resized = await toFullSizeJpeg(file, file.name.replace(/\.[^/.]+$/, "") + ".jpg");
       setPicture(resized);
       setPicturePreview(URL.createObjectURL(resized));
-      // The caller's preview is a blob URL for the original in every path but
-      // the Capacitor ones, which hand over a data URL. Revoking a data URL is
-      // a no-op, so this is safe either way.
+      // The caller's preview is a blob URL for the original.
       URL.revokeObjectURL(previewUrl);
     } catch (error) {
       console.error("Could not resize the photo; uploading it at full size:", error);
@@ -57,85 +52,6 @@ export const useCameraOperations = ({
       });
       setPicture(file);
       setPicturePreview(previewUrl);
-    }
-  };
-
-  const requestCameraPermission = async (): Promise<boolean> => {
-    try {
-      const status = await CapacitorCamera.checkPermissions();
-      console.log('[Camera] Current permissions:', status);
-      
-      if (status.camera === 'denied') {
-        toast({
-          title: "Camera Permission Required",
-          description: "Please enable camera access in your device settings for this app.",
-          variant: "destructive",
-        });
-        return false;
-      }
-      
-      if (status.camera !== 'granted') {
-        const requested = await CapacitorCamera.requestPermissions({ permissions: ['camera'] });
-        console.log('[Camera] Requested permissions result:', requested);
-        
-        if (requested.camera !== 'granted') {
-          toast({
-            title: "Camera Permission Denied",
-            description: "Camera access is needed to take photos. Please allow it in your device settings.",
-            variant: "destructive",
-          });
-          return false;
-        }
-      }
-      
-      return true;
-    } catch (error) {
-      console.warn('[Camera] Permission check failed:', error);
-      return true; // Proceed anyway, getPhoto will handle the error
-    }
-  };
-
-  const takePictureWithNativeCamera = async (): Promise<boolean> => {
-    try {
-      const hasPermission = await requestCameraPermission();
-      if (!hasPermission) return false;
-
-      const image = await CapacitorCamera.getPhoto({
-        quality: 90,
-        allowEditing: false,
-        resultType: CameraResultType.DataUrl,
-        source: CameraSource.Camera,
-      });
-
-      if (!image.dataUrl) {
-        return false;
-      }
-
-      const response = await fetch(image.dataUrl);
-      const blob = await response.blob();
-      const file = new File([blob], 'camera-photo.jpg', { type: 'image/jpeg' });
-
-      const validationResult = await validateFile(file);
-
-      if (!validationResult.isValid) {
-        toast({
-          title: "Invalid File",
-          description: validationResult.error,
-          variant: "destructive",
-        });
-        return false;
-      }
-
-      await processAndSetFile(file, image.dataUrl);
-      return true;
-    } catch (error: any) {
-      const msg = error?.message?.toLowerCase() || '';
-      if (msg.includes('cancel') || msg.includes('user') || msg.includes('dismissed') || error?.code === 'RESULT_CANCELED') {
-        console.log('[Camera] User cancelled native camera');
-        return true; // Return true to prevent fallback to file input
-      }
-      console.warn('[Camera] Native camera unavailable, falling back to web capture:', error);
-      return false;
     }
   };
 
@@ -194,23 +110,9 @@ export const useCameraOperations = ({
     }
   };
 
-  const isCapacitorAvailable = () => {
-    try {
-      return !!(window as any).Capacitor?.isNativePlatform?.();
-    } catch {
-      return false;
-    }
-  };
-
   const handleTakePhoto = async () => {
-    // Always attempt native camera first in native app environments.
-    if (isNativeApp) {
-      const captured = await takePictureWithNativeCamera();
-      if (captured) return;
-    }
-
-    // On mobile/webview, rely on file input capture directly from user gesture.
-    if (isMobile || isSamsungBrowser || (isNativeApp && !isCapacitorAvailable())) {
+    // On mobile, rely on file input capture directly from user gesture.
+    if (isMobile || isSamsungBrowser) {
       cameraInputRef.current?.click();
       return;
     }
@@ -225,53 +127,7 @@ export const useCameraOperations = ({
   };
 
   const handleChooseFromGallery = async () => {
-    if (isNativeApp) {
-      const selected = await takePictureWithGallery();
-      if (selected) return;
-    }
-
     fileInputRef.current?.click();
-  };
-
-  const takePictureWithGallery = async (): Promise<boolean> => {
-    try {
-      const image = await CapacitorCamera.getPhoto({
-        quality: 90,
-        allowEditing: false,
-        resultType: CameraResultType.DataUrl,
-        source: CameraSource.Photos,
-      });
-
-      if (!image.dataUrl) {
-        return false;
-      }
-
-      const response = await fetch(image.dataUrl);
-      const blob = await response.blob();
-      const file = new File([blob], 'gallery-photo.jpg', { type: 'image/jpeg' });
-
-      const validationResult = await validateFile(file);
-
-      if (!validationResult.isValid) {
-        toast({
-          title: "Invalid File",
-          description: validationResult.error,
-          variant: "destructive",
-        });
-        return false;
-      }
-
-      await processAndSetFile(file, image.dataUrl);
-      return true;
-    } catch (error: any) {
-      const msg = error?.message?.toLowerCase() || '';
-      if (msg.includes('cancel') || msg.includes('user') || msg.includes('dismissed') || error?.code === 'RESULT_CANCELED') {
-        console.log('[Camera] User cancelled native gallery');
-        return true; // Return true to prevent fallback
-      }
-      console.warn('[Camera] Native gallery unavailable, falling back to file picker:', error);
-      return false;
-    }
   };
 
   return {

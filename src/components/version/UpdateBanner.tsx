@@ -1,4 +1,4 @@
-import { X, RefreshCw, Download } from "lucide-react";
+import { X, RefreshCw } from "lucide-react";
 import { StoryButton } from "@/components/story";
 import { useVersion } from "@/contexts/VersionContext";
 import { ReleaseNotes } from "./ReleaseNotes";
@@ -45,23 +45,19 @@ export function UpdateBanner() {
     currentVersion,
     publishedIsNewer,
     isMajor,
-    requiresApkUpdate,
-    isNative,
     dismissUpdate,
   } = useVersion();
 
   // Major updates get a modal instead.
   //
   // `latestVersion` is deliberately not required. It comes from the
-  // `app_versions` table, which carries release notes and the native APK rule
-  // — not the answer to "is this tab behind". Requiring it meant that a
+  // `app_versions` table, which carries release notes — not the answer to "is this tab behind". Requiring it meant that a
   // freshly deployed bundle, correctly detected, still rendered nothing at all
   // unless someone had remembered to add a row.
   if (!showUpdateNotice || isMajor) {
     return null;
   }
 
-  const needsApk = isNative && requiresApkUpdate;
   const named = publishedIsNewer && latestVersion;
 
   return (
@@ -82,9 +78,7 @@ export function UpdateBanner() {
           </p>
 
           <p className="mt-0.5 text-[0.8125rem] leading-snug text-white/85">
-            {needsApk
-              ? "This one ships as a new APK. Installing it keeps everything you have already rated."
-              : "A refresh is all it takes. Nothing you have rated is affected."}
+            A refresh is all it takes. Nothing you have rated is affected.
             {named && <span className="text-white/70"> You are on {currentVersion}.</span>}
           </p>
 
@@ -99,12 +93,12 @@ export function UpdateBanner() {
           <StoryButton
             tone="paper"
             size="sm"
-            onClick={() => (needsApk ? (window.location.href = "/install-guide") : window.location.reload())}
-            aria-label={needsApk ? "Download the new app" : "Refresh to the new version"}
+            onClick={() => window.location.reload()}
+            aria-label="Refresh to the new version"
             className="gap-1.5 px-3.5 sm:px-5"
           >
-            {needsApk ? <Download className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" />}
-            <span className="hidden sm:inline">{needsApk ? "Download" : "Refresh"}</span>
+            <RefreshCw className="h-4 w-4" />
+            <span className="hidden sm:inline">Refresh</span>
           </StoryButton>
 
           {/* White on green, not `ghost`. See the note above: the shadcn ghost
