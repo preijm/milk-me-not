@@ -62,18 +62,18 @@ const ProductDetails = () => {
           path={`/product/${productId ?? ""}`}
           noindex
         />
-        <Band ground="forest" size="md" className="flex min-h-[56vh] flex-col items-center justify-center text-center">
-          <div aria-hidden className="pointer-events-none absolute -bottom-10 left-1/2 -translate-x-1/2 text-story-green opacity-40">
+        <Band ground="feature" size="md" className="flex min-h-[56vh] flex-col items-center justify-center text-center">
+          <div aria-hidden className="pointer-events-none absolute -bottom-10 left-1/2 -translate-x-1/2 text-story-green opacity-15">
             <MilkDrop size={260} variant="solid" />
           </div>
           <div className="relative">
-            <Kicker tone="light" className="justify-center">Page not found</Kicker>
-            <Display size="xl" className="mt-5 text-white">
+            <Kicker className="justify-center">Page not found</Kicker>
+            <Display size="xl" className="mt-5 text-story-feature-ink">
               We don&apos;t have
               <br />
               that carton.
             </Display>
-            <Lede tone="light" className="mx-auto mt-5 max-w-md">
+            <Lede className="mx-auto mt-5 max-w-md">
               It may have been renamed, merged with another listing, or never rated at all. Try the board — or be the
               one who adds it.
             </Lede>
@@ -82,7 +82,7 @@ const ProductDetails = () => {
                 {cta.label}
                 <ArrowRight />
               </StoryButton>
-              <StoryLinkButton to="/results" tone="outline-light">
+              <StoryLinkButton to="/results" tone="outline">
                 See every product
               </StoryLinkButton>
             </div>

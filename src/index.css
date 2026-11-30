@@ -98,7 +98,12 @@
   --color-story-cream-3: hsl(var(--story-cream-3));
   --color-story-green: hsl(var(--story-green));
   --color-story-green-dark: hsl(var(--story-green-dark));
-  --color-story-green-deep: hsl(var(--story-green-deep));
+  --color-story-feature: hsl(var(--story-feature));
+  --color-story-feature-ink: hsl(var(--story-feature-ink));
+  --color-story-feature-text: hsl(var(--story-feature-text));
+  --color-story-feature-quiet: hsl(var(--story-feature-quiet));
+  --color-story-feature-accent: hsl(var(--story-feature-accent));
+  --color-story-feature-display: hsl(var(--story-feature-display));
   --color-story-green-light: hsl(var(--story-green-light));
   --color-story-green-wash: hsl(var(--story-green-wash));
   --color-story-coffee: hsl(var(--story-coffee));

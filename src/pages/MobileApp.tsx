@@ -122,22 +122,22 @@ const MobileApp = () => {
       </div>
 
       {/* ── What it's actually for ───────────────────────────────────── */}
-      <Band ground="forest" size="lg">
+      <Band ground="feature" size="lg">
         <div className="relative max-w-2xl">
-          <Kicker tone="light">Why it exists</Kicker>
-          <Display size="xl" className="mt-5 text-white">
+          <Kicker>Why it exists</Kicker>
+          <Display size="xl" className="mt-5 text-story-feature-ink">
             The website is for browsing.
             <br />
-            <span className="text-story-green-light">The app is for the aisle.</span>
+            <span className="text-story-feature-display">The app is for the aisle.</span>
           </Display>
         </div>
 
         <ol className="relative mt-12 grid gap-8 sm:mt-16 lg:grid-cols-3 lg:gap-10">
           {AISLE_STEPS.map((step) => (
-            <li key={step.n} className="border-t border-white/15 pt-6">
-              <span className="story-num block text-[2.5rem] leading-none text-story-green-light">{step.n}</span>
-              <h3 className="story-serif mt-4 text-[1.35rem] font-bold text-white">{step.title}</h3>
-              <p className="mt-3 text-[0.9375rem] leading-relaxed text-story-cream/80">{step.body}</p>
+            <li key={step.n} className="border-t border-story-feature-ink/12 pt-6">
+              <span className="story-num block text-[2.5rem] leading-none text-story-feature-display">{step.n}</span>
+              <h3 className="story-serif mt-4 text-[1.35rem] font-bold text-story-feature-ink">{step.title}</h3>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-story-feature-text">{step.body}</p>
             </li>
           ))}
         </ol>

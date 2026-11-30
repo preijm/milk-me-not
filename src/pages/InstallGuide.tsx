@@ -151,12 +151,12 @@ const InstallGuide = () => {
           {/* Without this the right column stopped at a third of the left
               column's height and the fold read as unfinished. */}
           <div className="hidden lg:block">
-            <div className="relative overflow-hidden rounded-[1.25rem] bg-story-green-deep px-6 py-7">
+            <div className="relative overflow-hidden rounded-[1.25rem] bg-story-feature px-6 py-7">
               <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 text-story-green">
                 <MilkDrop size={170} variant="solid" />
               </div>
-              <p className="story-kicker relative text-white/50">Once it's on</p>
-              <p className="story-serif relative mt-2 max-w-[16rem] text-[1.25rem] font-bold leading-snug text-white">
+              <p className="story-kicker relative text-story-feature-quiet">Once it's on</p>
+              <p className="story-serif relative mt-2 max-w-[16rem] text-[1.25rem] font-bold leading-snug text-story-feature-ink">
                 Scan a barcode in the aisle and rate it before you reach the till.
               </p>
             </div>

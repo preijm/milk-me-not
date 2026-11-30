@@ -11,7 +11,7 @@ export type BandGround =
   | "paper"
   | "wash"
   | "green"
-  | "forest"
+  | "feature"
   | "sky"
   | "blue"
   | "amber";
@@ -23,7 +23,7 @@ export const GROUND_CLASS: Record<BandGround, string> = {
   paper: "bg-story-paper text-story-ink",
   wash: "bg-story-green-wash text-story-ink",
   green: "bg-story-green text-white",
-  forest: "bg-story-green-deep text-story-cream",
+  feature: "bg-story-feature text-story-feature-ink",
   sky: "bg-story-blue-wash text-story-ink",
   blue: "bg-story-blue-deep text-story-cream",
   amber: "bg-story-amber-light text-story-ink",
@@ -39,7 +39,7 @@ export const GROUND_FILL: Record<BandGround, string> = {
   paper: "text-story-paper",
   wash: "text-story-green-wash",
   green: "text-story-green",
-  forest: "text-story-green-deep",
+  feature: "text-story-feature",
   sky: "text-story-blue-wash",
   blue: "text-story-blue-deep",
   amber: "text-story-amber-light",

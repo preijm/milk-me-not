@@ -134,7 +134,7 @@ const About = () => {
       </Band>
 
       {/* ── What it is now ───────────────────────────────────────────── */}
-      <Band ground="forest" size="lg">
+      <Band ground="feature" size="lg">
         {/* Desktop only: at 390px this shape lands straight on the headline. */}
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-16 hidden text-story-green lg:block">
           <MilkDrop size={320} variant="solid" />
@@ -142,35 +142,35 @@ const About = () => {
         <div aria-hidden className="pointer-events-none absolute -right-12 -top-10 text-story-green lg:hidden">
           <MilkDrop size={130} variant="solid" />
         </div>
-        <div aria-hidden className="pointer-events-none absolute -left-16 bottom-0 text-story-green-light opacity-10">
+        <div aria-hidden className="pointer-events-none absolute -left-16 bottom-0 text-story-green-dark opacity-[0.07]">
           <Sprig size={220} />
         </div>
 
         <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div>
-            <Kicker tone="light">Where it got to</Kicker>
-            <Display size="xl" className="mt-5 text-white">
+            <Kicker>Where it got to</Kicker>
+            <Display size="xl" className="mt-5 text-story-feature-ink">
               A hundred rows became
               <br />
-              <span className="text-story-green-light">a public shelf.</span>
+              <span className="text-story-feature-display">a public shelf.</span>
             </Display>
-            <p className="mt-5 max-w-lg text-[1.0625rem] leading-relaxed text-white/70">
+            <p className="mt-5 max-w-lg text-[1.0625rem] leading-relaxed text-story-feature-text">
               Everything the original founders logged is on this site, scored on the same scale as everything added
               since. Anyone can rate. Nobody can buy a rating. If a brand ever pays us, it will say so on this page
               before it says so anywhere else.
             </p>
 
-            <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/15 pt-8">
+            <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-story-feature-ink/12 pt-8">
               {[
                 { value: data?.totalRatings, label: "Ratings logged" },
                 { value: data?.products, label: "Products scored" },
                 { value: data?.brands, label: "Brands covered" },
               ].map((s) => (
                 <div key={s.label}>
-                  <dd className="story-num text-[clamp(1.9rem,6vw,2.75rem)] leading-none text-story-green-light">
+                  <dd className="story-num text-[clamp(1.9rem,6vw,2.75rem)] leading-none text-story-feature-display">
                     {s.value ?? "—"}
                   </dd>
-                  <dt className="story-kicker mt-2 text-white/50">{s.label}</dt>
+                  <dt className="story-kicker mt-2 text-story-feature-quiet">{s.label}</dt>
                 </div>
               ))}
             </dl>
@@ -179,7 +179,7 @@ const About = () => {
           <button
             type="button"
             onClick={() => setZoomed(TASTING.src)}
-            className="relative block overflow-hidden rounded-[1.25rem] bg-white/5 p-2.5 text-left"
+            className="relative block overflow-hidden rounded-[1.25rem] bg-white p-2.5 text-left"
           >
             <img
               src={TASTING.src}
@@ -187,7 +187,7 @@ const About = () => {
               loading="lazy"
               className="aspect-4/3 w-full rounded-xl object-cover"
             />
-            <span className="mt-3 block px-2 pb-1 text-[0.8125rem] font-medium italic text-white/55">
+            <span className="mt-3 block px-2 pb-1 text-[0.8125rem] font-medium italic text-story-feature-quiet">
               {TASTING.caption}
             </span>
           </button>

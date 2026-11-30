@@ -23,30 +23,30 @@ export const FeedPullQuote = ({ items, className }: FeedPullQuoteProps) => {
   const tier = getTier(featured.rating);
 
   return (
-    <Band ground="forest" size="md" className={cn(className)}>
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 text-story-green opacity-40">
+    <Band ground="feature" size="md" className={cn(className)}>
+      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 text-story-green opacity-15 sm:opacity-40">
         <MilkDrop size={280} variant="solid" />
       </div>
       <div className="relative max-w-3xl">
-        <Kicker tone="light">Verdict of the moment</Kicker>
-        <p className="story-serif mt-6 text-[clamp(1.5rem,4.2vw,2.75rem)] italic leading-[1.22] text-white">
+        <Kicker>Verdict of the moment</Kicker>
+        <p className="story-serif mt-6 text-[clamp(1.5rem,4.2vw,2.75rem)] italic leading-[1.22] text-story-feature-ink">
           {featured.notes ? `“${featured.notes}”` : `“${tier.blurb}”`}
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="story-num text-[2rem] leading-none" style={{ color: tier.light }}>
+          <span className="story-num text-[2rem] leading-none" style={{ color: tier.ink }}>
             {featured.rating.toFixed(1)}
           </span>
-          <span className="text-sm font-bold uppercase tracking-widest" style={{ color: tier.light }}>
+          <span className="text-sm font-bold uppercase tracking-widest" style={{ color: tier.ink }}>
             {tier.name}
           </span>
-          <span className="hidden text-white/60 sm:inline">·</span>
-          <span className="text-[0.9375rem] font-medium text-white/70" translate="no">
+          <span className="hidden text-story-feature-quiet sm:inline">·</span>
+          <span className="text-[0.9375rem] font-medium text-story-feature-text" translate="no">
             {featured.brand_name ?? "Unknown brand"} · {featured.product_name ?? "Unknown product"}
           </span>
           {featured.username && (
             <>
-              <span className="hidden text-white/60 sm:inline">·</span>
-              <span className="text-[0.9375rem] font-medium text-white/70" translate="no">
+              <span className="hidden text-story-feature-quiet sm:inline">·</span>
+              <span className="text-[0.9375rem] font-medium text-story-feature-text" translate="no">
                 {featured.username}
               </span>
             </>
@@ -55,7 +55,7 @@ export const FeedPullQuote = ({ items, className }: FeedPullQuoteProps) => {
         {featured.product_id && (
           <Link
             to={`/product/${featured.product_id}`}
-            className="relative mt-7 inline-flex items-center gap-2 text-[0.9375rem] font-bold text-story-green-light no-underline hover:underline"
+            className="relative mt-7 inline-flex items-center gap-2 text-[0.9375rem] font-bold text-story-feature-accent no-underline hover:underline"
           >
             See the full verdict
             <ArrowRight />

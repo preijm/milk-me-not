@@ -102,15 +102,15 @@ export const PublicProfile = ({ userId }: { userId: string }) => {
     return (
       <StoryLayout>
         <Seo title="Profile not found — Milk Me Not" description="No such rater." path={`/profile/${userId}`} noindex />
-        <Band ground="forest" size="lg" className="flex min-h-[38vh] flex-col justify-center text-center sm:min-h-[55vh]">
+        <Band ground="feature" size="lg" className="flex min-h-[38vh] flex-col justify-center text-center sm:min-h-[55vh]">
           <div aria-hidden className="pointer-events-none absolute -right-16 -top-12 hidden text-story-green lg:block">
             <MilkDrop size={260} variant="solid" />
           </div>
           <div className="relative mx-auto max-w-md">
-            <Display size="xl" className="text-white">
+            <Display size="xl" className="text-story-feature-ink">
               No such rater.
             </Display>
-            <p className="mt-4 text-[1.0625rem] text-white/70">
+            <p className="mt-4 text-[1.0625rem] text-story-feature-text">
               That profile does not exist, or its owner has never logged a carton.
             </p>
             <StoryLinkButton to="/feed" tone="paper" className="mt-8">
