@@ -20,40 +20,36 @@ Be respectful and inclusive. We welcome contributions from everyone regardless o
 
 ### Prerequisites
 
-- Node.js 18+ or Bun
+- Node.js and [Bun](https://bun.sh) (Bun is required: the dev and build scripts run their setup steps through `bunx`)
 - Git
-- A Supabase account (for backend development)
+- Docker Desktop, only if you change the database (for the local Supabase stack)
 
 ### Development Setup
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/milkmenot/mondriaan-goose.git
-   cd mondriaan-goose
+   git clone https://github.com/preijm/milk-me-not.git
+   cd milk-me-not
    ```
 
 2. **Install dependencies**
    ```bash
-   npm install
-   # or
    bun install
    ```
 
-3. **Set up environment variables**
+3. **Set up environment variables (optional)**
    ```bash
    cp .env.example .env
    ```
-   Fill in your Supabase credentials in `.env`
+   Supabase needs nothing here: the app talks to the hosted project out of the box. Add a public Mapbox token if you want the world map to render; the comments in `.env.example` explain each variable.
 
 4. **Start the development server**
    ```bash
    npm run dev
-   # or
-   bun dev
    ```
 
 5. **Open your browser**
-   Navigate to `http://localhost:5173`
+   Navigate to `http://localhost:8080` (set `PORT` to use another port)
 
 ## Code Style
 
@@ -159,14 +155,19 @@ git commit -m "updates"
 
 ### Testing Your Changes
 
-1. Ensure the app builds without errors:
+1. Run the same checks CI runs:
    ```bash
+   npm run lint
+   bunx tsc --build      # not `tsc --noEmit`, which checks nothing here
+   bunx vitest run       # unit tests, beside the source as *.test.ts[x]
+   npm run test:e2e      # browser tests against a stubbed backend
    npm run build
    ```
 
 2. Test your changes in the browser
-3. Check for TypeScript errors
-4. Verify mobile responsiveness
+3. Verify mobile responsiveness
+
+Database changes go in a new file in `supabase/migrations/`. Read [docs/supabase.md](./docs/supabase.md) first: every new table needs its own GRANT and row-level security policies.
 
 ## Pull Request Process
 
@@ -199,9 +200,13 @@ refactor: Simplify authentication flow
 
 ### Review Process
 
+`main` is protected, so every change lands through a pull request. A PR needs these checks to pass: Lint & Type Check, Test, Build, CodeQL and Browser tests. PRs are squash-merged.
+
 1. A maintainer will review your PR
 2. Address any requested changes
-3. Once approved, your PR will be merged
+3. Once the checks pass and it is approved, your PR will be merged
+
+Changes to `supabase/`, `.github/` or `public/_headers` always wait for a maintainer's explicit review, because a redeploy cannot undo them.
 
 ## Reporting Issues
 

@@ -5,14 +5,47 @@ All notable changes to MilkMeNot will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+Versions are cut by hand from the Release workflow, and each one's full notes
+(every commit since the previous tag) are on
+[GitHub Releases](https://github.com/preijm/milk-me-not/releases). This file
+keeps the highlights.
+
 ## [Unreleased]
 
-### Added
-- Public GitHub repository with MIT license
-- Comprehensive README with project documentation
-- CHANGELOG.md for version tracking
+Changes since v1.0.35 (27 August 2026).
 
-## [1.0.0] - 2024-12-01
+### Added
+- Brand pages: who owns a brand and whether you can still buy it, with a brand index you can sort and filter
+- Google sign-in on the web
+- Optional two-step sign-in for admins, with recovery codes
+- Admins can add product properties from the picker and correct which product a barcode leads to
+- Barcode scans match every barcode a product is known by, and ask before recording a new one
+- Install milkmenot.com on a phone's home screen as an app, with a branded launch screen
+- Privacy policy page
+- Every rated product page has its own HTML head and is listed in the sitemap
+- Error reporting to Sentry, without locating visitors by their connection
+- Weekly database and photo backups, monitored from GitHub
+- A live-site browser smoke test after every deploy, and GitHub issues when the site or the pipeline breaks
+
+### Changed
+- The feed loads thumbnails instead of full-size phone photos
+- Big phone photos are accepted, since they are shrunk before upload anyway
+- The results board is called the Scoreboard throughout
+- The site stays light when a phone is in dark mode
+- Mobile pages point at the home-screen install instead of an APK
+- The app uses Supabase's publishable and secret keys; the legacy API keys are gone
+- Releases are cut on request instead of on every merge
+
+### Removed
+- react-hook-form and @hookform/resolvers, which nothing used
+
+### Fixed
+- The shop a tester types is no longer replaced
+- Product page and feed refresh after a product is edited
+- Mobile layouts of the feed card and the Scoreboard
+- Brand logos that looked cropped or haloed in dark mode
+
+## 1.0.0 - 2024-12-01
 
 ### Added
 - **Core Features**
@@ -63,7 +96,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 | Version | Date | Description |
 |---------|------|-------------|
+| 1.0.35 | 2026-08-27 | Latest release; notes for 1.0.1 to 1.0.35 are on [GitHub Releases](https://github.com/preijm/milk-me-not/releases) |
 | 1.0.0 | 2024-12-01 | Initial public release |
 
-[Unreleased]: https://github.com/milkmenot/mondriaan-goose/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/milkmenot/mondriaan-goose/releases/tag/v1.0.0
+[Unreleased]: https://github.com/preijm/milk-me-not/compare/v1.0.35...HEAD
