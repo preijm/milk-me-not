@@ -95,7 +95,10 @@ export const DrinkPreference = ({ preference, setPreference }: DrinkPreferencePr
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+    // One row at every width. On a phone this was a 2x2 block of 80px tiles —
+    // the tallest section on the form for its least consequential question,
+    // sitting between the reader and the submit button.
+    <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
       {buttons.map(({ value, icon: Icon, label }) => {
         const active = preference === value;
         return (
@@ -105,7 +108,7 @@ export const DrinkPreference = ({ preference, setPreference }: DrinkPreferencePr
             onClick={() => setPreference(value)}
             aria-pressed={active}
             className={cn(
-              "flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl p-3 transition-colors",
+              "flex min-h-17 flex-col items-center justify-center gap-0.5 rounded-xl p-2 transition-colors sm:min-h-20 sm:gap-1 sm:p-3",
               "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-story-green focus-visible:ring-offset-2 focus-visible:ring-offset-story-cream",
               // Solid fill is how a chosen value reads everywhere else on the
               // site; the wash is reserved for "this is the page you are on".
@@ -114,7 +117,7 @@ export const DrinkPreference = ({ preference, setPreference }: DrinkPreferencePr
                 : "story-hairline bg-white text-story-muted hover:bg-story-cream-2",
             )}
           >
-            <Icon className="mb-0.5 h-7 w-7" />
+            <Icon className="h-6 w-6 sm:mb-0.5 sm:h-7 sm:w-7" />
             <span className="text-[0.8125rem] font-bold">{label}</span>
           </button>
         );

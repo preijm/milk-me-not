@@ -30,7 +30,7 @@ export const ResponsiveNotesArea: React.FC<ResponsiveNotesAreaProps> = ({
   const showPictureSection = !isMobile || !isTextareaFocused;
 
   return (
-    <div className="flex gap-4 items-stretch">
+    <div className="flex gap-3 items-stretch sm:gap-4">
       <Textarea
         placeholder="Tasting notes..."
         value={notes}
@@ -39,7 +39,7 @@ export const ResponsiveNotesArea: React.FC<ResponsiveNotesAreaProps> = ({
         onBlur={() => setIsTextareaFocused(false)}
         className={`${
           isMobile && isTextareaFocused ? "w-full" : "flex-1"
-        } min-h-[120px] transition-all duration-300`}
+        } min-h-[104px] sm:min-h-[120px] transition-all duration-300`}
       />
       
       {showPictureSection && (

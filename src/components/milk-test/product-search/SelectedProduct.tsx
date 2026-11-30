@@ -46,7 +46,9 @@ export const SelectedProduct = ({
         )}
       </div>
       
-      <div className="mt-2 flex flex-wrap gap-2.5">
+      {/* `empty:hidden` so a plain product with no badges does not keep an
+          empty row and its margin under the name. */}
+      <div className="mt-2 flex flex-wrap gap-2.5 empty:hidden">
         {/* Barista status */}
         {product.is_barista && <ProductPropertyBadges isBarista={product.is_barista} displayType="barista" />}
         

@@ -20,7 +20,9 @@ const CaptureTile = React.forwardRef<
     onClick={onClick}
     disabled={disabled}
     className={cn(
-      "flex min-h-18 w-full flex-col items-center justify-center gap-1.5 rounded-xl",
+      // Shorter on a phone: two tiles stacked set the height of the tasting-notes
+      // row, and at 72px each they made an optional row the tallest on the form.
+      "flex min-h-12 w-full flex-col items-center justify-center gap-0.5 rounded-xl sm:min-h-18 sm:gap-1.5",
       "border-[1.5px] border-dashed border-story-ink/18 bg-white/60 text-story-muted transition-colors",
       "hover:border-story-green hover:bg-story-green-wash hover:text-story-green-dark",
       "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-story-green",
