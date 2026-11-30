@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { thumbnailPath, THUMB_OPTIONS, FULL_OPTIONS } from "./imageCompression";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { thumbnailPath, toThumbnail, THUMB_OPTIONS, FULL_OPTIONS } from "./imageCompression";
 
 /**
  * The resizing itself needs a canvas that actually rasterises, which jsdom
@@ -28,6 +28,74 @@ describe("thumbnailPath", () => {
   it("is not idempotent, so nothing may apply it twice", () => {
     // The backfill filters `/thumb_` out of its work list for this reason.
     expect(thumbnailPath(thumbnailPath("a/b.jpg"))).toBe("a/thumb_thumb_b.jpg");
+  });
+});
+
+/**
+ * The halving chain, with a canvas that only records what it is asked to do.
+ * No pixels are checked — that still needs a real browser — but the sizes of
+ * each step and which canvas feeds the next are pinned down here.
+ */
+describe("toThumbnail", () => {
+  interface FakeCanvas {
+    width: number;
+    height: number;
+    drawImage: ReturnType<typeof vi.fn>;
+    getContext: () => unknown;
+    toBlob: (cb: (blob: Blob | null) => void, type: string, quality: number) => void;
+  }
+
+  let canvases: FakeCanvas[];
+
+  beforeEach(() => {
+    canvases = [];
+    const realCreate = document.createElement.bind(document);
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => {
+      if (tag !== "canvas") return realCreate(tag);
+      const drawImage = vi.fn();
+      const canvas: FakeCanvas = {
+        width: 0,
+        height: 0,
+        drawImage,
+        getContext: () => ({ imageSmoothingQuality: "low", drawImage }),
+        toBlob: (cb) => cb(new Blob(["jpeg"], { type: "image/jpeg" })),
+      };
+      canvases.push(canvas);
+      return canvas;
+    }) as typeof document.createElement);
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(async () => ({ width: 3000, height: 4000, close: vi.fn() })),
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("halves down to the target, each step drawn from the one before", async () => {
+    const file = await toThumbnail(new File(["raw"], "in.jpg", { type: "image/jpeg" }), "out.jpg");
+
+    // 3000x4000 at an 800px long edge is 600x800: halve while more than 2x
+    // too wide (1500, then 750), then one last step to the exact size.
+    expect(canvases.map((c) => [c.width, c.height])).toEqual([
+      [3000, 4000],
+      [1500, 2000],
+      [750, 1000],
+      [600, 800],
+    ]);
+    for (let i = 1; i < canvases.length; i++) {
+      expect(canvases[i].drawImage).toHaveBeenCalledWith(
+        canvases[i - 1],
+        0,
+        0,
+        canvases[i].width,
+        canvases[i].height,
+      );
+    }
+    expect(file.name).toBe("out.jpg");
+    expect(file.type).toBe("image/jpeg");
   });
 });
 
