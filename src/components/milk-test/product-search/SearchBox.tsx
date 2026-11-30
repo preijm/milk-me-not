@@ -48,9 +48,12 @@ export const SearchBox = ({
           className="pl-11 pr-10" 
         />
         {searchTerm && (
-          <button 
-            onClick={onClear} 
-            className="absolute right-3 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-story-muted-2 transition-colors hover:bg-story-ink/6 hover:text-story-ink" 
+          // 40px rather than 24px: a thumb has to hit this. And `type="button"`,
+          // because inside the rate form a bare button is a submit button.
+          <button
+            type="button"
+            onClick={onClear}
+            className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-story-muted-2 transition-colors hover:bg-story-ink/6 hover:text-story-ink" 
             aria-label="Clear search"
           >
             ×

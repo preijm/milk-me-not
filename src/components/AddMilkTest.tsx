@@ -55,14 +55,17 @@ export const AddMilkTest = () => {
           if (isFormValid) {
             handleSubmit(e);
           }
-        }} className="space-y-6 md:space-y-8">
+        }} className="space-y-4 md:space-y-8">
+          {/* Phone spacing is deliberately tight: the form is filled in standing
+              in a shop, and every pixel of air between sections is scrolling
+              between the carton and the button. Desktop keeps the roomy rhythm. */}
           {/* Product Section */}
-          <div className="space-y-3 md:space-y-4">
+          <div className="space-y-2 md:space-y-4">
             <div className="relative flex items-center gap-3">
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Product</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline rounded-2xl bg-white p-4 sm:p-5">
+            <div className="story-hairline rounded-2xl bg-white p-3 sm:p-5">
               <ProductInformation 
                 brandId={formState.brandId} 
                 setBrandId={formSetters.setBrandId} 
@@ -73,14 +76,14 @@ export const AddMilkTest = () => {
           </div>
 
           {/* Rating Section */}
-          <div className="space-y-3 md:space-y-4">
+          <div className="space-y-2 md:space-y-4">
             <div className="relative flex items-center gap-3">
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Rating</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline rounded-2xl bg-white p-4 sm:p-5">
+            <div className="story-hairline rounded-2xl bg-white p-3 sm:p-5">
               <RatingSelect rating={formState.rating} setRating={formSetters.setRating} />
-              <div className="mt-4">
+              <div className="mt-3 sm:mt-4">
                 <ResponsiveNotesArea 
                   notes={formState.notes} 
                   setNotes={formSetters.setNotes} 
@@ -94,12 +97,12 @@ export const AddMilkTest = () => {
           </div>
 
           {/* Price Section */}
-          <div className="space-y-3 md:space-y-4">
+          <div className="space-y-2 md:space-y-4">
             <div className="relative flex items-center gap-3">
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Price-to-Quality Ratio</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline rounded-2xl bg-white p-4 sm:p-5">
+            <div className="story-hairline rounded-2xl bg-white p-3 sm:p-5">
               <PriceInput 
                 price={formState.price} 
                 setPrice={formSetters.setPrice} 
@@ -110,12 +113,12 @@ export const AddMilkTest = () => {
           </div>
 
           {/* Location Section */}
-          <div className="space-y-3 md:space-y-4">
+          <div className="space-y-2 md:space-y-4">
             <div className="relative flex items-center gap-3">
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Buying Location</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline space-y-3 rounded-2xl bg-white p-4 sm:p-5">
+            <div className="story-hairline space-y-3 rounded-2xl bg-white p-3 sm:p-5">
               <div>
                 <label className="mb-1.5 block text-[0.8125rem] font-bold text-story-ink-2">
                   Country <span className="text-story-amber-dark">*</span>
@@ -139,12 +142,12 @@ export const AddMilkTest = () => {
           </div>
 
           {/* Drinking Style Section */}
-          <div className="space-y-3 md:space-y-4">
+          <div className="space-y-2 md:space-y-4">
             <div className="relative flex items-center gap-3">
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Drinking Style</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline rounded-2xl bg-white p-4 sm:p-5">
+            <div className="story-hairline rounded-2xl bg-white p-3 sm:p-5">
               <DrinkPreference 
                 preference={formState.drinkPreference} 
                 setPreference={formSetters.setDrinkPreference} 
@@ -182,7 +185,7 @@ export const AddMilkTest = () => {
           </div>
 
           {missing.length > 0 && (
-            <p className="-mt-3 text-center text-[0.8125rem] text-story-muted">
+            <p className="-mt-2 text-center md:-mt-5 text-[0.8125rem] text-story-muted">
               Still need to {missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(", ")} and ${missing[missing.length - 1]}`}.
             </p>
           )}
