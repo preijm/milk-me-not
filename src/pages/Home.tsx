@@ -287,26 +287,26 @@ const Home = () => {
       </Band>
 
       {/* ── How it works ─────────────────────────────────────────────── */}
-      <Band ground="forest" size="lg">
+      <Band ground="feature" size="lg">
         <div aria-hidden className="pointer-events-none absolute -right-20 top-8 text-story-green opacity-25">
           <Pour size={340} />
         </div>
 
         <div className="relative max-w-2xl">
-          <Kicker tone="light">How this works</Kicker>
-          <Display size="xl" className="mt-5 text-white">
+          <Kicker>How this works</Kicker>
+          <Display size="xl" className="mt-5 text-story-feature-ink">
             One carton. One score.
             <br />
-            <span className="text-story-green-light">A shelf that finally makes sense.</span>
+            <span className="text-story-feature-display">A shelf that finally makes sense.</span>
           </Display>
         </div>
 
         <ol className="relative mt-12 grid gap-8 sm:mt-16 lg:grid-cols-3 lg:gap-10">
           {STEPS.map((step) => (
-            <li key={step.n} className="border-t border-white/15 pt-6">
-              <span className="story-num block text-[2.5rem] leading-none text-story-green-light">{step.n}</span>
-              <h3 className="story-serif mt-4 text-[1.35rem] font-bold text-white">{step.title}</h3>
-              <p className="mt-3 text-[0.9375rem] leading-relaxed text-white/70">{step.body}</p>
+            <li key={step.n} className="border-t border-story-feature-ink/12 pt-6">
+              <span className="story-num block text-[2.5rem] leading-none text-story-feature-display">{step.n}</span>
+              <h3 className="story-serif mt-4 text-[1.35rem] font-bold text-story-feature-ink">{step.title}</h3>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-story-feature-text">{step.body}</p>
             </li>
           ))}
         </ol>
@@ -316,7 +316,7 @@ const Home = () => {
             Rate the last one you drank
             <ArrowRight />
           </StoryButton>
-          <p className="text-sm font-medium text-white/55">Free forever. No brand deals. No spam.</p>
+          <p className="text-sm font-medium text-story-feature-quiet">Free forever. No brand deals. No spam.</p>
         </div>
       </Band>
 

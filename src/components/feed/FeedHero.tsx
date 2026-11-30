@@ -66,7 +66,7 @@ export const FeedHero = ({ items, isLoading, isAuthenticated }: FeedHeroProps) =
           echo the band below and to stay clear of the bright discs on the other
           two heroes. At 15rem it is a near-black anchor sitting a third of the
           way down a cream page, and being the only hero of the three that goes
-          dark is not a distinction worth having: --story-green-deep is 0.02
+          dark is not a distinction worth having: that forest green was 0.02
           relative luminance against --story-green's 0.37, so it read as an
           order of magnitude heavier than its siblings, not as a variation on
           them. Three heroes, one motif, one colour. */}

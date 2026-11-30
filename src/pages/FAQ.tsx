@@ -244,19 +244,19 @@ const FAQ = () => {
       </Band>
 
       {/* ── The pledge ───────────────────────────────────────────────── */}
-      <Band ground="forest" size="lg">
+      <Band ground="feature" size="lg">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-14 hidden text-story-green lg:block">
           <MilkDrop size={280} variant="solid" />
         </div>
 
         <div className="relative max-w-2xl">
-          <Kicker tone="light">The pledge</Kicker>
-          <Display size="xl" className="mt-5 text-white">
+          <Kicker>The pledge</Kicker>
+          <Display size="xl" className="mt-5 text-story-feature-ink">
             If a brand ever pays us,
             <br />
-            <span className="text-story-green-light">it says so right here first.</span>
+            <span className="text-story-feature-display">it says so right here first.</span>
           </Display>
-          <p className="mt-5 text-[1.0625rem] leading-relaxed text-white/70">
+          <p className="mt-5 text-[1.0625rem] leading-relaxed text-story-feature-text">
             No sponsored placements. No affiliate links dressed up as reviews. No brand has ever bought a point, a
             badge, or a spot on the leaderboard — not a famous one, not a struggling one, not one run by someone's
             cousin. If that ever changes, this paragraph is where you'll read it, before it appears anywhere else on
@@ -264,7 +264,7 @@ const FAQ = () => {
           </p>
           <Link
             to="/about"
-            className="relative mt-7 inline-flex items-center gap-2 text-[0.9375rem] font-bold text-story-green-light no-underline hover:underline"
+            className="relative mt-7 inline-flex items-center gap-2 text-[0.9375rem] font-bold text-story-feature-accent no-underline hover:underline"
           >
             Meet the people who started this
             <ArrowRight />
@@ -273,7 +273,9 @@ const FAQ = () => {
       </Band>
 
       {/* ── Everything else ──────────────────────────────────────────── */}
-      <Band ground="cream-2" size="lg">
+      {/* Paper, not cream-2: the pledge above and the footer below are both on
+          the cream-2 feature ground, and three in a row read as one slab. */}
+      <Band ground="paper" size="lg">
         <SectionHead kicker="Still stuck?" title="Everything else, answered" />
         <div className="mt-10">
           <FAQSection title="Practical questions" items={supportItems} />

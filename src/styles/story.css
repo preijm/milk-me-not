@@ -57,9 +57,27 @@
      those keep ink, because a shortfall you can absorb in a button label is a
      different thing from one spread over a paragraph. */
   --story-green-dark: 150 100% 22%;  /* #006e37 */
-  --story-green-deep: 153 71% 11%;   /* forest band ground */
   --story-green-light: 144 67% 88%;  /* #cdf5dd */
   --story-green-wash: 145 68% 95%;   /* #eafbf1 */
+
+  /* Feature ground — the footer and the one section per page that is meant to
+     stand apart ("How this works", the pledge, the pull quote).
+
+     This was a deep forest green (153 71% 11%) with white text. The owner did
+     not want a near-black green under a logo this bright, and chose the page
+     cream a shade down instead, with no coloured edge. Everything painted on
+     it reads from these tokens rather than from white-with-opacity, so the
+     ground can change again here without touching a component.
+
+     -display is the logo green on purpose: the same known shortfall as the
+     hero accent above (2.11:1 here), display type and big numerals only.
+     tiers.contrast.test.ts pins the rest at AA. */
+  --story-feature: var(--story-cream-2);
+  --story-feature-ink: var(--story-ink);            /* headings, 13.98:1 */
+  --story-feature-text: var(--story-ink-2);         /* paragraphs, links, 10.96:1 */
+  --story-feature-quiet: var(--story-muted);        /* small print, 4.93:1 */
+  --story-feature-accent: var(--story-green-dark);  /* small green text, 5.41:1 */
+  --story-feature-display: var(--story-green);      /* display accent only */
 
   /* Brand blue */
   --story-blue: 231 100% 56%;        /* #2144ff */

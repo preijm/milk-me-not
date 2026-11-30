@@ -115,6 +115,23 @@ describe("the greens that carry words", () => {
     expect(luminance(BRAND)).toBeGreaterThan(luminance(SMALL) * 2);
   });
 
+  it("keeps everything on the feature ground readable", () => {
+    // The footer and the stand-apart sections sit on --story-feature, which is
+    // cream-2. It replaced a deep forest green whose small print ran as low as
+    // 3.54:1 (white at 40%); nothing on the new ground is below AA except the
+    // display accent, which is the same deliberate exception as the hero's.
+    const FEATURE = "#e9f1eb";  // --story-cream-2
+    const INK = "#1a2320", TEXT = "#2c3533", QUIET = "#5c6a64";
+    for (const fg of [INK, TEXT, QUIET, SMALL]) {
+      expect(contrast(fg, FEATURE)).toBeGreaterThanOrEqual(AA_TEXT);
+    }
+    expect(contrast(BRAND, FEATURE)).toBeLessThan(AA_LARGE);
+    // The pull quote prints the tier name and score on this ground.
+    for (const tier of SCORE_TIERS) {
+      expect(contrast(tier.ink, FEATURE)).toBeGreaterThanOrEqual(AA_TEXT);
+    }
+  });
+
   it("puts barista on a tint, not a solid pill", () => {
     // Solid espresso was a 9.37:1 step from the white card it sits on and read
     // as the loudest thing in the row; the tint is a hair over the neutral
