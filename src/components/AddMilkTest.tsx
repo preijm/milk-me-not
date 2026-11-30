@@ -9,7 +9,9 @@ import { PriceInput } from "./milk-test/PriceInput";
 import { ResponsiveNotesArea } from "./milk-test/ResponsiveNotesArea";
 import { useMilkTestForm } from "@/hooks/useMilkTestForm";
 import { useLocation } from "react-router-dom";
-import { Trash2 } from "lucide-react";
+import { ChevronDown, Trash2 } from "lucide-react";
+import { useUserProfile } from "@/hooks/useUserProfile";
+import { cn } from "@/lib/utils";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,6 +46,18 @@ export const AddMilkTest = () => {
     !(formState.country && formState.country.trim() !== "") && "say where you bought it",
   ].filter(Boolean) as string[];
 
+  // On a phone, everything after the score is folded behind one line, so a
+  // returning member — whose country is filled in from their profile — sees
+  // product, score and the button on one screen. Left to itself the fold is
+  // open only when it has to be: when editing, or when the profile has arrived
+  // and brought no country, since country is required and lives inside it.
+  // `null` means the reader has not touched it yet. From `md` up there is no
+  // fold at all.
+  const { profile } = useUserProfile();
+  const hasCountry = !!(formState.country && formState.country.trim() !== "");
+  const [detailChoice, setDetailChoice] = useState<boolean | null>(null);
+  const detailOpen = detailChoice ?? (isEditMode || (profile !== undefined && !hasCountry));
+
   return (
     // No outer container. The page background is the ground, exactly as it is
     // on every other screen — this form used to sit in a white card whose
@@ -61,11 +75,16 @@ export const AddMilkTest = () => {
               between the carton and the button. Desktop keeps the roomy rhythm. */}
           {/* Product Section */}
           <div className="space-y-2 md:space-y-4">
-            <div className="relative flex items-center gap-3">
+            {/* On a phone the first two sections carry no visible heading and no
+                card: a search box that says "Search for product..." and a score
+                control do not need a title and a frame each. The owner's word
+                for the framed version was "bulky". Headings stay for screen
+                readers, and from `md` up nothing changes. */}
+            <div className="relative flex items-center gap-3 max-md:sr-only">
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Product</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline rounded-2xl bg-white p-3 sm:p-5">
+            <div className="story-hairline rounded-2xl bg-white p-0 max-md:bg-transparent max-md:shadow-none md:p-5">
               <ProductInformation 
                 brandId={formState.brandId} 
                 setBrandId={formSetters.setBrandId} 
@@ -77,11 +96,11 @@ export const AddMilkTest = () => {
 
           {/* Rating Section */}
           <div className="space-y-2 md:space-y-4">
-            <div className="relative flex items-center gap-3">
+            <div className="relative flex items-center gap-3 max-md:sr-only">
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Rating</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline rounded-2xl bg-white p-3 sm:p-5">
+            <div className="story-hairline rounded-2xl bg-white p-0 max-md:bg-transparent max-md:shadow-none md:p-5">
               <RatingSelect rating={formState.rating} setRating={formSetters.setRating} />
               <div className="mt-3 sm:mt-4">
                 <ResponsiveNotesArea 
@@ -96,13 +115,38 @@ export const AddMilkTest = () => {
             </div>
           </div>
 
+          <button
+            type="button"
+            onClick={() => setDetailChoice(!detailOpen)}
+            aria-expanded={detailOpen}
+            aria-controls="rate-more-detail"
+            className="flex min-h-11 w-full items-center gap-2 border-t border-story-ink/9 pt-1 text-left md:hidden"
+          >
+            <span className="min-w-0 flex-1 truncate text-[0.8125rem]">
+              <span className="font-bold text-story-ink">More detail</span>
+              <span className={hasCountry ? "text-story-muted" : "font-bold text-story-amber-dark"}>
+                {hasCountry ? " · price, shop, how you drank it" : " · still needs your country"}
+              </span>
+            </span>
+            <ChevronDown className={cn("h-5 w-5 shrink-0 text-story-muted transition-transform", detailOpen && "rotate-180")} aria-hidden />
+          </button>
+
+          {/* Kept mounted while closed, so a shop typed before folding it away
+              is still there. Any touch inside pins it open: without that, the
+              fold that opened because the country was missing would snap shut
+              the moment the reader supplied one. */}
+          <div
+            id="rate-more-detail"
+            onClickCapture={() => { if (detailChoice === null) setDetailChoice(true); }}
+            className={cn("space-y-4 md:block md:space-y-8", !detailOpen && "hidden")}
+          >
           {/* Price Section */}
           <div className="space-y-2 md:space-y-4">
             <div className="relative flex items-center gap-3">
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Price-to-Quality Ratio</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline rounded-2xl bg-white p-3 sm:p-5">
+            <div className="story-hairline rounded-2xl bg-white p-0 max-md:bg-transparent max-md:shadow-none md:p-5">
               <PriceInput 
                 price={formState.price} 
                 setPrice={formSetters.setPrice} 
@@ -118,7 +162,7 @@ export const AddMilkTest = () => {
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Buying Location</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline space-y-3 rounded-2xl bg-white p-3 sm:p-5">
+            <div className="story-hairline space-y-3 rounded-2xl bg-white p-0 max-md:bg-transparent max-md:shadow-none md:p-5">
               <div>
                 <label className="mb-1.5 block text-[0.8125rem] font-bold text-story-ink-2">
                   Country <span className="text-story-amber-dark">*</span>
@@ -147,18 +191,27 @@ export const AddMilkTest = () => {
               <h2 className="story-serif whitespace-nowrap text-[1.15rem] font-bold text-story-ink">Drinking Style</h2>
               <div className="h-px flex-1 bg-story-ink/9"></div>
             </div>
-            <div className="story-hairline rounded-2xl bg-white p-3 sm:p-5">
+            <div className="story-hairline rounded-2xl bg-white p-0 max-md:bg-transparent max-md:shadow-none md:p-5">
               <DrinkPreference 
                 preference={formState.drinkPreference} 
                 setPreference={formSetters.setDrinkPreference} 
               />
             </div>
           </div>
+          </div>
 
-          <div className="flex gap-3">
+          {/* Below `lg` the button is pinned just above the member bar, so with
+              the fold open it is still one tap away rather than a scroll away.
+              The offset is the bar's own height, safe area included. Pinned
+              with `fixed`, not `sticky`: html and body both clip overflow-x,
+              which makes body a scroll container that never scrolls, and a
+              sticky child of it never sticks. */}
+          <div className="max-lg:fixed max-lg:inset-x-0 max-lg:m-0 max-lg:bottom-[calc(3.6rem+max(0.4rem,env(safe-area-inset-bottom)))] max-lg:z-30 max-lg:border-t max-lg:border-story-ink/[0.07] max-lg:bg-story-cream/95 max-lg:px-5 max-lg:py-2 max-lg:backdrop-blur-xl sm:max-lg:px-8">
+          <div className="mx-auto flex max-w-2xl gap-3">
             {isEditMode && (
               <StoryButton
                 type="button"
+                size="md"
                 tone="outline"
                 onClick={() => setShowDeleteConfirm(true)}
                 disabled={formState.isDeleting || formState.isSubmitting}
@@ -174,6 +227,7 @@ export const AddMilkTest = () => {
             )}
             <StoryButton
               type="submit"
+              size="md"
               disabled={formState.isSubmitting || formState.isDeleting || !isFormValid}
               className={isEditMode ? "flex-1" : "w-full"}
             >
@@ -183,12 +237,15 @@ export const AddMilkTest = () => {
               {!formState.isSubmitting && <ArrowRight />}
             </StoryButton>
           </div>
+          </div>
 
           {missing.length > 0 && (
-            <p className="-mt-2 text-center md:-mt-5 text-[0.8125rem] text-story-muted">
+            <p className="text-center text-[0.8125rem] text-story-muted lg:-mt-5">
               Still need to {missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(", ")} and ${missing[missing.length - 1]}`}.
             </p>
           )}
+          {/* Room for the pinned button, so the last field can scroll clear of it. */}
+          <div className="h-16 lg:hidden" aria-hidden />
         </form>
 
         <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>

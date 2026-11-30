@@ -87,19 +87,22 @@ export const ProductSearch = ({
   return (
     <div className="space-y-4">
       <div className="relative">
-        <SearchBox
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          onFocus={() => setIsDropdownVisible(true)}
-          onAddNew={onAddNew}
-          onClear={handleClearSearch}
-          hasSelectedProduct={!!selectedProductId}
-        />
-        
-        {selectedProductId && selectedProductData && (
-          <SelectedProduct 
-            product={selectedProductData} 
+        {/* Once a product is chosen the card takes the search box's place. The
+            two used to sit one above the other saying the same name twice. */}
+        {selectedProductId && selectedProductData ? (
+          <SelectedProduct
+            product={selectedProductData}
             onEdit={() => setShowRegistrationDialog(true)}
+            onClear={handleClearSearch}
+          />
+        ) : (
+          <SearchBox
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            onFocus={() => setIsDropdownVisible(true)}
+            onAddNew={onAddNew}
+            onClear={handleClearSearch}
+            hasSelectedProduct={!!selectedProductId}
           />
         )}
         
