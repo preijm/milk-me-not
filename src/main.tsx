@@ -4,7 +4,6 @@ import App from './App.tsx'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { startErrorReporting } from './lib/errorReporting'
 import { registerServiceWorker } from './lib/registerServiceWorker'
-import { isNativeApp } from './lib/platformDetection'
 import './index.css'
 
 // Reveal page once styles are loaded (prevents FOUC)
@@ -23,7 +22,7 @@ document.querySelector('link[rel="canonical"]')?.remove();
 startErrorReporting();
 
 // Makes the site installable from a phone's browser. Caches nothing.
-registerServiceWorker(isNativeApp());
+registerServiceWorker();
 
 createRoot(document.getElementById("root")!).render(
   // Outside every provider on purpose. The crash this exists for came from

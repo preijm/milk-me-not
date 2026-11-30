@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 MilkMeNot: a community site for rating plant-based milks. React 19 + TypeScript
-SPA (Vite), Supabase backend, Capacitor for mobile, hosted on Cloudflare Workers.
+SPA (Vite), Supabase backend, installable as a home-screen web app, hosted on
+Cloudflare Workers.
 
 This file holds only what the code cannot tell you: commands, traps and rules.
 The background and incident history live in `docs/` — see the table at the end,

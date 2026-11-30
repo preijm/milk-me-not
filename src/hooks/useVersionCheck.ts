@@ -7,7 +7,6 @@ import {
   shouldShowVersion,
   dismissVersion,
 } from "@/lib/appVersion";
-import { isNativeApp } from "@/lib/platformDetection";
 import { BUILD_ID, fetchDeployedBuildId, isStaleBuild } from "@/lib/deployedBuild";
 
 /** A tab that simply stays open still hears about a deploy within the hour. */
@@ -45,8 +44,6 @@ export interface VersionCheckResult {
    */
   publishedIsNewer: boolean;
   isMajor: boolean;
-  requiresApkUpdate: boolean;
-  isNative: boolean;
   showUpdateNotice: boolean;
   dismissUpdate: (remindHours?: number) => void;
   recheckVersion: () => Promise<void>;
@@ -60,8 +57,6 @@ export function useVersionCheck(): VersionCheckResult {
   // Dismissal lives in localStorage, so a render has to be asked for when it
   // changes. Nothing reads this but the memo below.
   const [dismissals, setDismissals] = useState(0);
-
-  const isNative = isNativeApp();
 
   const checkVersion = useCallback(async () => {
     setIsLoading(true);
@@ -86,8 +81,7 @@ export function useVersionCheck(): VersionCheckResult {
       }
 
       if (data) {
-        // Release notes, and whether a native build must be reinstalled.
-        // Whether the *web* app is behind is not this table's business any
+        // Release notes. Whether the *web* app is behind is not this table's business any
         // more — see the build poll below.
         setLatestVersion(data as AppVersionInfo);
       }
@@ -110,10 +104,6 @@ export function useVersionCheck(): VersionCheckResult {
    * a reader is about to look at it, and when a stale bundle actually costs
    * them something — and on a slow timer for a tab that simply stays open. The
    * throttle keeps tab-switching from turning into a request per switch.
-   *
-   * On a native build this is a no-op by construction: Capacitor serves the
-   * bundled `version.json`, so it always matches and native updates stay the
-   * APK's business.
    */
   const lastPolled = useRef(0);
 
@@ -204,7 +194,6 @@ export function useVersionCheck(): VersionCheckResult {
   const isMajor = latestVersion
     ? publishedIsNewer && (isMajorUpdate(APP_VERSION, latestVersion.version) || latestVersion.is_major)
     : false;
-  const requiresApkUpdate = latestVersion?.requires_apk_update ?? false;
 
   return {
     isLoading,
@@ -216,8 +205,6 @@ export function useVersionCheck(): VersionCheckResult {
     hasUpdate,
     publishedIsNewer,
     isMajor,
-    requiresApkUpdate,
-    isNative,
     showUpdateNotice,
     dismissUpdate,
     recheckVersion: checkVersion,

@@ -26,7 +26,6 @@ const env = (over: Partial<InstallEnv>): InstallEnv => ({
   userAgent: ANDROID_CHROME,
   maxTouchPoints: 5,
   standalone: false,
-  native: false,
   updateShowing: false,
   dismissed: false,
   hasDeferredPrompt: false,
@@ -63,7 +62,7 @@ describe("installMode", () => {
     expect(installMode(env({ userAgent: IPHONE_FIREFOX }))).toBeNull();
   });
 
-  it.each(["standalone", "native", "updateShowing", "dismissed"] as const)(
+  it.each(["standalone", "updateShowing", "dismissed"] as const)(
     "hides when %s",
     (flag) => {
       expect(installMode(env({ hasDeferredPrompt: true, [flag]: true }))).toBeNull();

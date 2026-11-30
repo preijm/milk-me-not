@@ -1,11 +1,10 @@
 /**
  * Registers `public/sw.js`, which exists only so phones can install the site
  * (see that file: it caches nothing). Production builds only — a worker on the
- * dev server just gets in the way — and never inside the Capacitor shell, which
- * is already an app.
+ * dev server just gets in the way.
  */
-export function registerServiceWorker(isNative: boolean): void {
-  if (!import.meta.env.PROD || isNative || !("serviceWorker" in navigator)) return;
+export function registerServiceWorker(): void {
+  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
   const register = () =>
     navigator.serviceWorker.register("/sw.js").catch(() => {
       // Not being installable is not worth an error report.

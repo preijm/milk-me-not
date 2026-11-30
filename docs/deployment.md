@@ -45,15 +45,13 @@ Two things that look redundant and are not:
   missing this file answers with HTML rather than a 404. Reading that as a new
   version would put the banner in front of every reader forever.
 - **`app_versions` and `APP_VERSION` still exist, and no longer decide this.**
-  That table carries release notes and the native APK rule. It held one row,
+  That table carries release notes. It held one row,
   `1.0.0` from January, while the site deployed dozens of times — and because
   `APP_VERSION` is also `1.0.0`, `isNewerVersion` was permanently false and the
   banner could not fire at all. It is fine for that row to be stale now; the
   banner only prints a version number when the row genuinely beats the running
   one.
 
-On a native build this is a no-op by construction: Capacitor serves the bundled
-`version.json`, so it always matches and updates stay the APK's business.
 
 
 
@@ -62,8 +60,7 @@ On a native build this is a no-op by construction: Capacitor serves the bundled
 `public/sw.js` lets phones install milkmenot.com as an app (the banner is
 `src/components/install/InstallBanner.tsx`). It caches nothing and passes page
 loads straight to the network, so it cannot serve an old build or interfere with
-`version.json` above. It is registered only in production builds and never inside
-the Capacitor shell.
+`version.json` above. It is registered only in production builds.
 
 ### Removing the service worker
 Do **not** simply delete `public/sw.js`. Phones that already have it keep it:

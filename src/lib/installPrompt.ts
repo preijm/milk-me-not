@@ -24,8 +24,6 @@ export interface InstallEnv {
   maxTouchPoints: number;
   /** Already running as an installed app. */
   standalone: boolean;
-  /** Inside the Capacitor shell. */
-  native: boolean;
   /** The update banner is up; one strip at a time. */
   updateShowing: boolean;
   dismissed: boolean;
@@ -47,7 +45,7 @@ export function isIosSafari(userAgent: string, maxTouchPoints: number): boolean 
 }
 
 export function installMode(env: InstallEnv): InstallMode {
-  if (env.standalone || env.native || env.updateShowing || env.dismissed) return null;
+  if (env.standalone || env.updateShowing || env.dismissed) return null;
   if (isIosSafari(env.userAgent, env.maxTouchPoints)) return "ios";
   // Desktop Chrome fires the event too; this is a phone feature.
   if (env.hasDeferredPrompt && /Android/i.test(env.userAgent)) return "android";

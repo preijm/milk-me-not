@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
@@ -12,8 +12,6 @@ import { ScrollToTop } from "@/components/common/ScrollToTop";
 import { VersionCheck } from "@/components/version/VersionCheck";
 import { InstallBanner } from "@/components/install/InstallBanner";
 import { LaunchScreenDone } from "@/components/install/LaunchScreenDone";
-import { isNativeApp } from "@/lib/platformDetection";
-const NativeSplashScreen = lazy(() => import("./components/NativeSplashScreen"));
 const Home = lazy(() => import("./pages/Home"));
 import { Loader } from "lucide-react";
 
@@ -45,7 +43,6 @@ const PageFallback = () => (
     <Loader className="h-8 w-8 animate-spin text-primary" />
   </div>
 );
-const isNative = isNativeApp();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -57,13 +54,6 @@ const queryClient = new QueryClient({
 });
 
 const App = () => {
-  const [showSplash, setShowSplash] = useState(isNative);
-  
-  // Block rendering of the app entirely until splash is done to prevent layout flash
-  if (showSplash) {
-    return <NativeSplashScreen onComplete={() => setShowSplash(false)} />;
-  }
-  
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

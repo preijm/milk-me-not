@@ -4,7 +4,7 @@ _Moved out of CLAUDE.md on 2026-11-24 so it is read only when needed._
 
 ## Architecture
 
-**MilkMeNot** is a community platform for rating plant-based milk alternatives. React 19 + TypeScript SPA built with Vite, Supabase for backend, and Capacitor for mobile.
+**MilkMeNot** is a community platform for rating plant-based milk alternatives. React 19 + TypeScript SPA built with Vite, Supabase for backend. On phones it installs to the home screen as a web app (`public/manifest.webmanifest`, `public/sw.js`); there is no native build.
 
 ## Key Libraries
 - **Routing:** React Router 7, every page route lazy-loaded (`src/App.tsx`)
@@ -25,7 +25,10 @@ _Moved out of CLAUDE.md on 2026-11-24 so it is read only when needed._
   `ui/form.tsx` in git history — nothing in the app was ever built against it.
 - **Maps:** Mapbox GL JS (lazy-loaded due to 200KB+ size)
 - **Backend:** Supabase (PostgreSQL, Auth, Edge Functions, Storage)
-- **Mobile:** Capacitor with camera plugin for photo capture
+- **Mobile:** none native. Capacitor (and its camera plugin) was removed in
+  November 2026 once the home-screen install replaced the APK; photos come in
+  through `<input type="file" capture>` on phones and `getUserMedia` on desktop
+  (`src/hooks/useCameraOperations.ts`).
 
 ## Barcode scanning decodes two different ways
 Scanning is live. `ScanFlow.tsx` opens `milk-test/BarcodeScanner.tsx`, which
