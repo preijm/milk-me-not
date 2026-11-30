@@ -140,7 +140,7 @@ const Home = () => {
             </Lede>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <StoryButton onClick={cta.go} className="w-full sm:w-auto">
+              <StoryButton onClick={cta.go} className="w-full max-lg:hidden sm:w-auto">
                 {cta.label}
                 <ArrowRight />
               </StoryButton>
