@@ -2,15 +2,18 @@ import React from "react";
 import { ProductData } from "./search-utils/types";
 import { ProductPropertyBadges } from "@/components/milk-test/ProductPropertyBadges";
 import { Button } from "@/components/ui/button";
-import { Edit } from "lucide-react";
+import { Edit, X } from "lucide-react";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
 interface SelectedProductProps {
   product: ProductData;
   onEdit?: () => void;
+  /** Drop the choice and go back to the search box. */
+  onClear?: () => void;
 }
 export const SelectedProduct = ({
   product,
-  onEdit
+  onEdit,
+  onClear
 }: SelectedProductProps) => {
   const { data: isAdmin } = useAdminCheck();
   // Safety check - if product is invalid, don't render anything
@@ -27,9 +30,9 @@ export const SelectedProduct = ({
     flavorNames: product.flavor_names,
     isBarista: product.is_barista
   });
-  return <div className="mt-2 rounded-xl border-[1.5px] border-story-green/25 bg-story-green-wash p-3">
-      <div className="flex justify-between items-start">
-        <div className="text-[0.9375rem] font-bold text-story-ink"><span translate="no">{product.brand_name}</span> - {product.product_name}</div>
+  return <div className="rounded-xl border-[1.5px] border-story-green/25 bg-story-green-wash py-1.5 pl-4 pr-1.5">
+      <div className="flex min-h-10 items-center justify-between gap-1">
+        <div className="min-w-0 flex-1 text-[0.9375rem] font-bold text-story-ink"><span translate="no">{product.brand_name}</span> - {product.product_name}</div>
         {isAdmin && onEdit && (
           <Button
             variant="ghost"
@@ -44,11 +47,21 @@ export const SelectedProduct = ({
             <Edit className="h-4 w-4" />
           </Button>
         )}
+        {onClear && (
+          <button
+            type="button"
+            onClick={onClear}
+            aria-label="Change product"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-story-muted transition-colors hover:bg-story-ink/6 hover:text-story-ink"
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        )}
       </div>
       
       {/* `empty:hidden` so a plain product with no badges does not keep an
           empty row and its margin under the name. */}
-      <div className="mt-2 flex flex-wrap gap-2.5 empty:hidden">
+      <div className="mb-1.5 mt-1 flex flex-wrap gap-2.5 empty:hidden">
         {/* Barista status */}
         {product.is_barista && <ProductPropertyBadges isBarista={product.is_barista} displayType="barista" />}
         

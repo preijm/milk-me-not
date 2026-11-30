@@ -25,7 +25,7 @@ const Nudge = ({
     disabled={disabled}
     aria-label={dir === "up" ? "Increase by a tenth" : "Decrease by a tenth"}
     className={cn(
-      "story-hairline flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white",
+      "story-hairline flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white",
       "text-story-ink transition-colors hover:bg-story-cream-2 disabled:opacity-40",
     )}
   >
@@ -66,85 +66,85 @@ export const RatingSelect = ({ rating, setRating }: RatingSelectProps) => {
   };
 
   return (
-    // Score block beside the controls rather than stacked above them: the taller
-    // thumb and the tenths buttons both have to fit without pushing the submit
-    // button further down the page than the control they replaced.
-    <div className="flex items-center gap-3">
-      {/* Unrated, this had no background at all, so the field you are meant to
-          type into simply was not visible — a critic reading the empty form
-          reported there was no numeral telling you what you were submitting. */}
-      <label
-        className={cn(
-          "flex h-18 w-18 shrink-0 cursor-text flex-col items-center justify-center rounded-2xl transition-colors",
-          !scored && "story-hairline bg-story-cream",
-        )}
-        style={{ backgroundColor: scored ? tier.color : undefined }}
+    // One control, read top to bottom: the score and its two tenth-steps on one
+    // line, then the slider underneath at the full width of the form.
+    //
+    // It used to be a score box on the left and a hint, two nudges and a short
+    // slider on the right — three separate-looking things for one number, and
+    // the owner could not tell which of them was "the" way to score. The slider
+    // also gets roughly twice the travel, which is what makes a tenth placeable
+    // by thumb.
+    //
+    // The score is plain type, not a filled block. As a tier-coloured slab it
+    // was the heaviest thing on the form — the owner called it bulky twice —
+    // and the tier colour is already carried by the slider and the small chip.
+    <div>
+      <div className="flex items-center gap-2">
+        <label className="flex h-11 min-w-0 flex-1 cursor-text items-center gap-2">
+          <span className="sr-only">Score out of 10</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            aria-label="Score out of 10"
+            value={draft ?? (scored ? rating.toFixed(1) : "")}
+            // Not a dash: beside the minus button it read as two minus signs.
+            placeholder="?"
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "" || /^\d{0,2}(\.\d?)?$/.test(v)) setDraft(v);
+            }}
+            onFocus={() => setDraft(scored ? String(rating) : "")}
+            onBlur={commit}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            className="story-num h-11 w-14 shrink-0 bg-transparent text-left text-[1.75rem] leading-none text-story-ink outline-hidden placeholder:text-story-muted-2"
+          />
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={cn(
+                "shrink-0 rounded-full text-[0.625rem] font-extrabold uppercase tracking-[0.1em]",
+                scored ? "px-2 py-0.5 text-white" : "text-story-muted-2",
+              )}
+              style={scored ? { backgroundColor: tier.color } : undefined}
+            >
+              {scored ? tier.name : "of 10"}
+            </span>
+            <span className="truncate text-[0.8125rem] text-story-muted">
+              {scored ? tier.blurb : "Slide to score it"}
+            </span>
+          </span>
+        </label>
+        <Nudge dir="down" disabled={rating <= 0} onClick={() => setRating(clamp(rating - 0.1))} />
+        <Nudge dir="up" disabled={rating >= 10} onClick={() => setRating(clamp(rating + 0.1))} />
+      </div>
+      <div className="px-1">
+      <SliderPrimitive.Root
+        value={[rating]}
+        onValueChange={(v) => setRating(clamp(v[0]))}
+        min={0}
+        max={10}
+        step={0.1}
+        aria-label="Score"
+        className="relative flex flex-1 touch-none select-none items-center py-2"
       >
-        <span className="sr-only">Score out of 10</span>
-        <input
-          type="text"
-          inputMode="decimal"
-          aria-label="Score out of 10"
-          value={draft ?? (scored ? rating.toFixed(1) : "")}
-          placeholder="—"
-          onChange={(e) => {
-            const v = e.target.value;
-            if (v === "" || /^\d{0,2}(\.\d?)?$/.test(v)) setDraft(v);
-          }}
-          onFocus={() => setDraft(scored ? String(rating) : "")}
-          onBlur={commit}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+        <SliderPrimitive.Track className="relative h-2.5 w-full grow overflow-hidden rounded-full bg-story-cream-3">
+          <SliderPrimitive.Range
+            className="absolute h-full rounded-full transition-colors"
+            style={{ backgroundColor: scored ? tier.color : "transparent" }}
+          />
+        </SliderPrimitive.Track>
+        {/* 44px of touchable thumb, with a smaller visible disc inside it. */}
+        <SliderPrimitive.Thumb
           className={cn(
-            "story-num h-11 w-full bg-transparent text-center text-[1.6rem] leading-none outline-hidden",
-            scored ? "text-white placeholder:text-white/60" : "text-story-ink-2 placeholder:text-story-muted",
-          )}
-        />
-        <span
-          className={cn(
-            "-mt-1 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em]",
-            scored ? "text-white/85" : "text-story-muted-2",
+            "flex h-11 w-11 cursor-grab touch-none select-none items-center justify-center rounded-full active:cursor-grabbing",
+            "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-story-green focus-visible:ring-offset-2 focus-visible:ring-offset-story-cream",
           )}
         >
-          {scored ? tier.name : "of 10"}
-        </span>
-      </label>
-
-      <div className="min-w-0 flex-1">
-        <p className="mb-0.5 truncate text-[0.8125rem] font-bold text-story-ink-2">
-          {scored ? tier.blurb : "Drag, nudge, or type it."}
-        </p>
-        <div className="flex items-center gap-1">
-          <Nudge dir="down" disabled={rating <= 0} onClick={() => setRating(clamp(rating - 0.1))} />
-          <SliderPrimitive.Root
-            value={[rating]}
-            onValueChange={(v) => setRating(clamp(v[0]))}
-            min={0}
-            max={10}
-            step={0.1}
-            aria-label="Score"
-            className="relative flex flex-1 touch-none select-none items-center py-2"
-          >
-            <SliderPrimitive.Track className="relative h-2.5 w-full grow overflow-hidden rounded-full bg-story-cream-3">
-              <SliderPrimitive.Range
-                className="absolute h-full rounded-full transition-colors"
-                style={{ backgroundColor: scored ? tier.color : "transparent" }}
-              />
-            </SliderPrimitive.Track>
-            {/* 44px of touchable thumb, with a smaller visible disc inside it. */}
-            <SliderPrimitive.Thumb
-              className={cn(
-                "flex h-11 w-11 cursor-grab touch-none select-none items-center justify-center rounded-full active:cursor-grabbing",
-                "focus:outline-hidden focus-visible:ring-2 focus-visible:ring-story-green focus-visible:ring-offset-2 focus-visible:ring-offset-story-cream",
-              )}
-            >
-              <span
-                className="block h-6 w-6 rounded-full border-[3px] border-white bg-story-ink shadow-[0_2px_8px_rgba(27,36,33,0.35)]"
-                style={scored ? { backgroundColor: tier.color } : undefined}
-              />
-            </SliderPrimitive.Thumb>
-          </SliderPrimitive.Root>
-          <Nudge dir="up" disabled={rating >= 10} onClick={() => setRating(clamp(rating + 0.1))} />
-        </div>
+          <span
+            className="block h-6 w-6 rounded-full border-[3px] border-white bg-story-ink shadow-[0_2px_8px_rgba(27,36,33,0.35)]"
+            style={scored ? { backgroundColor: tier.color } : undefined}
+          />
+        </SliderPrimitive.Thumb>
+      </SliderPrimitive.Root>
       </div>
     </div>
   );
