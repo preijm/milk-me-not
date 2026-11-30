@@ -63,10 +63,10 @@ export const StoryFooter = ({ variant = "full" }: { variant?: "full" | "member" 
    * group, so nothing becomes unreachable by dropping it.
    */
   if (variant === "member") {
-    // The hairline on top is what marks where the footer starts: three pages
-    // end on a cream-2 band, the same ground as this, and ran straight into it.
+    // No edge of its own: the step from the band above is what marks where the
+    // footer starts, so no page may end on a cream-2 band.
     return (
-      <footer className="relative hidden overflow-hidden border-t border-story-feature-ink/12 bg-story-feature text-story-feature-ink lg:block">
+      <footer className="relative hidden overflow-hidden bg-story-feature text-story-feature-ink lg:block">
         <div className="relative z-10 mx-auto w-full max-w-304 px-5 py-9 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2.5">
@@ -96,7 +96,7 @@ export const StoryFooter = ({ variant = "full" }: { variant?: "full" | "member" 
   }
 
   return (
-    <footer className="relative overflow-hidden border-t border-story-feature-ink/12 bg-story-feature text-story-feature-ink">
+    <footer className="relative overflow-hidden bg-story-feature text-story-feature-ink">
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 text-story-green opacity-[0.16]">
         <MilkDrop size={340} />
       </div>

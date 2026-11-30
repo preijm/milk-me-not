@@ -191,7 +191,9 @@ const InstallGuide = () => {
       </Band>
 
       {/* ── Help ─────────────────────────────────────────────────────── */}
-      <Band ground="cream-2" size="lg" width="prose">
+      {/* Paper, not cream-2: the footer below is on cream-2 with no edge of its
+          own, so the last band must not share its ground. */}
+      <Band ground="paper" size="lg" width="prose">
         <StoryCard className="story-lift p-7">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-story-green-wash text-story-green-dark">
             <CircleCheckBig className="h-6 w-6" strokeWidth={2.2} aria-hidden />
