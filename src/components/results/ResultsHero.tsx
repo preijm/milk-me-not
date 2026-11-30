@@ -94,7 +94,7 @@ export const ResultsHero = ({ stats, isLoading }: ResultsHeroProps) => {
         </Lede>
       </div>
 
-      <dl className="relative mt-9 grid max-w-lg grid-cols-3 gap-6 border-t border-story-ink/8 pt-7">
+      <dl className="relative mt-9 hidden max-w-lg sm:grid grid-cols-3 gap-6 border-t border-story-ink/8 pt-7">
         {figures.map((f) => (
           <StatFigure key={f.label} value={f.value} label={f.label} />
         ))}

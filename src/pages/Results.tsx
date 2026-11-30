@@ -134,7 +134,7 @@ const Results = () => {
         {/* "Browse everything / Sort it your way" introduces a switcher and a
             sort control that say the same thing themselves. A first-time reader
             gets the signpost; a member on a phone gets the controls. */}
-        {!(user && isMobile) && (
+        {!isMobile && (
           <SectionHead
             kicker="Browse everything"
             title={<>Sort it your way</>}
@@ -148,7 +148,7 @@ const Results = () => {
             spreads the three tabs across it rather than leaving white after
             "Map". */}
         {isMobile && (
-          <ResultsViewSwitcher view={view} onViewChange={setView} fill className={cn(!user && "mt-6")} />
+          <ResultsViewSwitcher view={view} onViewChange={setView} fill />
         )}
 
         <div className="mt-7">

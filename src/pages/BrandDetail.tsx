@@ -135,7 +135,8 @@ const BrandDetail = () => {
         path={`/brand/${slug}`}
       />
 
-      <Band ground="cream" size="lg">
+      {/* Phone-only top padding, as on /brands: first band of the page. */}
+      <Band ground="cream" size="lg" className="pt-8">
         <Link
           to="/brands"
           className="inline-flex items-center gap-1.5 text-[0.8125rem] font-bold text-story-muted no-underline hover:text-story-ink"
