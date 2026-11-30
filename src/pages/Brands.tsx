@@ -80,7 +80,9 @@ const Brands = () => {
         path="/brands"
       />
 
-      <Band ground="cream" size="lg">
+      {/* `pt-8` on a phone only: this band opens the page, and the section
+          rhythm left a blank strip the height of the header under the header. */}
+      <Band ground="cream" size="lg" className="pt-8">
         {/* Kicker and Display rather than SectionHead, which renders an h2 —
             and this is the top of its own page, so it wants the h1. */}
         <Kicker>Who makes it</Kicker>

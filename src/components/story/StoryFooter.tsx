@@ -102,7 +102,7 @@ export const StoryFooter = ({ variant = "full" }: { variant?: "full" | "member" 
         <Sprig size={220} />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-304 px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
+      <div className="relative z-10 mx-auto w-full max-w-304 px-5 py-12 sm:px-8 sm:py-20 lg:px-10">
         <div className="max-w-2xl">
           <Display as="p" size="xl" className="text-white">
             Your turn.
@@ -112,14 +112,17 @@ export const StoryFooter = ({ variant = "full" }: { variant?: "full" | "member" 
           <p className="mt-5 max-w-lg text-[1.0625rem] leading-relaxed text-white/70">
             Ninety seconds, no photo required. Every rating makes the next person's shopping trip less of a gamble.
           </p>
-          <StoryButton onClick={cta.go} className="mt-8">
+          {/* Desktop only. Below `lg` a signed-out reader has the sticky bar
+              pinned directly under this, carrying the same button — and on a
+              phone the footer measured 1.52 screens, so the duplicate goes. */}
+          <StoryButton onClick={cta.go} className="mt-8 max-lg:hidden">
             {cta.label}
             <ArrowRight />
           </StoryButton>
         </div>
 
-        <div className="mt-16 grid gap-10 border-t border-white/12 pt-12 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/12 pt-8 sm:mt-16 sm:gap-10 sm:pt-12 lg:grid-cols-4">
+          <div className="max-sm:col-span-2">
             <div className="flex items-center gap-2.5">
               <img src={logoImg} alt="" className="h-9 w-9 rounded-[0.55rem] object-contain" width={36} height={36} />
               <span translate="no" className="font-display text-[1.15rem] font-extrabold tracking-[-0.03em] text-white">
@@ -150,7 +153,7 @@ export const StoryFooter = ({ variant = "full" }: { variant?: "full" | "member" 
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/12 pt-7 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-3 border-t border-white/12 pt-6 sm:mt-12 sm:pt-7 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} Milk Me Not. Nobody pays us. Nobody ever has.</p>
           <p>Made by people who drink a worrying amount of oat milk.</p>
         </div>

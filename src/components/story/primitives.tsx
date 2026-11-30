@@ -28,8 +28,8 @@ export type BandProps = {
 };
 
 const SIZE_CLASS = {
-  hero: "pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-28",
-  lg: "py-16 sm:py-20 lg:py-28",
+  hero: "pt-10 pb-12 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-28",
+  lg: "py-12 sm:py-20 lg:py-28",
   md: "py-12 sm:py-16 lg:py-20",
   sm: "py-9 sm:py-12",
 } as const;
