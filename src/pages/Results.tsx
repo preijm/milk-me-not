@@ -123,7 +123,15 @@ const Results = () => {
         }}
       />
 
-      <ResultsHero stats={stats} isLoading={isLoading} />
+      {/* A member's phone carries the view switcher beside the page title, as
+          icons, instead of on a row of its own below it. */}
+      <ResultsHero
+        stats={stats}
+        isLoading={isLoading}
+        memberTrailing={
+          user && isMobile ? <ResultsViewSwitcher view={view} onViewChange={setView} compact /> : undefined
+        }
+      />
 
       {/* Same seam as the feed: cream head into a paper band. See Feed.tsx. */}
       <Band
@@ -149,11 +157,11 @@ const Results = () => {
             heading it would either wrap or squeeze the title — and `fill`
             spreads the three tabs across it rather than leaving white after
             "Map". */}
-        {isMobile && (
+        {isMobile && !user && (
           <ResultsViewSwitcher view={view} onViewChange={setView} fill />
         )}
 
-        <div className={isMobile ? "mt-4" : "mt-7"}>
+        <div className={isMobile && user ? "" : isMobile ? "mt-4" : "mt-7"}>
           {isMobile ? <ResultsToolbarMobile {...toolbarProps} /> : <ResultsToolbarDesktop {...toolbarProps} />}
         </div>
 

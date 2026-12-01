@@ -18,6 +18,13 @@ interface ResultsViewSwitcherProps {
    * desktop the opposite is true: it should take only the room it needs.
    */
   fill?: boolean;
+  /**
+   * Icons only, for the slot beside a member's page title on a phone. The
+   * three labelled tabs are about 260px wide and the title about 190px, which
+   * does not fit in 350px; three icons do. Each tab keeps its name as an
+   * accessible label and a tooltip.
+   */
+  compact?: boolean;
   className?: string;
 }
 
@@ -27,7 +34,7 @@ const VIEWS: { key: ViewType; label: string; icon: LucideIcon }[] = [
   { key: "map", label: "Map", icon: MapPin },
 ];
 
-export const ResultsViewSwitcher = ({ view, onViewChange, available, fill = false, className }: ResultsViewSwitcherProps) => (
+export const ResultsViewSwitcher = ({ view, onViewChange, available, fill = false, compact = false, className }: ResultsViewSwitcherProps) => (
   <div
     role="tablist"
     aria-label="Results view"
@@ -43,15 +50,18 @@ export const ResultsViewSwitcher = ({ view, onViewChange, available, fill = fals
         type="button"
         role="tab"
         aria-selected={view === v.key}
+        aria-label={compact ? v.label : undefined}
+        title={compact ? v.label : undefined}
         onClick={() => onViewChange(v.key)}
         className={cn(
-          "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.8125rem] font-bold transition-colors",
+          "flex items-center gap-1.5 rounded-full py-2 text-[0.8125rem] font-bold transition-colors",
+          compact ? "px-2.5" : "px-3.5",
           fill && "flex-1 justify-center",
           view === v.key ? "bg-story-green text-white" : "text-story-ink-2 hover:bg-story-cream-2",
         )}
       >
-        <v.icon className="h-3.5 w-3.5" aria-hidden />
-        {v.label}
+        <v.icon className={compact ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden />
+        {!compact && v.label}
       </button>
     ))}
   </div>

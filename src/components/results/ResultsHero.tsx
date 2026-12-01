@@ -7,6 +7,8 @@ import { formatCount, type CatalogueStats } from "./resultsStats";
 type ResultsHeroProps = {
   stats: CatalogueStats;
   isLoading: boolean;
+  /** Shown beside a member's page title on a phone — the view switcher. */
+  memberTrailing?: React.ReactNode;
 };
 
 /**
@@ -43,7 +45,7 @@ const ScoreLegend = ({ className }: { className?: string }) => (
   </div>
 );
 
-export const ResultsHero = ({ stats, isLoading }: ResultsHeroProps) => {
+export const ResultsHero = ({ stats, isLoading, memberTrailing }: ResultsHeroProps) => {
   const { user } = useAuth();
   const figures = [
     { value: isLoading ? "—" : formatCount(stats.products), label: "Products scored" },
@@ -68,6 +70,7 @@ export const ResultsHero = ({ stats, isLoading }: ResultsHeroProps) => {
         <MemberPageHead
           kicker="The full catalogue"
           title="Every plant milk"
+          trailing={memberTrailing}
           className="lg:hidden"
         />
       )}
