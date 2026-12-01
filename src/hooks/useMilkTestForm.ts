@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
@@ -53,6 +53,14 @@ type MilkTestFormOptions = {
 
 export const useMilkTestForm = (editTest?: MilkTestResult, options?: MilkTestFormOptions) => {
   const [testId] = useState<string | undefined>(editTest?.id);
+  // One id per new rating, chosen before the first tap. Inserting with it
+  // makes a repeat of the same save hit the primary key instead of adding a
+  // second row — the feed once showed one rating twice, a minute old each.
+  const [newTestId] = useState(() => crypto.randomUUID());
+  // The disabled button is not a lock: it only greys out once React has
+  // re-rendered, and a second submit can land before that. This ref is set
+  // synchronously, so the second call sees it.
+  const submitLock = useRef(false);
   const [rating, setRating] = useState(editTest?.rating || 0);
   const [productId, setProductId] = useState(editTest?.product_id || "");
   const [brandId, setBrandId] = useState(editTest?.brand_id || "");
@@ -115,6 +123,7 @@ export const useMilkTestForm = (editTest?: MilkTestResult, options?: MilkTestFor
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitLock.current) return;
     
     // Validate required fields before submission
     if (!country || country.trim() === '') {
@@ -157,7 +166,9 @@ export const useMilkTestForm = (editTest?: MilkTestResult, options?: MilkTestFor
       hasPicture: !!picture // Log whether a picture is attached
     });
     
+    submitLock.current = true;
     setIsSubmitting(true);
+    let saved = false;
 
     try {
       // Check if user is authenticated
@@ -315,12 +326,14 @@ export const useMilkTestForm = (editTest?: MilkTestResult, options?: MilkTestFor
         // Insert new test
         const result = await supabase
           .from('milk_tests')
-          .insert(milkTestData)
+          .insert({ ...milkTestData, id: newTestId })
           .select()
           .single();
-        
+
         milkTest = result.data;
-        milkTestError = result.error;
+        // 23505 on our own id means this rating is already saved — an earlier
+        // attempt got through even if its answer never arrived.
+        milkTestError = result.error?.code === '23505' ? null : result.error;
       }
 
       if (milkTestError) {
@@ -329,6 +342,7 @@ export const useMilkTestForm = (editTest?: MilkTestResult, options?: MilkTestFor
       }
 
       console.log(testId ? "Milk test updated successfully:" : "Milk test inserted successfully:", milkTest);
+      saved = true;
 
       toast({
         title: testId ? "Test updated!" : "Test added!",
@@ -351,6 +365,10 @@ export const useMilkTestForm = (editTest?: MilkTestResult, options?: MilkTestFor
         variant: "destructive",
       });
     } finally {
+      // A new rating keeps the lock once saved: the page is about to leave,
+      // and nothing should post it again on the way out. An edit may be saved
+      // again from the same sheet.
+      if (!saved || testId) submitLock.current = false;
       setIsSubmitting(false);
     }
   };
