@@ -23,6 +23,7 @@ const captured = vi.hoisted(() => ({
   invalidated: [] as unknown[],
   toasts: [] as { title?: string; description?: string }[],
   navigated: [] as string[],
+  insertError: null as { code: string } | null,
 }));
 
 vi.mock("@/hooks/use-toast", () => ({
@@ -42,7 +43,8 @@ vi.mock("@/integrations/supabase/client", () => {
   const table = (name: string) => ({
     insert: (row: Record<string, unknown>) => {
       if (name === "milk_tests") captured.inserted.push(row);
-      return { select: () => ({ single }) };
+      const error = name === "milk_tests" ? captured.insertError : null;
+      return { select: () => ({ single: error ? async () => ({ data: null, error }) : single }) };
     },
     update: (row: Record<string, unknown>) => {
       if (name === "milk_tests") captured.updated.push(row);
@@ -107,6 +109,7 @@ describe("useMilkTestForm", () => {
     captured.toasts = [];
     captured.navigated = [];
     captured.user = { id: "u1" };
+    captured.insertError = null;
   });
 
   describe("what it refuses to write", () => {
@@ -231,6 +234,54 @@ describe("useMilkTestForm", () => {
 
       expect(onSaved).toHaveBeenCalled();
       expect(captured.navigated).toHaveLength(0);
+    });
+  });
+  describe("posting once", () => {
+    // The feed showed one rating twice, both "now": a second submit landed
+    // before the disabled button had re-rendered.
+    it("writes one row when the form is submitted twice in a row", async () => {
+      const { result } = renderHook(() => useMilkTestForm(), { wrapper });
+      act(() => valid(result.current.formSetters));
+      const e = { preventDefault: () => {} } as React.FormEvent;
+
+      await act(async () => {
+        await Promise.all([result.current.handleSubmit(e), result.current.handleSubmit(e)]);
+      });
+
+      expect(captured.inserted).toHaveLength(1);
+      expect(captured.navigated).toEqual(["/feed"]);
+    });
+
+    it("does not post a saved rating again from the same form", async () => {
+      const result = await submit(valid);
+      await act(async () => {
+        await result.current.handleSubmit({ preventDefault: () => {} } as React.FormEvent);
+      });
+
+      expect(captured.inserted).toHaveLength(1);
+    });
+
+    it("inserts with an id of its own, the same on every attempt", async () => {
+      // A retry after an error reuses the id, so the database refuses a
+      // second row rather than storing one.
+      captured.insertError = { code: "500" };
+      const result = await submit(valid);
+      captured.insertError = null;
+      await act(async () => {
+        await result.current.handleSubmit({ preventDefault: () => {} } as React.FormEvent);
+      });
+
+      expect(captured.inserted).toHaveLength(2);
+      expect(typeof captured.inserted[0].id).toBe("string");
+      expect(captured.inserted[1].id).toBe(captured.inserted[0].id);
+    });
+
+    it("treats its own id already being there as saved", async () => {
+      captured.insertError = { code: "23505" };
+      await submit(valid);
+
+      expect(lastToast()?.title).toBe("Test added!");
+      expect(captured.navigated).toEqual(["/feed"]);
     });
   });
 });
