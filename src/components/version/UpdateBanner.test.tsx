@@ -93,18 +93,18 @@ describe("UpdateBanner", () => {
     // green bar. The × was present, clickable and invisible.
     render(<UpdateBanner />);
     const dismiss = screen.getByLabelText("Dismiss until tomorrow");
-    expect(dismiss.className).toContain("text-white/80");
+    expect(dismiss.className).toContain("text-story-feature-quiet");
     expect(dismiss.className).not.toContain("text-primary");
   });
 
-  it("sits on a green the words can actually be read on", () => {
-    // --story-green is 151 100% 37.45%, luminance 0.382. Pure white on it is
-    // 2.43:1 — under the 4.5:1 AA wants for body text and under the 3:1 a
-    // control needs to be discernible at all, so painting the × white was not
-    // enough on its own. --story-green-dark carries the headline at 6.21:1.
+  it("sits on the feature ground, not a green bar", () => {
+    // --story-green carries white at only 2.43:1, and the owner dropped the
+    // dark greens as grounds (#406). The bar uses the cream feature ground,
+    // whose text tokens tiers.contrast.test.ts pins at AA.
     const { container } = render(<UpdateBanner />);
     const root = container.firstElementChild;
-    expect(root?.classList.contains("bg-story-green-dark")).toBe(true);
+    expect(root?.classList.contains("bg-story-feature")).toBe(true);
+    expect(root?.classList.contains("bg-story-green-dark")).toBe(false);
     expect(root?.classList.contains("bg-story-green")).toBe(false);
   });
 
