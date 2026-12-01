@@ -75,7 +75,7 @@ export const ResultsHero = ({ stats, isLoading, memberTrailing }: ResultsHeroPro
         />
       )}
 
-    <Band ground="cream" size="md" className={cn("pt-6 sm:pt-10", user && "hidden lg:block")}>
+    <Band ground="cream" size="md" className={cn("pb-8 pt-6 sm:pb-16 sm:pt-10", user && "hidden lg:block")}>
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-14 hidden lg:block">
         <div className="relative h-64 w-64 overflow-hidden rounded-full bg-story-green">
           <span className="absolute right-3 top-7 text-story-green-light">

@@ -135,8 +135,9 @@ const BrandDetail = () => {
         path={`/brand/${slug}`}
       />
 
-      {/* Phone-only top padding, as on /brands: first band of the page. */}
-      <Band ground="cream" size="lg" className="pt-8">
+      {/* Phone-only padding, as on /brands: first band of the page, and the
+          seam into the product list below was 96px of nothing on a phone. */}
+      <Band ground="cream" size="lg" className="pb-8 pt-8">
         <Link
           to="/brands"
           className="inline-flex items-center gap-1.5 text-[0.8125rem] font-bold text-story-muted no-underline hover:text-story-ink"
@@ -189,7 +190,7 @@ const BrandDetail = () => {
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-8">
           <ScoreMark score={average} size="lg" />
           <div className="text-[0.9375rem] font-medium text-story-muted">
             {ratings} rating{ratings === 1 ? "" : "s"} across {products.length} product
@@ -217,7 +218,7 @@ const BrandDetail = () => {
         )}
 
         {owner && (
-          <p className="mt-6 max-w-2xl text-[0.875rem] font-medium text-story-muted">
+          <p className="mt-3 max-w-2xl text-[0.875rem] font-medium text-story-muted sm:mt-6">
             {OWNER_KIND_LABEL[owner.kind]}
             {owner.kind === "own-label" && owner.chain ? (
               <> — sold at {owner.chain}, and nowhere else.</>
@@ -250,13 +251,13 @@ const BrandDetail = () => {
         )}
       </Band>
 
-      <Band ground="paper" size="lg">
+      <Band ground="paper" size="lg" className="pt-8">
         <Kicker>What the board has</Kicker>
-        <Display as="h2" size="md" className="mt-4">
+        <Display as="h2" size="md" className="mt-3 sm:mt-4">
           {products.length === 1 ? "One product, rated" : `${products.length} products, rated`}
         </Display>
 
-        <ul className="story-hairline mt-8 flex flex-col rounded-[1.25rem] bg-white px-4 sm:px-6">
+        <ul className="story-hairline mt-5 flex sm:mt-8 flex-col rounded-[1.25rem] bg-white px-4 sm:px-6">
           {products.map((p) => {
             const row = (
               <>

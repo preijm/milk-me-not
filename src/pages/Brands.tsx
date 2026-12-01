@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Seo } from "@/components/Seo";
 import { STATIC_SEO } from "@/lib/staticSeo";
 import { Band, Display, Kicker, Lede, StoryLayout } from "@/components/story";
+import { MemberPageHead } from "@/components/story/MemberPageHead";
+import { useAuth } from "@/contexts/AuthContext";
 import { BrandSortHeader, BrandTable } from "@/components/brand/BrandTable";
 import { brandSummaries } from "@/components/brand/brandSummary";
 import {
@@ -57,6 +59,7 @@ const Brands = () => {
   const write = (next: { filter?: BrandFilter; sort?: BrandSort }) =>
     setSearchParams(brandTableQuery(next.filter ?? filter, next.sort ?? sort), { replace: true });
 
+  const { user } = useAuth();
   const all = useMemo(() => brandSummaries(facts), [facts]);
   const rows = useMemo(() => sortBrands(filterBrands(all, filter), sort), [all, filter, sort]);
 
@@ -80,29 +83,44 @@ const Brands = () => {
         path="/brands"
       />
 
+      {/* A member below lg gets the page name and the filters, not the
+          three-line headline and four-line lede: on a phone those put the first
+          brand 55% of the way down the screen. Same pattern as the scoreboard;
+          see MemberPageHead. */}
+      {user && (
+        <MemberPageHead
+          kicker="Who makes it"
+          title="Every brand"
+          meta={all.length ? `${all.length} brands` : undefined}
+          className="lg:hidden"
+        />
+      )}
+
       {/* `pt-8` on a phone only: this band opens the page, and the section
           rhythm left a blank strip the height of the header under the header. */}
-      <Band ground="cream" size="lg" className="pt-8">
-        {/* Kicker and Display rather than SectionHead, which renders an h2 —
-            and this is the top of its own page, so it wants the h1. */}
-        <Kicker>Who makes it</Kicker>
-        <Display as="h1" size="lg" className="mt-4 max-w-2xl">
-          {all.length ? `${all.length} brands have been drunk and argued about` : "Every brand on the board"}
-        </Display>
-        <Lede className="mt-4 max-w-2xl">
-          Some are supermarket own-labels you can only buy in one chain, some belong to companies you would recognise,
-          and{" "}
-          {gone.length > 0 ? (
-            <>
-              {gone.length === 1 ? "one" : gone.length} of them {gone.length === 1 ? "has" : "have"} stopped selling
-              altogether — {goneRatings} rating{goneRatings === 1 ? "" : "s"} for drinks you can no longer buy.
-            </>
-          ) : (
-            <>a few have stopped selling altogether.</>
-          )}
-        </Lede>
+      <Band ground="cream" size="lg" className={cn("pt-8", user && "pt-2 sm:pt-2")}>
+        <div className={cn(user && "hidden lg:block")}>
+          {/* Kicker and Display rather than SectionHead, which renders an h2 —
+              and this is the top of its own page, so it wants the h1. */}
+          <Kicker>Who makes it</Kicker>
+          <Display as="h1" size="lg" className="mt-4 max-w-2xl">
+            {all.length ? `${all.length} brands have been drunk and argued about` : "Every brand on the board"}
+          </Display>
+          <Lede className="mt-4 max-w-2xl">
+            Some are supermarket own-labels you can only buy in one chain, some belong to companies you would recognise,
+            and{" "}
+            {gone.length > 0 ? (
+              <>
+                {gone.length === 1 ? "one" : gone.length} of them {gone.length === 1 ? "has" : "have"} stopped selling
+                altogether — {goneRatings} rating{goneRatings === 1 ? "" : "s"} for drinks you can no longer buy.
+              </>
+            ) : (
+              <>a few have stopped selling altogether.</>
+            )}
+          </Lede>
+        </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-2">
+        <div className={cn("flex flex-wrap items-center gap-2", user ? "lg:mt-8" : "mt-8")}>
           {KIND_FILTERS.map((k) => {
             const active = filter.kind === k.value;
             return (
