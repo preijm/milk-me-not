@@ -139,7 +139,13 @@ const Results = () => {
         size={user && isMobile ? "sm" : "lg"}
         /* A member's phone has only the one-line page head above, so the band's
            own top padding would be the biggest gap before the first product. */
-        className={cn(user && "bg-story-cream lg:bg-story-paper", user && isMobile && "pt-2")}
+        className={cn(
+          user && "bg-story-cream lg:bg-story-paper",
+          user && isMobile && "pt-2",
+          // A visitor's phone: the hero above already ends in its own padding,
+          // and the two together were 96px between the legend and the tabs.
+          !user && "pt-8",
+        )}
       >
         {/* "Browse everything / Sort it your way" introduces a switcher and a
             sort control that say the same thing themselves. A first-time reader
