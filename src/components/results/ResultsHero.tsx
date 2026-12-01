@@ -61,12 +61,13 @@ export const ResultsHero = ({ stats, isLoading }: ResultsHeroProps) => {
           to look things up. The tiers run Waste to Gem in one direction, each
           row shows its number beside its word, and a member has seen the scale
           before. A first-time visitor still gets it: their phone shows the
-          full hero below, legend included. */}
+          full hero below, legend included.
+          No count line under the title either: the toolbar's "234 of 234
+          products" says the same a few rows down. */}
       {user && (
         <MemberPageHead
           kicker="The full catalogue"
           title="Every plant milk"
-          meta={isLoading ? "Loading the shelf…" : `${formatCount(stats.products)} products, ${formatCount(stats.ratings)} ratings`}
           className="lg:hidden"
         />
       )}

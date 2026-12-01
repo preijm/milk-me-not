@@ -129,7 +129,9 @@ const Results = () => {
       <Band
         ground="paper"
         size={user && isMobile ? "sm" : "lg"}
-        className={cn(user && "bg-story-cream lg:bg-story-paper")}
+        /* A member's phone has only the one-line page head above, so the band's
+           own top padding would be the biggest gap before the first product. */
+        className={cn(user && "bg-story-cream lg:bg-story-paper", user && isMobile && "pt-2")}
       >
         {/* "Browse everything / Sort it your way" introduces a switcher and a
             sort control that say the same thing themselves. A first-time reader
@@ -151,11 +153,11 @@ const Results = () => {
           <ResultsViewSwitcher view={view} onViewChange={setView} fill />
         )}
 
-        <div className="mt-7">
+        <div className={isMobile ? "mt-4" : "mt-7"}>
           {isMobile ? <ResultsToolbarMobile {...toolbarProps} /> : <ResultsToolbarDesktop {...toolbarProps} />}
         </div>
 
-        <div className="mt-8">
+        <div className={isMobile ? "mt-5" : "mt-8"}>
           {isLoading ? (
             <ResultsSkeleton />
           ) : view === "table" ? (
