@@ -123,13 +123,23 @@ const Results = () => {
         }}
       />
 
-      <ResultsHero stats={stats} isLoading={isLoading} />
+      {/* A member's phone carries the view switcher beside the page title, as
+          icons, instead of on a row of its own below it. */}
+      <ResultsHero
+        stats={stats}
+        isLoading={isLoading}
+        memberTrailing={
+          user && isMobile ? <ResultsViewSwitcher view={view} onViewChange={setView} compact /> : undefined
+        }
+      />
 
       {/* Same seam as the feed: cream head into a paper band. See Feed.tsx. */}
       <Band
         ground="paper"
         size={user && isMobile ? "sm" : "lg"}
-        className={cn(user && "bg-story-cream lg:bg-story-paper")}
+        /* A member's phone has only the one-line page head above, so the band's
+           own top padding would be the biggest gap before the first product. */
+        className={cn(user && "bg-story-cream lg:bg-story-paper", user && isMobile && "pt-2")}
       >
         {/* "Browse everything / Sort it your way" introduces a switcher and a
             sort control that say the same thing themselves. A first-time reader
@@ -147,15 +157,15 @@ const Results = () => {
             heading it would either wrap or squeeze the title — and `fill`
             spreads the three tabs across it rather than leaving white after
             "Map". */}
-        {isMobile && (
+        {isMobile && !user && (
           <ResultsViewSwitcher view={view} onViewChange={setView} fill />
         )}
 
-        <div className="mt-7">
+        <div className={isMobile && user ? "" : isMobile ? "mt-4" : "mt-7"}>
           {isMobile ? <ResultsToolbarMobile {...toolbarProps} /> : <ResultsToolbarDesktop {...toolbarProps} />}
         </div>
 
-        <div className="mt-8">
+        <div className={isMobile ? "mt-5" : "mt-8"}>
           {isLoading ? (
             <ResultsSkeleton />
           ) : view === "table" ? (
