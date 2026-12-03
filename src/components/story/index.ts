@@ -1,3 +1,4 @@
+export { BackLink } from "./BackLink";
 export { PageHead } from "./PageHead";
 export * from "./grounds";
 export * from "./motifs";

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Seo } from "@/components/Seo";
 import {
   ArrowRight,
+  BackLink,
   Band,
   BrandMark,
   Display,
@@ -139,12 +140,7 @@ const BrandDetail = () => {
       {/* Phone-only padding, as on /brands: first band of the page, and the
           seam into the product list below was 96px of nothing on a phone. */}
       <Band ground="cream" size="lg" className="pb-8 pt-8 sm:pb-10 sm:pt-12 lg:pb-12 lg:pt-12">
-        <Link
-          to="/brands"
-          className="inline-flex items-center gap-1.5 text-[0.8125rem] font-bold text-story-muted no-underline hover:text-story-ink"
-        >
-          ← All brands
-        </Link>
+        <BackLink to="/brands">All brands</BackLink>
 
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <BrandMark brand={brand} className="h-16 w-16 text-[1rem]" radius="rounded-2xl" />

@@ -8,6 +8,7 @@ import { productSeo } from "@/lib/productSeo";
 import { BrandMark } from "@/components/story/BrandMark";
 import { brandSlug } from "@/lib/brandLogo";
 import {
+  BackLink,
   ArrowRight,
   Band,
   BaristaGlyph,
@@ -28,15 +29,7 @@ import { useProductStory, type ProductStory, type PriceQualityBin } from "@/comp
 import { ScoreDistribution } from "@/components/product/ScoreDistribution";
 import { RatingsFeed } from "@/components/product/RatingsFeed";
 
-const BackLink = () => (
-  <Link
-    to="/results"
-    className="inline-flex items-center gap-2 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-story-muted-2 no-underline hover:text-story-ink"
-  >
-    <ArrowRight className="rotate-180" />
-    All ratings
-  </Link>
-);
+const BackToRatings = () => <BackLink to="/results">All ratings</BackLink>;
 
 const ProductDetails = () => {
   const { productId } = useParams<{ productId: string }>();
@@ -167,7 +160,7 @@ const ProductDetails = () => {
           <Pour size={260} />
         </div>
 
-        <BackLink />
+        <BackToRatings />
 
         <div className="relative mt-6 grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-14">
           <div>
