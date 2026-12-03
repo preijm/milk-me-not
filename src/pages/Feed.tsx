@@ -42,13 +42,13 @@ const Feed = () => {
 
       const items = validData as MilkTestResult[];
 
-      // Who rated what is for members. The product page already withheld it;
-      // the feed printed every reviewer's name to anyone who opened it, so the
-      // two pages contradicted each other. A visitor still sees the carton,
-      // the score, the note and the photo — just not whose they are.
+      // Who rated what is for members. A visitor still sees the carton, the
+      // score, the note and the photo — just not whose they are.
       //
-      // This keeps names off the page. `get_all_milk_tests` still returns them
-      // to a signed-out request, so it is not yet withheld at the source.
+      // `get_all_milk_tests` withholds this at the source: it returns null for
+      // `username` and `user_id` to a signed-out request. This puts a byline
+      // where the name would be, and is keyed on the session rather than on
+      // the value so it holds whether or not the names arrive.
       return user ? items : items.map((item) => ({ ...item, username: MEMBER_BYLINE, user_id: null }));
     },
   });
