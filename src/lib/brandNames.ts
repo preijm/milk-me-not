@@ -65,6 +65,9 @@ export const LOGO_ALIASES: Record<string, string> = {
   // mark — the same reason Vemondo carries Lidl's.
   "biobio": "netto",
   "bio-bio": "netto",
+  // vehappy is an EDEKA group line sold through Netto (see brandFacts), so
+  // the mark on the shelf it is bought from is Netto's, as with BioBio.
+  "vehappy": "netto",
   // "Take it Veggie" is Kaufland's; the cartons are branded K-take it veggie.
   "take-it-veggie": "kaufland",
 };
