@@ -175,15 +175,15 @@ const RatingDetail = ({ test }: { test: MilkTestResult }) => {
         </p>
       )}
 
-      {/* Plain facts, one kind of text, one-word labels. The shop is where it
+      {/* Plain facts, one kind of text. Each label reads into its value ("Drank it cold", "Bought at EDEKA"). The shop is where it
           was bought; the country is the rating's own, which is all most
           ratings carry. */}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[0.875rem]">
-        {test.drink_preference && <Fact label="Served">{humanizeLabel(test.drink_preference)}</Fact>}
-        {shop && <Fact label="Shop">{shop}</Fact>}
-        {country && <Fact label="Country">{country}</Fact>}
-        {pq && <Fact label="Price">{pq.label}</Fact>}
-        {date && <Fact label="Rated">{format(date, "d MMMM yyyy")}</Fact>}
+        {test.drink_preference && <Fact label="Drank it">{humanizeLabel(test.drink_preference)}</Fact>}
+        {shop && <Fact label="Bought at">{shop}</Fact>}
+        {country && <Fact label="Bought in">{country}</Fact>}
+        {pq && <Fact label="Value for money">{pq.label}</Fact>}
+        {date && <Fact label="Rated on">{format(date, "d MMMM yyyy")}</Fact>}
       </dl>
 
     </div>
