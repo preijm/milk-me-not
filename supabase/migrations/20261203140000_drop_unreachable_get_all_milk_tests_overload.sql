@@ -1,0 +1,16 @@
+-- get_all_milk_tests has two overloads: one with no arguments, and one taking
+-- (page_limit, page_offset, filter_product_id) where every argument has a
+-- default. A call with no arguments therefore matches both, and neither
+-- Postgres ("function ... is not unique") nor the API (PGRST203, "Could not
+-- choose the best candidate function") will pick one. The no-argument overload
+-- has been uncallable for as long as the paged one has existed, and nothing in
+-- the app calls it.
+--
+-- It is also the worse of the two to leave lying around: it has no LIMIT and
+-- does not filter is_hidden_from_feed, so it would return every rating,
+-- hidden ones included, if it ever became reachable.
+--
+-- Dropping it leaves the paged overload untouched, and makes a bare
+-- get_all_milk_tests() resolve to that one with its defaults (50 rows, offset
+-- 0, no product filter). Its grants go with it.
+DROP FUNCTION IF EXISTS "public"."get_all_milk_tests"();
