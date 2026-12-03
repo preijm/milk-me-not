@@ -182,7 +182,7 @@ const RatingDetail = ({ test }: { test: MilkTestResult }) => {
         {test.drink_preference && <Fact label="Drank it">{humanizeLabel(test.drink_preference)}</Fact>}
         {shop && <Fact label="Bought at">{shop}</Fact>}
         {country && <Fact label="Bought in">{country}</Fact>}
-        {pq && <Fact label="Value for money">{pq.label}</Fact>}
+        {pq && <Fact label="Value">{pq.label}</Fact>}
         {date && <Fact label="Rated on">{format(date, "d MMMM yyyy")}</Fact>}
       </dl>
 

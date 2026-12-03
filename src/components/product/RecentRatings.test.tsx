@@ -82,7 +82,7 @@ describe("RecentRatings", () => {
     fireEvent.click(screen.getByRole("button", { name: /open the 9.5 rating/i }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).queryByText("Bought at")).not.toBeInTheDocument();
-    expect(within(dialog).queryByText("Value for money")).not.toBeInTheDocument();
+    expect(within(dialog).queryByText("Value")).not.toBeInTheDocument();
   });
 
   it("draws no tile for the built page's scores-only rows, which have no id", () => {
