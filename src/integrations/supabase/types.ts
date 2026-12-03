@@ -50,6 +50,7 @@ export type Database = {
           requires_apk_update: boolean
           version: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -78,6 +79,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -99,6 +101,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -124,6 +127,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -146,6 +150,7 @@ export type Database = {
           name: string
           ordering: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -169,6 +174,7 @@ export type Database = {
           milk_test_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -190,6 +196,7 @@ export type Database = {
           id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           created_at?: string
@@ -210,6 +217,7 @@ export type Database = {
           id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           failed_at?: string
           id?: never
@@ -237,6 +245,7 @@ export type Database = {
           shop_name: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           country_code?: string | null
           created_at?: string
@@ -302,6 +311,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -324,6 +334,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comments_enabled?: boolean
           created_at?: string
@@ -357,6 +368,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -390,6 +402,7 @@ export type Database = {
           created_by: string | null
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           barcode: string
           created_at?: string
@@ -425,6 +438,7 @@ export type Database = {
           flavor_id: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           flavor_id: string
@@ -465,6 +479,7 @@ export type Database = {
           product_id: string
           property_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           product_id: string
@@ -507,6 +522,7 @@ export type Database = {
           is_barista: boolean
           name_id: string | null
         }
+        ComputedFields: never
         Insert: {
           brand_id: string
           created_at?: string
@@ -575,6 +591,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -609,6 +626,7 @@ export type Database = {
           name: string
           ordering: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -635,6 +653,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_data?: Json | null
@@ -662,6 +681,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           country_code?: string | null
           created_at?: string
@@ -691,6 +711,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -721,6 +742,7 @@ export type Database = {
           property_names: string[] | null
           rating: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "milk_tests_country_code_fkey"
@@ -766,6 +788,7 @@ export type Database = {
           user_id: string | null
           username: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "fk_milk_tests_profiles"
@@ -813,6 +836,7 @@ export type Database = {
           property_names: string[] | null
           rating: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "milk_tests_country_code_fkey"
@@ -848,6 +872,7 @@ export type Database = {
           product_name_id: string | null
           property_names: string[] | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -871,14 +896,20 @@ export type Database = {
         Args: { username_to_check: string }
         Returns: boolean
       }
-      clear_mfa_recovery_codes: { Args: never; Returns: undefined }
+      clear_mfa_recovery_codes: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       consume_mfa_recovery_code: {
         Args: { p_code: string; p_user_id: string }
         Returns: boolean
       }
-      generate_mfa_recovery_codes: { Args: never; Returns: string[] }
+      generate_mfa_recovery_codes: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       get_aggregated_milk_tests: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           brand_name: string
           country_code: string
@@ -893,57 +924,33 @@ export type Database = {
           rating: number
         }[]
       }
-      get_all_milk_tests:
-        | {
-            Args: never
-            Returns: {
-              brand_id: string
-              brand_name: string
-              country_code: string
-              created_at: string
-              drink_preference: string
-              flavor_names: string[]
-              id: string
-              is_barista: boolean
-              notes: string
-              picture_path: string
-              price_quality_ratio: string
-              product_id: string
-              product_name: string
-              property_names: string[]
-              rating: number
-              shop_name: string
-              user_id: string
-              username: string
-            }[]
-          }
-        | {
-            Args: {
-              filter_product_id?: string
-              page_limit?: number
-              page_offset?: number
-            }
-            Returns: {
-              brand_id: string
-              brand_name: string
-              country_code: string
-              created_at: string
-              drink_preference: string
-              flavor_names: string[]
-              id: string
-              is_barista: boolean
-              notes: string
-              picture_path: string
-              price_quality_ratio: string
-              product_id: string
-              product_name: string
-              property_names: string[]
-              rating: number
-              shop_name: string
-              user_id: string
-              username: string
-            }[]
-          }
+      get_all_milk_tests: {
+        Args: {
+          filter_product_id?: string
+          page_limit?: number
+          page_offset?: number
+        }
+        Returns: {
+          brand_id: string
+          brand_name: string
+          country_code: string
+          created_at: string
+          drink_preference: string
+          flavor_names: string[]
+          id: string
+          is_barista: boolean
+          notes: string
+          picture_path: string
+          price_quality_ratio: string
+          product_id: string
+          product_name: string
+          property_names: string[]
+          rating: number
+          shop_name: string
+          user_id: string
+          username: string
+        }[]
+      }
       get_product_by_barcode: { Args: { _barcode: string }; Returns: string }
       get_profile_username: { Args: { _user_id: string }; Returns: string }
       get_public_profile: {
@@ -955,7 +962,7 @@ export type Database = {
         }[]
       }
       get_public_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           total_brands: number
           total_members: number
@@ -971,12 +978,15 @@ export type Database = {
         Returns: boolean
       }
       hash_mfa_recovery_code: { Args: { p_code: string }; Returns: string }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       log_security_event: {
         Args: { event_data_val?: Json; event_type_val: string }
         Returns: undefined
       }
-      mfa_recovery_codes_remaining: { Args: never; Returns: number }
+      mfa_recovery_codes_remaining: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       redeem_mfa_recovery_code: {
         Args: { p_code: string; p_user_id: string }
         Returns: string
@@ -987,7 +997,7 @@ export type Database = {
       }
       search_product_types:
         | {
-            Args: never
+            Args: Record<PropertyKey, never>
             Returns: {
               brand_id: string
               created_at: string
