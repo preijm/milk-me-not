@@ -13,7 +13,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
   </section>
 );
 
-const LAST_UPDATED = "26 November 2026";
+const LAST_UPDATED = "3 December 2026";
 
 /**
  * The one legal-ish page on the site, and deliberately plain next to the rest
@@ -66,7 +66,8 @@ const Privacy = () => (
         <p>
           <strong className="text-story-ink">To rate something:</strong> the score, an optional note, whether you
           drank it hot, cold or in coffee, the shop and country you typed (there is no location tracking — this
-          is a plain dropdown and a text field), and how it compared on price. A photo is optional.
+          is a plain dropdown and a text field), and how it compared on price. A photo is optional. If you pick
+          a default country in Settings, we keep that too, so the form can start on it.
         </p>
         <p>
           <strong className="text-story-ink">If you add a photo:</strong> it's resized in your browser before it
@@ -118,8 +119,14 @@ const Privacy = () => (
             sees ordinary web traffic.
           </li>
           <li>
-            <strong className="text-story-ink">Mapbox</strong> — draws the world map on the site. It only ever
-            receives publicly-aggregated totals per country, never anything tied to your account.
+            <strong className="text-story-ink">Google Fonts</strong> — serves the site's two typefaces, so like
+            any web host it sees your IP address and browser when a page loads. Nothing about your account.
+          </li>
+          <li>
+            <strong className="text-story-ink">Mapbox</strong> — draws the world map. When the map loads it sees
+            your IP address and browser, the same way a web host does, and receives anonymous usage statistics
+            about the map itself. The ratings on the map are counted in your browser and never sent to Mapbox,
+            and nothing tied to your account is.
           </li>
           <li>
             <strong className="text-story-ink">Open Food Facts</strong> — when you scan a barcode, we send only
@@ -131,8 +138,9 @@ const Privacy = () => (
 
       <Section title="Backups">
         <p>
-          Ratings, products and brands — the community data — are backed up monthly to a private OneDrive folder,
-          without any login information. A second backup, which does include the technical record of accounts
+          Ratings, products and brands — the community data — are backed up weekly to a private OneDrive folder,
+          without any login information or email addresses. That copy also carries a few account settings the
+          site keeps alongside them: your notifications and the default country, if you set one. A second backup, which does include the technical record of accounts
           (not your plain password — nobody but you ever has that — but the scrambled form it's checked against),
           stays only on the machine that made it and is never uploaded anywhere.
         </p>
