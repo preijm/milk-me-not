@@ -13,6 +13,9 @@ import { FeedPullQuote } from "@/components/feed/FeedPullQuote";
 import { FeedContent } from "@/components/feed/FeedContent";
 import { MilkTestResult } from "@/types/milk-test";
 
+/** What a signed-out reader sees where a member's name would be. */
+const MEMBER_BYLINE = "A member";
+
 const Feed = () => {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
@@ -37,7 +40,16 @@ const Feed = () => {
         return year !== 1970;
       });
 
-      return validData as MilkTestResult[];
+      const items = validData as MilkTestResult[];
+
+      // Who rated what is for members. The product page already withheld it;
+      // the feed printed every reviewer's name to anyone who opened it, so the
+      // two pages contradicted each other. A visitor still sees the carton,
+      // the score, the note and the photo — just not whose they are.
+      //
+      // This keeps names off the page. `get_all_milk_tests` still returns them
+      // to a signed-out request, so it is not yet withheld at the source.
+      return user ? items : items.map((item) => ({ ...item, username: MEMBER_BYLINE, user_id: null }));
     },
   });
 
