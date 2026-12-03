@@ -204,7 +204,7 @@ const Home = () => {
           }
         />
 
-        <ol className="-mx-3 mt-10 flex flex-col">
+        <ol className="story-rows -mx-3 mt-10 flex flex-col">
           {(isLoading ? Array.from({ length: 5 }) : leaderboard.slice(0, 5)).map((raw, i) => {
             const entry = raw as (typeof leaderboard)[number] | undefined;
             return (

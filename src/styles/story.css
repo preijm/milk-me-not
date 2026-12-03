@@ -221,6 +221,21 @@
     scroll-snap-align: start;
   }
 
+  /* Rows divided by lines, each tinted as a rounded block on hover. The lines
+     touching the tinted row go: they run straight past its round corners.
+     `!important` because this file is in the base layer, under the utilities
+     that draw the lines. */
+  .story-rows > li:has(> a:is(:hover, :focus-visible)),
+  .story-rows > li:has(> a:is(:hover, :focus-visible)) > div:first-child {
+    border-color: transparent !important;
+  }
+  .story-rows > li:has(+ li > a:first-child:is(:hover, :focus-visible)) {
+    border-bottom-color: transparent !important;
+  }
+  .story-rows > li:has(> a:is(:hover, :focus-visible)) + li {
+    border-top-color: transparent !important;
+  }
+
 @media (prefers-reduced-motion: reduce) {
   .story-surface *,
   .story-surface *::before,

@@ -271,7 +271,7 @@ const BrandDetail = () => {
         <div className="story-hairline mt-5 rounded-[1.25rem] bg-white px-4 pb-1 pt-2 sm:mt-8 sm:px-6 sm:pt-5 lg:px-8">
           <ProductSortHeader sort={sort} onSort={setSort} />
 
-          <ul className="flex flex-col sm:-mx-3">
+          <ul className="story-rows flex flex-col sm:-mx-3">
             {rows.map((p) => {
               const ratingsLabel = `${p.n} rating${p.n === 1 ? "" : "s"}`;
               const row = (

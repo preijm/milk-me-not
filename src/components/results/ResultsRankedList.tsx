@@ -51,7 +51,7 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
       <span className="w-[18px] shrink-0" aria-hidden />
     </div>
 
-    <ol className="-mx-3 flex flex-col">
+    <ol className="story-rows -mx-3 flex flex-col">
       {results.map((r, i) => {
         const position = !ranking ? i + 1 : isRanked(r) ? i + 1 : null;
         return (
