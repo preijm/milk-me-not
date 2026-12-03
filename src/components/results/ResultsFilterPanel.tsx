@@ -145,33 +145,39 @@ export const ResultsFilterPanel = ({ filters, onFiltersChange, showMyResults }: 
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        <Chip active={filters.barista} onClick={() => onFiltersChange({ ...filters, barista: !filters.barista })}>
-          Barista blend
-        </Chip>
-        {showMyResults && (
+      {showMyResults && (
+        <div className="flex flex-wrap gap-1.5">
           <Chip
             active={filters.myResultsOnly}
             onClick={() => onFiltersChange({ ...filters, myResultsOnly: !filters.myResultsOnly })}
           >
             My ratings only
           </Chip>
-        )}
-      </div>
-
-      {properties.length > 0 && (
-        <FoldedGroup label="Properties" activeCount={filters.properties.length} total={properties.length}>
-          {properties.map((property) => (
-            <Chip
-              key={property.id}
-              active={filters.properties.includes(property.key)}
-              onClick={() => onFiltersChange({ ...filters, properties: toggled(filters.properties, property.key) })}
-            >
-              {humanizeLabel(property.name) || humanizeLabel(property.key)}
-            </Chip>
-          ))}
-        </FoldedGroup>
+        </div>
       )}
+
+      {/* Barista leads the properties. It is stored apart from them — a yes/no
+          on the product rather than a row in the properties table — and the
+          panel used to mirror that with a chip on a line of its own, which to
+          a reader is just one more property left outside its group. */}
+      <FoldedGroup
+        label="Properties"
+        activeCount={filters.properties.length + (filters.barista ? 1 : 0)}
+        total={properties.length + 1}
+      >
+        <Chip active={filters.barista} onClick={() => onFiltersChange({ ...filters, barista: !filters.barista })}>
+          Barista blend
+        </Chip>
+        {properties.map((property) => (
+          <Chip
+            key={property.id}
+            active={filters.properties.includes(property.key)}
+            onClick={() => onFiltersChange({ ...filters, properties: toggled(filters.properties, property.key) })}
+          >
+            {humanizeLabel(property.name) || humanizeLabel(property.key)}
+          </Chip>
+        ))}
+      </FoldedGroup>
 
       {flavors.length > 0 && (
         <FoldedGroup label="Flavours" activeCount={filters.flavors.length} total={flavors.length}>
