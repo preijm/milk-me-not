@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path to public, extensions;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000b001', 'rater-a@example.test'),
@@ -68,8 +68,13 @@ select is(
 );
 select is(
   (select count(*) from public.get_all_milk_tests(200, 0, '00000000-0000-4000-8000-00000000b030')
-    where user_id is not null or username is not null),
-  0::bigint, 'signed out: paged overload withholds user_id and username'
+    where user_id is not null),
+  0::bigint, 'signed out: paged overload withholds user_id'
+);
+select is(
+  (select array_agg(username order by username)
+     from public.get_all_milk_tests(200, 0, '00000000-0000-4000-8000-00000000b030')),
+  array['rater-a', 'rater-b'], 'signed out: usernames are public'
 );
 select is(
   (select array_agg(notes order by notes)
@@ -78,8 +83,8 @@ select is(
 );
 select is(
   (select count(*) from public.get_all_milk_tests()
-    where user_id is not null or username is not null),
-  0::bigint, 'signed out: a bare call resolves, and withholds names too'
+    where user_id is not null),
+  0::bigint, 'signed out: a bare call resolves, and withholds user_id too'
 );
 reset role;
 

@@ -23,9 +23,8 @@ export interface MilkTestResult {
   country_code?: string | null;  // Added missing field
   username?: string | null;
   /**
-   * Set on the feed for a signed-out reader: `username` is a placeholder, not
-   * the member's name, and is drawn blurred. The real name never reaches the
-   * page for them.
+   * The row came without a username (the database before usernames were made
+   * public): `username` is a placeholder, drawn blurred.
    */
   nameHidden?: boolean;
   property_names?: string[] | null;

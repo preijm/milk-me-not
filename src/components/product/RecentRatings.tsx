@@ -3,8 +3,8 @@
  *
  * The page used to give a signed-in reader a plain list and a signed-out one a
  * "members only" box, while the feed showed that same visitor every note and
- * photo with the name blurred. The rule is the feed's now, here too: everything
- * but the name is public.
+ * photo. The rule is the feed's now, here too: all of it is public, the
+ * username included.
  *
  * A tile is the glance — the photo, so you can see it was the same carton, the
  * score and one line of the note. The dialog is the rest: who, how they drank
@@ -225,7 +225,7 @@ export const RecentRatings = ({
           <div>
             <p className="font-display text-[1.125rem] font-bold text-story-ink">Join the community</p>
             <p className="mt-0.5 text-[0.9375rem] text-story-muted">
-              See who rated it, like and comment, and add your own. Free, and the same account the feed uses.
+              Like and comment on ratings, and add your own. Free, and the same account the feed uses.
             </p>
           </div>
           <StoryButton onClick={onJoin} size="md" className="w-full shrink-0 sm:w-auto">

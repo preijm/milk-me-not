@@ -70,9 +70,9 @@ const Results = () => {
    *
    * Clicking a row used to check for a session and show a login prompt
    * instead of navigating. That was a second, stricter gate than the one the
-   * product page already applies: get_all_milk_tests withholds names from
-   * signed-out visitors while still serving the score, the notes and the
-   * photos, as the feed does. Blocking the route meant nobody ever saw that
+   * product page already applies: get_all_milk_tests serves the score, the
+   * notes, the photos and the username to signed-out visitors, as the feed
+   * does, and withholds only the user id. Blocking the route meant nobody ever saw that
    * — no search engine could reach 220 product pages, no one could share a
    * carton with a friend without an account, and a stranger was asked to sign
    * up before being shown anything worth signing up for.
