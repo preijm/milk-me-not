@@ -244,8 +244,7 @@ const BrandDetail = () => {
       </Band>
 
       <Band ground="paper" size="lg" className="pt-8">
-        <Kicker>What the board has</Kicker>
-        <Display as="h2" size="md" className="mt-3 sm:mt-4">
+        <Display as="h2" size="md">
           {products.length === 1 ? "One product, rated" : `${products.length} products, rated`}
         </Display>
 

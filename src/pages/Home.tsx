@@ -182,7 +182,6 @@ const Home = () => {
       {/* ── Leaderboard ──────────────────────────────────────────────── */}
       <Band ground="paper" size="lg">
         <SectionHead
-          kicker="The board right now"
           title={
             <>
               What the community
@@ -247,7 +246,6 @@ const Home = () => {
       {/* ── Browse by base ───────────────────────────────────────────── */}
       <Band ground="sky" size="lg">
         <SectionHead
-          kicker="Start somewhere"
           title="Pick a plant"
           lede="Every base gets the same scale, so a supermarket oat can — and regularly does — out-score a famous almond."
         />

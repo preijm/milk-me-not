@@ -58,7 +58,7 @@ describe("Home", () => {
   it("still gives a member the board, the map and the week", () => {
     auth.user = { id: "u1" };
     const { container } = renderAtRoot();
-    expect(container.textContent).toContain("The board right now");
+    expect(container.textContent).toContain("would actually buy again");
   });
 
   it("holds the pitch back from a member on a phone", () => {

@@ -111,6 +111,3 @@ export const isFullBleedLogo = (brandName: string | null | undefined): boolean =
   const slug = brandSlug(brandName);
   return FULL_BLEED.has(ALIASES[slug] ?? slug);
 };
-
-/** How many logos are currently bundled — used by the design-system page. */
-export const brandLogoCount = (): number => Object.keys(LOGOS).length;

@@ -80,7 +80,6 @@ const Contact = () => {
       {/* ── Channels ─────────────────────────────────────────────────── */}
       <Band ground="paper" size="lg">
         <SectionHead
-          kicker="Reach us"
           title="Pick a channel"
           lede="Email is the one built on twenty-first-century technology. The rest are, generously, works in progress."
         />
@@ -186,7 +185,7 @@ const Contact = () => {
       {/* Cream, not cream-2: the footer below is on cream-2 with no edge of its
           own, so the last band must not share its ground. */}
       <Band ground="cream" size="lg">
-        <SectionHead kicker="Before you write in" title="Quick answers" />
+        <SectionHead title="Quick answers" />
         <div className="mt-10">
           <FAQSection title="Contact questions" items={faqItems} />
         </div>

@@ -104,7 +104,6 @@ const Feed = () => {
             already said what this is. */}
         {!user && (
           <SectionHead
-            kicker="The stream"
             title="Every carton, in the order it was opened"
             lede={isMobileOrTablet ? undefined : "No filters, no curation — this is what the community is actually drinking, right now."}
             size="md"

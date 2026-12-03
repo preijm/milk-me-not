@@ -153,7 +153,6 @@ const Results = () => {
             gets the signpost; a member on a phone gets the controls. */}
         {!isMobile && (
           <SectionHead
-            kicker="Browse everything"
             title={<>Sort it your way</>}
             size="md"
             trailing={!isMobile && <ResultsViewSwitcher view={view} onViewChange={setView} />}

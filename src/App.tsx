@@ -30,7 +30,6 @@ const MobileApp = lazy(() => import("./pages/MobileApp"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const Profile = lazy(() => import("./pages/Profile"));
 const AddProduct = lazy(() => import("./pages/AddProduct"));
-const DesignSystem = lazy(() => import("./pages/DesignSystem"));
 const InstallGuide = lazy(() => import("./pages/InstallGuide"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const RateDeepLink = lazy(() => import("./pages/RateDeepLink"));
@@ -80,7 +79,6 @@ const App = () => {
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/mobile-app" element={<MobileApp />} />
                 <Route path="/install-guide" element={<InstallGuide />} />
-                <Route path="/design-system" element={<DesignSystem />} />
                 <Route path="/brands" element={<Brands />} />
                 <Route path="/brand/:brandSlug" element={<BrandDetail />} />
                 <Route path="/product/:productId" element={<ProductDetails />} />

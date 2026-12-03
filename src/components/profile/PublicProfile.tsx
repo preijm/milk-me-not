@@ -227,8 +227,7 @@ export const PublicProfile = ({ userId }: { userId: string }) => {
             <div aria-hidden className="pointer-events-none absolute -right-10 -top-8 hidden text-story-green-light lg:block">
               <Pour size={220} />
             </div>
-            <Kicker>How they mark</Kicker>
-            <Display size="lg" className="mt-4 max-w-2xl">
+            <Display size="lg" className="max-w-2xl">
               {data.best && (
                 <>
                   Best thing they've drunk:{" "}
@@ -267,8 +266,7 @@ export const PublicProfile = ({ userId }: { userId: string }) => {
         <div aria-hidden className="pointer-events-none absolute -left-16 bottom-8 hidden text-story-green-dark opacity-[0.07] lg:block">
           <Sprig size={240} />
         </div>
-        <Kicker>The receipts</Kicker>
-        <Display size="lg" className="mt-4">
+        <Display size="lg">
           {data.ratingsWithheld
             ? "Their ratings are for members"
             : data.total > 0

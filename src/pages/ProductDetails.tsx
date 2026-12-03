@@ -258,7 +258,6 @@ const ProductDetails = () => {
           and the verdict card above carries the most common one. */}
       <Band ground="paper" size="md" className="pt-6 sm:pt-8 lg:pt-10">
         <SectionHead
-          kicker="The receipts"
           title={story.count > 0 ? "Every rating, unfiltered" : "No ratings yet"}
           size="md"
           lede={
