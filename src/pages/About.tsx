@@ -18,9 +18,7 @@ import { useStoryHome } from "@/components/home/useStoryHome";
 import { CARTONS, CULPRITS, SPREADSHEET } from "@/components/about/aboutPhotos";
 import { PhotoRail } from "@/components/about/PhotoRail";
 import { ShelfGrowth } from "@/components/about/ShelfGrowth";
-import type { BandGround } from "@/components/story";
 
-const GROWTH_GROUND: BandGround = "feature";
 
 /**
  * About is the page that makes the scores believable, so it is the one place
@@ -139,8 +137,9 @@ const About = () => {
       {/* A chart rather than a drop: with the drop, this band was the same
           headline-paragraph-shape as the "Your turn" pitch that closes the
           page, so the page seemed to end twice. The shelf's own growth is the
-          one thing here nothing else on the site shows. */}
-      <Band ground={GROWTH_GROUND} size="lg">
+          one thing here nothing else on the site shows. Sky, not the pale green
+          the pitch sits on, for the same reason. */}
+      <Band ground="sky" size="lg">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-14">
           <div>
             <Kicker>Where it got to</Kicker>
