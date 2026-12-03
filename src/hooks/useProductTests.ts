@@ -37,17 +37,12 @@ const sortTests = (tests: MilkTestResult[], { column, direction }: SortConfig) =
  * Every rating of one product, for anyone who opens its page.
  *
  * One call for signed-in and signed-out readers alike: the same
- * `get_all_milk_tests` the feed uses. That function withholds `user_id` and
- * `username` from a signed-out caller at the source (see
- * `20261203130000_withhold_names_from_signed_out_callers.sql`) and returns the
- * score, note, photo, shop and drink to everyone, which is what the feed has
- * shown visitors all along.
+ * `get_all_milk_tests` the feed uses. Score, note, photo, shop, drink and
+ * username reach everyone; `user_id` reaches members only.
  *
- * Signed-out readers used to get a second path here: the anonymised
- * aggregate, with note, shop and photo blanked on top, so the product page hid
- * from a visitor exactly what the feed showed them. `nameHidden` marks those
- * rows the way the feed does, so a card can draw a blurred byline rather than
- * a name it does not have.
+ * `nameHidden` marks a row that came without a username, which is every row
+ * for a signed-out reader until `20261203150000_show_usernames_to_everyone.sql`
+ * is pushed. The query is keyed on the reader, so signing in refetches.
  */
 export const useProductTests = (productId: string | null, sortConfig: SortConfig) => {
   // Keyed on the reader, so signing in on the page refetches with names.
@@ -70,7 +65,8 @@ export const useProductTests = (productId: string | null, sortConfig: SortConfig
         ...item,
         brand_name: item.brand_name || "Unknown Brand",
         product_name: item.product_name || "Unknown Product",
-        ...(signedIn ? {} : { username: null, user_id: null, nameHidden: true }),
+        // Usernames are public; only a row without one is drawn blurred.
+        ...(item.username ? {} : { username: null, nameHidden: true }),
       })) as MilkTestResult[];
 
       return sortTests(rows, sortConfig);

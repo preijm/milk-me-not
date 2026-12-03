@@ -4,25 +4,6 @@ import { MemoryRouter } from "react-router-dom";
 import { RecentRatings, TILE_LIMIT } from "./RecentRatings";
 import type { MilkTestResult } from "@/types/milk-test";
 
-// The dialog's likes and comments talk to the database; what is tested here is
-// what the tiles and the dialog say, not engagement.
-vi.mock("@/components/feed/useFeedItemState", () => ({
-  useFeedItemState: () => ({
-    user: null,
-    isOwnPost: false,
-    likes: [],
-    comments: [],
-    isLiked: false,
-    showComments: false,
-    setShowComments: vi.fn(),
-    likeMutation: { isPending: false },
-    commentMutation: { isPending: false },
-    handleLike: vi.fn(),
-    handleComment: vi.fn(),
-    handleEdit: vi.fn(),
-  }),
-}));
-
 const rating = (over: Partial<MilkTestResult> = {}): MilkTestResult => ({
   id: "r1",
   created_at: "2026-11-01T10:00:00Z",
@@ -78,6 +59,22 @@ describe("RecentRatings", () => {
     expect(within(dialog).getByText("Albert Heijn")).toBeInTheDocument();
     expect(within(dialog).getByText("Netherlands")).toBeInTheDocument();
     expect(within(dialog).getByText("Fair price")).toBeInTheDocument();
+  });
+
+  it("keeps likes and comments on the feed, out of the dialog", async () => {
+    draw([rating()]);
+    fireEvent.click(screen.getByRole("button", { name: /open the 9.5 rating/i }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByText(/likes/i)).not.toBeInTheDocument();
+    expect(within(dialog).queryByText(/comments/i)).not.toBeInTheDocument();
+  });
+
+  it("gives a hidden rater no initial in the dialog", async () => {
+    draw([rating({ username: null, nameHidden: true })], false);
+    fireEvent.click(screen.getByRole("button", { name: /open the 9.5 rating/i }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByText("M")).not.toBeInTheDocument();
+    expect(within(dialog).getByText("Name visible to members")).toBeInTheDocument();
   });
 
   it("leaves out facts the rater did not give", async () => {
