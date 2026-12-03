@@ -164,20 +164,31 @@ describe("a brand page", () => {
 
   it("keeps the ratings and says why", async () => {
     draw("/brand/wunda");
-    expect(await screen.findByText("Original")).toBeInTheDocument();
+    // Twice: in the product list and as the verdict card's "Their best".
+    expect((await screen.findAllByText("Original")).length).toBeGreaterThan(0);
     expect(screen.getByText("Barista")).toBeInTheDocument();
     expect(screen.getByText(/These ratings stay/)).toBeInTheDocument();
   });
 
   it("does not put a discontinued panel on a brand that has not stopped", async () => {
     draw("/brand/alpro");
-    await screen.findByText("Soya");
+    await screen.findAllByText("Soya");
     expect(screen.queryByText(/cannot buy this any more/i)).not.toBeInTheDocument();
   });
 
   it("names the owner and what kind of company it is", async () => {
     draw("/brand/alpro");
-    expect(await screen.findByText(/Part of a larger group/)).toBeInTheDocument();
+    expect(await screen.findByText(/Danone — part of a larger group/)).toBeInTheDocument();
+    expect(screen.getByText("Belgium")).toBeInTheDocument();
+  });
+
+  it("gives a brand the same verdict card a product has", async () => {
+    draw("/brand/alpro");
+    expect(await screen.findByText(/The community verdict/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /of \d+ brands$/ })).toHaveAttribute(
+      "href",
+      "/brands?sortColumn=score&sortDir=desc",
+    );
   });
 
   /**
