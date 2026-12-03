@@ -7,10 +7,10 @@ _Moved out of CLAUDE.md on 2026-11-24 so it is read only when needed._
   manually. Regenerate with `npm run types:gen`, which needs `supabase login`
   first. On Windows PowerShell, `npx` may be blocked by the execution policy;
   `npx.cmd` or `bunx` get around it without changing any machine settings.
-  The script runs the CLI through `npx`, so it needs no global install. It
-  redirects straight into `types.ts`, and the shell empties that file before
-  the command starts — so a run that fails (not logged in, no network) leaves
-  it blank. `git restore src/integrations/supabase/types.ts` brings it back.
+  It runs `scripts/gen-db-types.ts`, which calls the CLI through `npx` (no
+  global install needed) and only replaces `types.ts` once the CLI has
+  succeeded. It used to be a shell redirect, which emptied the file before the
+  command started, so any failed run (not logged in, no network) blanked it.
 - Edge Functions live under `supabase/functions/` (e.g., `check-rate-limit`)
 - Migrations in `supabase/migrations/`
 

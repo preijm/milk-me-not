@@ -8,7 +8,7 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "types:gen": "npx supabase gen types typescript --remote=jtabjndnietpewvknjrm > src/integrations/supabase/types.ts",
+    "types:gen": "bunx tsx scripts/gen-db-types.ts",
     "preview": "vite preview",
     "prepare": "husky",
     "predev": "bunx tsx scripts/generate-sitemap.ts",
