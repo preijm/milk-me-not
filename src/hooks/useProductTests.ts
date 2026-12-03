@@ -1,6 +1,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { builtProductFor } from "@/lib/builtProduct";
 import { MilkTestResult } from "@/types/milk-test";
 import { SortConfig } from "./useAggregatedResults";
 
@@ -115,6 +116,9 @@ export const useProductTests = (productId: string | null, sortConfig: SortConfig
         return processedData as MilkTestResult[];
       }
     },
-    enabled: !!productId
+    enabled: !!productId,
+    // Scores and price calls only, which is all a signed-out page draws from.
+    initialData: () => builtProductFor(productId)?.ratings as MilkTestResult[] | undefined,
+    initialDataUpdatedAt: 0,
   });
 };

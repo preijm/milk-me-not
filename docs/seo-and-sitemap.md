@@ -25,7 +25,7 @@ Three things that look like omissions and are not:
 - **The body is still empty.** Markup placed in `#root` is torn down and
   redrawn by `createRoot` on every visit — content, spinner, content — unless
   the app hydrates it, which means rendering the whole provider tree in Node.
-- **`main.tsx` deletes the canonical the build wrote** (in `captureBuiltHead`)**.** `<Seo>` adds its own a
+- **`main.tsx` deletes the canonical the build wrote.** `<Seo>` adds its own a
   moment later. Left in, the build's would sit first in the head and go stale
   on a Back press, and Counterscale reads the first canonical it finds.
 
@@ -57,15 +57,18 @@ the bundle is written and stamps each into `dist/product/<id>.html` with
 - **The count in the file can be off by one or two** from what the loaded page
   shows (the page counts with its own query). `<Seo>` replaces it on load; the
   canonical, which is what this is for, never differs.
-- **The loading state reads that head back.** `captureBuiltHead` in
-  `src/lib/builtHead.ts` keeps it before `main.tsx` mounts React, and
-  `ProductDetails` shows the product's name and rating line while its data
-  loads. Googlebot's snapshot sometimes lands that early: in December 2026
-  stored copies were all "Loading — Milk Me Not" over the same grey blocks, and
+- **The file carries the product's data too**, as JSON in `#built-product`,
+  read by `src/lib/builtProduct.ts` as the product queries' `initialData`.
+  Googlebot's snapshot sometimes lands before the database answers; in December
+  2026 stored copies were "Loading — Milk Me Not" over the same grey blocks, and
   unrelated products were filed as "Google chose a different canonical". The
-  26 November heads alone did not stop it, because `<Seo>` overwrote them. If
-  the count has not moved some weeks on, the next step is the full data in the
-  file. Why the data comes late is not known.
+  26 November heads did not stop it: `<Seo>` overwrote them while loading.
+  - Dated 0, so the database is still asked at once. The facts come from
+    `product_search_view`, as on the page: the ratings spell labels differently.
+  - Not for members (a stored session), whose list holds names and notes; and
+    not on a click from another page. Both load as before.
+  - `main.tsx` fetches the page's chunk before mounting, so no spinner is drawn.
+    It must not be a top-level await: chunks can import the entry, and deadlock.
 - **Brand pages are not done yet.** `/brand/:slug` still gets `index.html`.
 
 ## The sitemap reads the database, and is not committed
