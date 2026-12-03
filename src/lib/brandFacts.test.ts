@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { brandFacts, brandState } from "./brandFacts";
+import { allBrandFacts, brandFacts, brandState } from "./brandFacts";
 import { getBrandLogo } from "./brandLogo";
 
 describe("brand facts", () => {
@@ -60,7 +60,7 @@ describe("brand state", () => {
 });
 
 /**
- * `brandLogo`'s ALIASES let a own-label borrow its retailer's artwork. Status
+ * The logo aliases (`LOGO_ALIASES`) let a own-label borrow its retailer's artwork. Status
  * must not ride along: Lidl is very much trading, and that says nothing about
  * whether Vemondo still is.
  */
@@ -80,5 +80,43 @@ describe("ownership does not inherit through the logo aliases", () => {
   it("does not resolve a retailer's parent as a brand in its own right", () => {
     // "Kaufland" is here as an owner, not as something the board rates.
     expect(brandFacts("Kaufland")).toBeNull();
+  });
+});
+
+/**
+ * Home country and website are hand-entered, so a typo is the likely fault:
+ * "UK" for "GB", a domain without its scheme, a date the page cannot print.
+ */
+describe("origin and website", () => {
+  const entries = Object.entries(allBrandFacts());
+  const regions = new Intl.DisplayNames(["en"], { type: "region" });
+
+  it("records every origin as a real ISO-3166 code", () => {
+    for (const [slug, facts] of entries) {
+      if (!facts.origin) continue;
+      expect(facts.origin, slug).toMatch(/^[A-Z]{2}$/);
+      // DisplayNames echoes an unknown code back unchanged; "UK" is the trap.
+      expect(regions.of(facts.origin), slug).not.toBe(facts.origin);
+    }
+  });
+
+  it("links only to https sites, each with the day it was checked", () => {
+    for (const [slug, facts] of entries) {
+      if (!facts.website) continue;
+      expect(new URL(facts.website.url).protocol, slug).toBe("https:");
+      expect(facts.website.checked, slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it("never links a brand that has stopped", () => {
+    // The page hides it anyway; recording one is a sign someone forgot.
+    for (const [slug, facts] of entries) {
+      if (facts.status?.state === "discontinued") expect(facts.website, slug).toBeUndefined();
+    }
+  });
+
+  it("says where a global brand is from, not where it is sold", () => {
+    expect(brandFacts("Alpro")?.origin).toBe("BE");
+    expect(brandFacts("Oatly!")?.origin).toBe("SE");
   });
 });

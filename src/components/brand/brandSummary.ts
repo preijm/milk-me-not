@@ -134,3 +134,22 @@ export const findBrandName = (
   }
   return null;
 };
+
+/**
+ * The countries a brand has been rated in, most ratings first.
+ *
+ * Read off the ratings rather than curated, so it is never stale and answers
+ * the question a reader actually has — "can I buy this near me?" — which a
+ * brand's home country does not: Alpro is Belgian and on shelves everywhere.
+ */
+export const countriesForBrand = (facts: RatingFact[], brand: string): string[] => {
+  const wanted = brand.trim().toLowerCase();
+  const counts = new Map<string, number>();
+  for (const fact of facts) {
+    if ((fact.brand_name ?? "").trim().toLowerCase() !== wanted) continue;
+    const code = fact.country_code?.trim().toUpperCase();
+    if (!code) continue;
+    counts.set(code, (counts.get(code) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([code]) => code);
+};

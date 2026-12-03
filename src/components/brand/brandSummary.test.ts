@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { brandSummaries, productsForBrand, findBrandName } from "./brandSummary";
+import { brandSummaries, countriesForBrand, productsForBrand, findBrandName } from "./brandSummary";
 import { brandSlug } from "@/lib/brandLogo";
 import type { RatingFact } from "@/hooks/useRatingFacts";
 
@@ -78,5 +78,19 @@ describe("findBrandName", () => {
 
   it("returns null for a slug nothing matches", () => {
     expect(findBrandName(FACTS, "nope", brandSlug)).toBeNull();
+  });
+});
+
+describe("countriesForBrand", () => {
+  it("lists where a brand was rated, most ratings first, ignoring blanks", () => {
+    const facts = [
+      fact({ brand_name: "Alpro", country_code: "DE" }),
+      fact({ brand_name: "Alpro", country_code: "NL" }),
+      fact({ brand_name: "alpro ", country_code: "nl" }),
+      fact({ brand_name: "Alpro", country_code: null }),
+      fact({ brand_name: "Oatly!", country_code: "SE" }),
+    ];
+    expect(countriesForBrand(facts, "Alpro")).toEqual(["NL", "DE"]);
+    expect(countriesForBrand(facts, "Nobody")).toEqual([]);
   });
 });
