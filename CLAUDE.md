@@ -164,6 +164,7 @@ npm run types:gen
 | Read this | Before touching |
 |-----------|-----------------|
 | [docs/architecture.md](docs/architecture.md) | libraries, barcode scanning, dialogs, styling, test setup |
+| [Design system](https://claude.ai/artifact/JPZpb8SAHWhxV8s4nSfmQu) (claude.ai artifact; update it too) | colours, type, `src/styles/story.css` tokens, `src/components/story/` primitives, section labels, logos |
 | [docs/worktrees-and-branches.md](docs/worktrees-and-branches.md) | worktrees, branch cleanup |
 | [docs/world-map.md](docs/world-map.md) | `MapboxWorldMap.tsx` (zoom, atmosphere, popup names) |
 | [docs/feed-photos.md](docs/feed-photos.md) | photo upload, thumbnails, `FeedImage`, the backfill and prune scripts |
