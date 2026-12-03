@@ -25,16 +25,19 @@ export type RatingFact = {
 export const RATING_FACTS_KEY = ["milk-tests-facts"] as const;
 
 /**
- * The RPC says "I am not telling you when" with the epoch, not with null.
+ * A rating dated before the site existed means "date unknown", not a real date.
  *
- * 248 of the 352 ratings it returns carry `1970-01-01T00:00:00+00:00`, which
- * is the anonymising function zeroing the timestamp rather than omitting it —
- * a rating's time is one of the few things that could tie it back to a person.
- * Read literally it means the board was busiest during the Apollo programme,
- * and the brand index duly printed "Jan 1970" against half its rows.
+ * The RPC passes `milk_tests.created_at` through unchanged; it does not zero
+ * or hide it. The ratings imported from the original spreadsheet were stored
+ * at the epoch (`1970-01-01T00:00:00+00:00`) because their dates were not
+ * known at import, and read literally that put them in the Apollo programme:
+ * the brand index printed "Jan 1970" against half its rows. On 3 Dec 2026
+ * those 258 ratings were given the day they were entered in the spreadsheet,
+ * reconstructed from its version history, so none are left today.
  *
- * So it is normalised here rather than at each call site: it is a fact about
- * this RPC, and every consumer already handles a missing date.
+ * The guard stays so that an epoch date, should one ever be written again,
+ * reads as missing. It lives here rather than at each call site because every
+ * consumer already handles a missing date.
  */
 const anonymisedDate = (value: string | null | undefined): string | null => {
   if (!value) return null;
