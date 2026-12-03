@@ -93,7 +93,7 @@ export const BrandTable = ({ rows }: { rows: BrandSummary[] }) => (
         <li key={row.brand} className="border-b border-story-ink/8">
           <Link
             to={`/brand/${brandSlug(row.brand)}`}
-            className="story-linked-product flex items-center gap-3 py-3.5 no-underline md:gap-4"
+            className="-mx-3 flex items-center gap-3 rounded-xl px-3 py-3.5 no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden md:gap-4"
           >
             <BrandMark brand={row.brand} className="h-10 w-10 shrink-0 text-[0.6875rem]" radius="rounded-xl" />
 

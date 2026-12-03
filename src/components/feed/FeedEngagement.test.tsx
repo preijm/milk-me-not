@@ -97,4 +97,13 @@ describe("FeedEngagement", () => {
     render(<FeedEngagement {...defaultProps} likes={likes} />);
     expect(screen.getByText("2")).toBeInTheDocument();
   });
+
+  it("shows a signed-out visitor the counts, not controls they cannot use", () => {
+    // A heart that only answers "sign in required" reads as broken.
+    const likes = [{ id: "1", user_id: "u1", username: "Alice" }];
+    render(<FeedEngagement {...defaultProps} readOnly likes={likes} commentsCount={3} />);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.getByRole("img", { name: "1 like" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "3 comments" })).toBeInTheDocument();
+  });
 });

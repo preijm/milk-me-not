@@ -22,6 +22,12 @@ interface FeedEngagementProps {
   onEdit: () => void;
   /** Drop the dividing rule and tighten up, for an inline footer row. */
   bare?: boolean;
+  /**
+   * Signed out: show the counts, but not as controls. A heart that can be
+   * pressed only to be told to sign in reads as broken, so a visitor gets the
+   * numbers as plain text and the join prompt elsewhere on the page.
+   */
+  readOnly?: boolean;
   className?: string;
 }
 
@@ -36,6 +42,7 @@ export const FeedEngagement = ({
   onToggleComments,
   onEdit,
   bare = false,
+  readOnly = false,
   className,
 }: FeedEngagementProps) => {
   const [showLikesPopover, setShowLikesPopover] = useState(false);
@@ -59,6 +66,32 @@ export const FeedEngagement = ({
    * the word "Likes", where a bare icon would read as a missing value.
    */
   const showCount = (n: number) => !bare || n > 0;
+
+  if (readOnly) {
+    const likeWord = likes.length === 1 ? "like" : "likes";
+    const commentWord = commentsCount === 1 ? "comment" : "comments";
+    const stat = cn("flex items-center py-1.5 text-sm font-bold text-story-muted-2", bare ? "gap-1 px-1.5" : "gap-2 px-3");
+    return (
+      <div
+        className={cn(
+          "flex items-center",
+          bare ? "gap-1" : "border-t border-story-ink/8 pt-3.5",
+          className,
+        )}
+      >
+        <span className={stat} role="img" aria-label={`${likes.length} ${likeWord}`}>
+          <Heart aria-hidden className={cn("h-4 w-4", likes.length > 0 && "fill-current text-[#d8453a]")} />
+          {showCount(likes.length) && <span>{likes.length}</span>}
+          <span className="hidden lg:inline">Likes</span>
+        </span>
+        <span className={stat} role="img" aria-label={`${commentsCount} ${commentWord}`}>
+          <MessageCircle aria-hidden className="h-4 w-4" />
+          {showCount(commentsCount) && <span>{commentsCount}</span>}
+          <span className="hidden lg:inline">Comments</span>
+        </span>
+      </div>
+    );
+  }
 
 
   return (

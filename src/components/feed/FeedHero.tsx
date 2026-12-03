@@ -54,6 +54,8 @@ export const FeedHero = ({ items, isLoading, isAuthenticated }: FeedHeroProps) =
           </>
         }
         className={cn(isAuthenticated && "hidden lg:block")}
+        into="paper"
+        edgeClassName={cn(isAuthenticated && "hidden lg:block")}
       />
     </>
   );

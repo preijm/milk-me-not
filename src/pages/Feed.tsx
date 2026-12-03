@@ -92,7 +92,8 @@ const Feed = () => {
           ground arrives after a tall hero and reads as editorial rhythm, but
           at that height it is just a stripe. Cards are white, so cream also
           gives them an edge they never had against paper. Desktop keeps the
-          white band. */}
+          white band, reached through the head's crest (see PageHead) rather
+          than a straight edge. */}
       <Band
         ground="paper"
         size={user ? "sm" : "lg"}

@@ -60,11 +60,11 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
                 this page rather than going anywhere. */}
             <Link
               to={`/product/${r.product_id}`}
-              // The same hover the feed and brand rows use: a soft tint, the
-              // product name underlined (story-linked-product), the arrow
-              // nudging right. The negative margin lets the tint reach almost
+              // The same hover the feed and brand rows use: a soft tint and the
+              // arrow nudging right. No underline on the name as well — the
+              // tint already says the row is a link. The negative margin lets the tint reach almost
               // to the card's edge while the content stays where it was.
-              className="story-linked-product group -mx-3 flex items-center gap-4 rounded-xl px-3 py-5 text-left no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden"
+              className="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-5 text-left no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden"
             >
               <span className="story-num w-10 shrink-0 text-[1.35rem] leading-none text-story-muted-2">
                 {position ?? <span aria-label="Not ranked yet">–</span>}

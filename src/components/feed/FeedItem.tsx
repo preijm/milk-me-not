@@ -87,7 +87,7 @@ export const FeedItem = ({ item }: FeedItemProps) => {
             three words. */}
         <Link
           to={`/product/${item.product_id}`}
-          className="story-linked-product group flex items-center gap-3 px-4 py-3 no-underline transition-colors hover:bg-story-cream-2"
+          className="group flex items-center gap-3 px-4 py-3 no-underline transition-colors hover:bg-story-cream-2"
         >
           <FeedProductInfo
             className="min-w-0 flex-1"
@@ -119,6 +119,7 @@ export const FeedItem = ({ item }: FeedItemProps) => {
         commentsCount={comments.length}
         isLiked={isLiked}
         isOwnPost={isOwnPost}
+        readOnly={!user}
         isLikePending={likeMutation.isPending}
         showComments={showComments}
         onLike={handleLike}

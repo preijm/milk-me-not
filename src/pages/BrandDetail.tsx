@@ -306,7 +306,7 @@ const BrandDetail = () => {
                   {p.productId ? (
                     <Link
                       to={`/product/${p.productId}`}
-                      className="story-linked-product group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden sm:py-5"
+                      className="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden sm:py-5"
                     >
                       {row}
                     </Link>

@@ -79,6 +79,8 @@ export const ResultsHero = ({ stats, isLoading, memberTrailing }: ResultsHeroPro
             : `${formatCount(stats.products)} products, ${formatCount(stats.ratings)} ratings, ${formatCount(stats.brands)} brands — ranked by what the people who drank them thought.`
         }
         className={cn(user && "hidden lg:block")}
+        into="paper"
+        edgeClassName={cn(user && "hidden lg:block")}
       >
         <ScoreLegend className="mt-5" />
       </PageHead>
