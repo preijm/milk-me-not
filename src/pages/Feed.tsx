@@ -55,7 +55,7 @@ const Feed = () => {
   // is the opposite trade and the right one.
 
   return (
-    <StoryLayout mobileCtaHint="Add the one you tried today.">
+    <StoryLayout>
       <Seo
         {...STATIC_SEO["/feed"]}
         path="/feed"

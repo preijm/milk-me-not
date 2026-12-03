@@ -12,6 +12,7 @@ import {
   ScoreMark,
   StoryLayout,
 } from "@/components/story";
+import { ProductIdentity } from "@/components/story/ProductIdentity";
 import { findBrandName, productsForBrand } from "@/components/brand/brandSummary";
 import { RATING_FACTS_KEY, fetchRatingFacts } from "@/hooks/useRatingFacts";
 import { brandFacts, brandState } from "@/lib/brandFacts";
@@ -137,7 +138,7 @@ const BrandDetail = () => {
 
       {/* Phone-only padding, as on /brands: first band of the page, and the
           seam into the product list below was 96px of nothing on a phone. */}
-      <Band ground="cream" size="lg" className="pb-8 pt-8">
+      <Band ground="cream" size="lg" className="pb-8 pt-8 sm:pb-10 sm:pt-12 lg:pb-12 lg:pt-12">
         <Link
           to="/brands"
           className="inline-flex items-center gap-1.5 text-[0.8125rem] font-bold text-story-muted no-underline hover:text-story-ink"
@@ -198,22 +199,16 @@ const BrandDetail = () => {
           </div>
         </div>
 
-        {/* Said in a sentence rather than a chip.
-            This was a "Not checked" pill, which describes our own filing
-            rather than the drink — a reader looking at it has no idea whether
-            that is a warning, a verdict or a fault. There is room here for the
-            actual answer, and the actual answer to "can I still buy this" has
-            three forms, one of which is that nobody knows. */}
-        {!gone && (
+        {/* Said in a sentence rather than a chip, and only when there is
+            something to say. A brand nobody has checked used to read "We do
+            not know whether this is still on sale. Nobody has checked." — under
+            Alpro, with 51 ratings and one from this month, that reads as a
+            broken page rather than an honest gap. Silence is the right way to
+            say "nothing to report". */}
+        {state === "listed" && (
           <p className="mt-5 max-w-2xl text-[0.9375rem] font-medium text-story-muted">
-            {state === "listed" ? (
-              <>
-                Still on sale, as far as we know
-                {status?.checked ? <> — checked {readableDay(status.checked)}</> : null}.
-              </>
-            ) : (
-              <>We do not know whether this is still on sale. Nobody has checked.</>
-            )}
+            Still on sale, as far as we know
+            {status?.checked ? <> — checked {readableDay(status.checked)}</> : null}.
           </p>
         )}
 
@@ -261,14 +256,24 @@ const BrandDetail = () => {
           {products.map((p) => {
             const row = (
               <>
+                {/* The same identity block the scoreboard uses, badges and all.
+                    This list showed the product name and nothing else, and a
+                    product's name is its plant base — so Alpro's page read
+                    "Not Milk, Not Milk, Not Milk, Soya, Soya, Soya". The
+                    flavour and property badges are what tell them apart. */}
                 <span className="min-w-0 flex-1">
-                  <span className="story-product-name block truncate text-[0.9375rem] font-bold text-story-ink">
-                    {p.product}
-                  </span>
-                  <span className="mt-0.5 block text-[0.75rem] font-medium text-story-muted-2">
-                    {p.n} rating{p.n === 1 ? "" : "s"}
-                    {p.isBarista ? " · Barista" : ""}
-                  </span>
+                  <ProductIdentity
+                    brand={brand}
+                    product={p.product}
+                    properties={p.properties}
+                    flavors={p.flavors}
+                    isBarista={p.isBarista}
+                    size="md"
+                    showMark={false}
+                    showBrand={false}
+                    badgesBelow
+                    meta={`${p.n} rating${p.n === 1 ? "" : "s"}`}
+                  />
                 </span>
                 <ScoreMark score={p.avg} size="sm" showTier={false} className="shrink-0" />
               </>

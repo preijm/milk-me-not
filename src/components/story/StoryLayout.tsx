@@ -13,15 +13,16 @@ import { useRateCta } from "./useRateCta";
  * a burger. Someone signed in gets StoryAppBar in this slot instead, on every
  * page, so the bar never changes shape underneath them.
  */
-const MobileCtaBar = ({ hint }: { hint?: string }) => {
+const MobileCtaBar = () => {
   const cta = useRateCta();
+  // One slim row. It used to carry a hint line under a taller button, and with
+  // the install strip at the top the two took a quarter of a phone screen.
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-story-ink/[0.07] bg-story-cream/92 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:hidden">
-      <StoryButton onClick={cta.go} size="md" className="w-full">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-story-ink/[0.07] bg-story-cream/92 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl lg:hidden">
+      <StoryButton onClick={cta.go} size="sm" className="w-full">
         {cta.label}
         <ArrowRight />
       </StoryButton>
-      {hint && <p className="mt-1.5 text-center text-[0.6875rem] font-medium text-story-muted-2">{hint}</p>}
     </div>
   );
 };
@@ -30,9 +31,10 @@ export type StoryLayoutProps = {
   children: React.ReactNode;
   /** Hero bands that run to the top of the page want a transparent header. */
   transparentHeader?: boolean;
-  /** Suppress the sticky mobile action bar (pages that own their own footer CTA). */
+  /** Suppress the sticky mobile action bar (pages with a main button of their own). */
   hideMobileCta?: boolean;
-  mobileCtaHint?: string;
+  /** End the page on the footer's "Your turn" pitch. Home and About only. */
+  closingPitch?: boolean;
   className?: string;
 };
 
@@ -44,7 +46,7 @@ export const StoryLayout = ({
   children,
   transparentHeader = false,
   hideMobileCta = false,
-  mobileCtaHint,
+  closingPitch = false,
   className,
 }: StoryLayoutProps) => {
   const { user } = useAuth();
@@ -70,10 +72,10 @@ export const StoryLayout = ({
       {/* The sticky bar is fixed, so the *last* thing on the page has to reserve
           room for it — padding `main` left the footer's own tagline sitting
           underneath the bar at the true bottom of the scroll. */}
-      <div className={cn(memberBar ? "pb-19 lg:pb-0" : showCtaBar && "pb-21 lg:pb-0")}>
-        <StoryFooter variant={memberBar ? "member" : "full"} />
+      <div className={cn(memberBar ? "pb-19 lg:pb-0" : showCtaBar && "pb-14 lg:pb-0")}>
+        <StoryFooter variant={memberBar ? "member" : "full"} pitch={closingPitch} />
       </div>
-      {memberBar ? <StoryAppBar /> : showCtaBar && <MobileCtaBar hint={mobileCtaHint} />}
+      {memberBar ? <StoryAppBar /> : showCtaBar && <MobileCtaBar />}
     </div>
   );
 };

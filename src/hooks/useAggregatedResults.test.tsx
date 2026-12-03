@@ -122,6 +122,31 @@ describe("useAggregatedResults", () => {
       expect(data.map((d) => d.product_id)).toEqual(["low", "mid", "high"]);
     });
 
+    // The homepage already required two ratings to name a winner; the board
+    // did not, so one person's 10.0 led it and the two pages disagreed.
+    it("ranks what two people agree on above a lone higher score", async () => {
+      const data = await aggregate([
+        fact({ product_id: "lone-ten", rating: 10 }),
+        fact({ product_id: "agreed", rating: 9 }),
+        fact({ product_id: "agreed", rating: 9 }),
+        fact({ product_id: "lone-five", rating: 5 }),
+      ]);
+      expect(data.map((d) => d.product_id)).toEqual(["agreed", "lone-ten", "lone-five"]);
+    });
+
+    it("leaves every other sort exactly as asked, single ratings included", async () => {
+      const data = await aggregate(
+        [
+          fact({ product_id: "lone-one", rating: 1 }),
+          fact({ product_id: "agreed", rating: 9 }),
+          fact({ product_id: "agreed", rating: 9 }),
+        ],
+        "avg_rating",
+        "asc",
+      );
+      expect(data.map((d) => d.product_id)).toEqual(["lone-one", "agreed"]);
+    });
+
     it("sorts by how many people rated it", async () => {
       const data = await aggregate(
         [fact({ product_id: "once" }), fact({ product_id: "twice" }), fact({ product_id: "twice" })],

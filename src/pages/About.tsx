@@ -32,7 +32,7 @@ const About = () => {
   const { data } = useStoryHome();
 
   return (
-    <StoryLayout mobileCtaHint="Free forever. No brand deals.">
+    <StoryLayout closingPitch>
       <Seo
         {...STATIC_SEO["/about"]}
         path="/about"

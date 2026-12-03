@@ -4,13 +4,24 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { SortConfig, AggregatedResult } from "@/hooks/useAggregatedResults";
+import { matchesPlant } from "@/lib/plantBase";
 
 export interface FilterOptions {
+  /** Plant-base keys from `PLANT_BASES`; a product matching any of them stays. */
+  plants: string[];
   barista: boolean;
   properties: string[];
   flavors: string[];
   myResultsOnly: boolean;
 }
+
+export const NO_FILTERS: FilterOptions = {
+  plants: [],
+  barista: false,
+  properties: [],
+  flavors: [],
+  myResultsOnly: false,
+};
 
 const DEFAULT_SORT_CONFIG: SortConfig = {
   column: "avg_rating",
@@ -25,13 +36,14 @@ export function useResultsUrlState() {
 
   // Parse filters from URL params
   const parseFiltersFromUrl = (): FilterOptions => {
+    const plants = searchParams.get("plants")?.split(",").filter(Boolean) || [];
     const barista = searchParams.get("barista") === "true";
     const properties =
       searchParams.get("properties")?.split(",").filter(Boolean) || [];
     const flavors =
       searchParams.get("flavors")?.split(",").filter(Boolean) || [];
     const myResultsOnly = searchParams.get("myResultsOnly") === "true";
-    return { barista, properties, flavors, myResultsOnly };
+    return { plants, barista, properties, flavors, myResultsOnly };
   };
 
   // Parse sort config from URL params
@@ -74,6 +86,7 @@ export function useResultsUrlState() {
     const params: Record<string, string> = {};
 
     if (searchTerm) params.search = searchTerm;
+    if (filters.plants.length > 0) params.plants = filters.plants.join(",");
     if (filters.barista) params.barista = "true";
     if (filters.properties.length > 0)
       params.properties = filters.properties.join(",");
@@ -218,6 +231,14 @@ export function useResultsFiltering(
         if (!userProductIds.has(result.product_id)) {
           return false;
         }
+      }
+
+      // Filter by plant. Needs no lookup table: the base is in the name.
+      if (
+        filters.plants.length > 0 &&
+        !filters.plants.some((key) => matchesPlant(key, result.product_name, result.property_names))
+      ) {
+        return false;
       }
 
       // Filter by Barista

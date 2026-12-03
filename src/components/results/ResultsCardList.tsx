@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { ScoreMark, getTier } from "@/components/story";
 import { BrandMark } from "@/components/story/BrandMark";
 import { ProductIdentity } from "@/components/story/ProductIdentity";
-import type { AggregatedResult } from "@/hooks/useAggregatedResults";
+import { isRanked, type AggregatedResult } from "@/hooks/useAggregatedResults";
+import { UnrankedDivider } from "./UnrankedDivider";
 
 type ResultsCardListProps = {
   results: AggregatedResult[];
@@ -18,12 +19,16 @@ type ResultsCardListProps = {
  * table. Each card leads with brand + product, then the score — the biggest
  * thing on the card — with its tier spelled out underneath.
  */
-export const ResultsCardList = ({ results, ranked = false }: ResultsCardListProps) => (
+export const ResultsCardList = ({ results, ranked = false }: ResultsCardListProps) => {
+  const firstUnranked = ranked ? results.findIndex((r) => !isRanked(r)) : -1;
+
+  return (
   <ol className="flex flex-col gap-3">
     {results.map((r, i) => {
       const tier = getTier(r.avg_rating);
       return (
         <li key={r.product_id}>
+          {i === firstUnranked && <UnrankedDivider className="pb-3 pt-2" />}
           {/* A real link, not a click handler. These rows are how a product
               page is found — by a person opening one in a new tab to compare,
               by someone sending a friend a carton, and by a search engine,
@@ -51,7 +56,7 @@ export const ResultsCardList = ({ results, ranked = false }: ResultsCardListProp
                 against the mark's 48 — and it stays on the left, where you
                 look for a position. */}
             <span className="flex shrink-0 flex-col items-center gap-1">
-              {ranked && (
+              {ranked && isRanked(r) && (
                 <span className="story-num text-[0.6875rem] leading-none text-story-muted-2">#{i + 1}</span>
               )}
               <BrandMark brand={r.brand_name} className="h-12 w-12 text-[0.75rem]" radius="rounded-xl" />
@@ -98,4 +103,5 @@ export const ResultsCardList = ({ results, ranked = false }: ResultsCardListProp
       );
     })}
   </ol>
-);
+  );
+};

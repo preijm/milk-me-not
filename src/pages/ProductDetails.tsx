@@ -55,7 +55,7 @@ const ProductDetails = () => {
 
   if (notFound) {
     return (
-      <StoryLayout mobileCtaHint="90 seconds. No photo needed.">
+      <StoryLayout>
         <Seo
           title="Carton not found — Milk Me Not"
           description="We couldn't find that plant-milk product on Milk Me Not."
@@ -98,7 +98,7 @@ const ProductDetails = () => {
   // here too, with no story and no notFound, and that one should stay out.
   if (isLoading || !story) {
     return (
-      <StoryLayout mobileCtaHint="90 seconds. No photo needed.">
+      <StoryLayout>
         <Seo
           title="Loading — Milk Me Not"
           description="Community reviews and ratings of plant-based milk products."
@@ -152,7 +152,7 @@ const ProductDetails = () => {
   ];
 
   return (
-    <StoryLayout mobileCtaHint="90 seconds. No photo needed.">
+    <StoryLayout hideMobileCta>
       <Seo
         title={productTitle}
         description={productDescription}

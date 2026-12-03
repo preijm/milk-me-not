@@ -55,3 +55,22 @@ export const inferPlantBase = (text: string | null | undefined): PlantBase => {
   if (haystack.includes("soya")) return PLANT_BASES.find((b) => b.key === "soy") ?? BLEND;
   return MATCH_ORDER.find((b) => haystack.includes(b.key)) ?? BLEND;
 };
+
+/**
+ * Whether a product is made from the given plant, for filtering.
+ *
+ * `inferPlantBase` picks one base per product, which is right for a mark and
+ * wrong for a filter: "Oat, Soya" is both, and someone filtering for either
+ * expects to find it. So this matches every plant the name mentions. The brand
+ * is left out on purpose — otherwise every Oatly carton is an oat, including
+ * the ones that are not.
+ */
+export const matchesPlant = (
+  plantKey: string,
+  productName: string | null | undefined,
+  properties?: (string | null | undefined)[] | null,
+): boolean => {
+  const haystack = `${productName ?? ""} ${(properties ?? []).join(" ")}`.toLowerCase();
+  // "Soya" contains "soy", so the one key covers both spellings.
+  return haystack.includes(plantKey);
+};

@@ -31,7 +31,11 @@ type ToolbarProps = {
 };
 
 const activeFilterCount = (filters: FilterOptions) =>
-  (filters.barista ? 1 : 0) + (filters.myResultsOnly ? 1 : 0) + filters.properties.length + filters.flavors.length;
+  filters.plants.length +
+  (filters.barista ? 1 : 0) +
+  (filters.myResultsOnly ? 1 : 0) +
+  filters.properties.length +
+  filters.flavors.length;
 
 const SearchField = ({
   searchTerm,

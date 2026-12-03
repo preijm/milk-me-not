@@ -72,7 +72,7 @@ const product = (over: Partial<AggregatedResult> = {}): AggregatedResult => ({
   ...over,
 });
 
-const NO_FILTERS = { barista: false, properties: [], flavors: [], myResultsOnly: false };
+const NO_FILTERS = { plants: [] as string[], barista: false, properties: [], flavors: [], myResultsOnly: false };
 
 const filter = async (
   rows: AggregatedResult[],
@@ -130,6 +130,29 @@ describe("useResultsFiltering", () => {
     it("keeps everything when the box is empty", async () => {
       const rows = [product(), product({ product_id: "p2" })];
       expect((await filter(rows)).current.filteredResults).toHaveLength(2);
+    });
+  });
+
+  describe("plant filter", () => {
+    const shelf = [
+      product({ product_id: "oat", product_name: "Oat" }),
+      product({ product_id: "soya", product_name: "Soya" }),
+      product({ product_id: "both", product_name: "Oat, Soya" }),
+      // An Oatly carton that is not made of oats: the brand must not count.
+      product({ product_id: "oatly-almond", brand_name: "Oatly!", product_name: "Almond" }),
+    ];
+    const ids = (r: Awaited<ReturnType<typeof filter>>) => r.current.filteredResults.map((p) => p.product_id);
+
+    it("keeps the products made from that plant, blends included", async () => {
+      expect(ids(await filter(shelf, "", { plants: ["oat"] }))).toEqual(["oat", "both"]);
+    });
+
+    it("finds soya under soy", async () => {
+      expect(ids(await filter(shelf, "", { plants: ["soy"] }))).toEqual(["soya", "both"]);
+    });
+
+    it("treats two plants as either, not both", async () => {
+      expect(ids(await filter(shelf, "", { plants: ["soy", "almond"] }))).toEqual(["soya", "both", "oatly-almond"]);
     });
   });
 

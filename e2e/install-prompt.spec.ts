@@ -40,9 +40,22 @@ test.describe("install banner", () => {
     expect(manifest.name).toBe("Milk Me Not");
   });
 
-  test("an Android visitor is offered the install, and × keeps it away", async ({ page }) => {
+  test("a first-time visitor is not asked to install anything", async ({ page }) => {
+    await stubBackend(page);
+    await page.goto("/");
+    await offerInstall(page);
+    await expect(page.getByRole("heading").first()).toBeVisible();
+    await expect(page.getByText(HEADLINE)).toHaveCount(0);
+  });
+
+  test("a returning Android visitor is offered the install, and × keeps it away", async ({ page }) => {
     const errors = collectPageErrors(page);
     await stubBackend(page);
+    // Someone who has been here before: the banner waits for a second visit.
+    await page.addInitScript(() => {
+      localStorage.setItem("mmn-visits", "2");
+      sessionStorage.setItem("mmn-visit-counted", "1");
+    });
     await page.goto("/");
 
     await offerInstall(page);

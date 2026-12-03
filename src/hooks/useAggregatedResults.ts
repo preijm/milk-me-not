@@ -20,6 +20,20 @@ export type AggregatedResult = {
   most_recent_date: string;
 };
 
+/**
+ * How many people have to agree before a product holds a position.
+ *
+ * One person's 10.0 used to lead the scoreboard while the homepage, which
+ * already required two ratings, named a different winner. Both read this now.
+ */
+export const MIN_RATINGS_TO_RANK = 2;
+
+export const isRanked = (result: Pick<AggregatedResult, "count">) => result.count >= MIN_RATINGS_TO_RANK;
+
+/** The one sort that is a ranking: best score first. */
+export const isRankingSort = ({ column, direction }: SortConfig) =>
+  column === "avg_rating" && direction === "desc";
+
 /** One row per product, averaged from its ratings. */
 const groupByProduct = (facts: RatingFact[]): AggregatedResult[] => {
   const products = new Map<string, AggregatedResult>();
@@ -73,7 +87,13 @@ const sortProducts = (results: AggregatedResult[], { column, direction }: SortCo
     }
   };
 
-  return [...results].sort((a, b) => (direction === "asc" ? compare(a, b) : -compare(a, b)));
+  const sorted = [...results].sort((a, b) => (direction === "asc" ? compare(a, b) : -compare(a, b)));
+
+  // The ranking leads with products two or more people have rated; the ones
+  // rated once follow in the same score order, unranked. Every other sort is
+  // just an ordering and stays as asked.
+  if (!isRankingSort({ column, direction })) return sorted;
+  return [...sorted.filter(isRanked), ...sorted.filter((r) => !isRanked(r))];
 };
 
 /**

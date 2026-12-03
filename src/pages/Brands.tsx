@@ -98,15 +98,15 @@ const Brands = () => {
 
       {/* `pt-8` on a phone only: this band opens the page, and the section
           rhythm left a blank strip the height of the header under the header. */}
-      <Band ground="cream" size="lg" className={cn("pt-8", user && "pt-2 sm:pt-2")}>
+      <Band ground="cream" size="lg" className={cn("pt-8 sm:pt-12 lg:pt-12", user && "pt-2 sm:pt-2")}>
         <div className={cn(user && "hidden lg:block")}>
           {/* Kicker and Display rather than SectionHead, which renders an h2 —
               and this is the top of its own page, so it wants the h1. */}
           <Kicker>Who makes it</Kicker>
-          <Display as="h1" size="lg" className="mt-4 max-w-2xl">
+          <Display as="h1" size="lg" className="mt-3 max-w-3xl">
             {all.length ? `${all.length} brands have been drunk and argued about` : "Every brand on the board"}
           </Display>
-          <Lede className="mt-4 max-w-2xl">
+          <Lede className="mt-3 max-w-2xl">
             Some are supermarket own-labels you can only buy in one chain, some belong to companies you would recognise,
             and{" "}
             {gone.length > 0 ? (
@@ -120,7 +120,7 @@ const Brands = () => {
           </Lede>
         </div>
 
-        <div className={cn("flex flex-wrap items-center gap-2", user ? "lg:mt-8" : "mt-8")}>
+        <div className={cn("flex flex-wrap items-center gap-2", user ? "lg:mt-6" : "mt-6")}>
           {KIND_FILTERS.map((k) => {
             const active = filter.kind === k.value;
             return (
