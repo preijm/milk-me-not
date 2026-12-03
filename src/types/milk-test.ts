@@ -22,6 +22,12 @@ export interface MilkTestResult {
   shop_country_code?: string | null;
   country_code?: string | null;  // Added missing field
   username?: string | null;
+  /**
+   * Set on the feed for a signed-out reader: `username` is a placeholder, not
+   * the member's name, and is drawn blurred. The real name never reaches the
+   * page for them.
+   */
+  nameHidden?: boolean;
   property_names?: string[] | null;
   flavor_names?: string[] | null;
   /** Unused since the edit dialog was removed; nothing reads this. */

@@ -12,8 +12,15 @@ import { FeedHero } from "@/components/feed/FeedHero";
 import { FeedContent } from "@/components/feed/FeedContent";
 import { MilkTestResult } from "@/types/milk-test";
 
-/** What a signed-out reader sees where a member's name would be. */
-const MEMBER_BYLINE = "A member";
+/**
+ * What a signed-out reader gets in place of a member's name. It is drawn
+ * blurred, so the card still has the shape of a byline without saying whose
+ * it is. Being a placeholder, it gives nothing away if someone un-blurs it.
+ */
+const HIDDEN_NAME = "Milk Me Not member";
+
+/** A visitor sees this many verdicts, then the invitation to join. */
+export const VISITOR_FEED_LIMIT = 9;
 
 const Feed = () => {
   const { user } = useAuth();
@@ -26,7 +33,7 @@ const Feed = () => {
     queryFn: async () => {
       // Signed-in readers get the full recent stream; strangers get enough of
       // it to be sold on the community without the query becoming unbounded.
-      const limit = user ? 50 : 12;
+      const limit = user ? 50 : VISITOR_FEED_LIMIT;
       const { data, error } = await supabase.rpc("get_all_milk_tests", {
         page_limit: limit,
         page_offset: 0,
@@ -48,7 +55,7 @@ const Feed = () => {
       // `username` and `user_id` to a signed-out request. This puts a byline
       // where the name would be, and is keyed on the session rather than on
       // the value so it holds whether or not the names arrive.
-      return user ? items : items.map((item) => ({ ...item, username: MEMBER_BYLINE, user_id: null }));
+      return user ? items : items.map((item) => ({ ...item, username: HIDDEN_NAME, user_id: null, nameHidden: true }));
     },
   });
 

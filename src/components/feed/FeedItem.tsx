@@ -58,6 +58,7 @@ export const FeedItem = ({ item }: FeedItemProps) => {
         <FeedHeader
           username={item.username ?? undefined}
           createdAt={item.created_at}
+          blurred={item.nameHidden}
           className="min-w-0 flex-1"
         />
         <ScoreMark score={item.rating} size="lg" className="shrink-0 justify-end" />

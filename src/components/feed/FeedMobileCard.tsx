@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
 
 import { ArrowRight, ScoreMark } from "@/components/story";
@@ -125,9 +126,17 @@ export const FeedMobileCard = ({ item }: FeedMobileCardProps) => {
                 squeezed the username to zero width. */}
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
               <UserMark name={item.username} className="h-6 w-6 text-[0.625rem]" />
-              <span className="min-w-0 truncate text-[0.75rem] font-bold text-story-ink" translate="no">
+              <span
+                className={cn(
+                  "min-w-0 truncate text-[0.75rem] font-bold text-story-ink",
+                  item.nameHidden && "select-none blur-xs",
+                )}
+                translate="no"
+                aria-hidden={item.nameHidden || undefined}
+              >
                 {item.username}
               </span>
+              {item.nameHidden && <span className="sr-only">Name visible to members</span>}
               <span className="shrink-0 text-[0.6875rem] text-story-muted-2">· {timeAgo}</span>
             </span>
             <FeedEngagement
