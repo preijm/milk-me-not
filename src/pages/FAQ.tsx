@@ -6,13 +6,11 @@ import {
   Band,
   CrestDivider,
   Display,
-  DropList,
   Kicker,
   Lede,
   MilkDrop,
   ScoreMark,
   SectionHead,
-  PageHead,
   StoryCard,
   StoryLayout,
   getPriceQuality,
@@ -20,19 +18,6 @@ import {
 import { useStoryHome } from "@/components/home/useStoryHome";
 import { FAQSection } from "@/components/contact/FAQSection";
 import { ScoreScale } from "@/components/faq/ScoreScale";
-
-const formatCount = (n: number | undefined) => {
-  if (!n) return "—";
-  return n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K` : `${n}`;
-};
-
-/** Visible, not hidden behind a click — these are the facts the trust depends on. */
-const TRUST_FACTS = [
-  "Scores come from people who actually drank it — not a scraped review, not manufacturer copy.",
-  "A product's score is the community average: every honest vote counts the same as every other.",
-  "Price-to-quality is tracked separately, so a 9.2 at €4 is never confused with a 9.2 at €1.50.",
-  "Anyone can rate. Nobody can buy a rating — not with money, not with a free case of samples.",
-];
 
 /** Practical, click-to-expand questions — the trust-building ones live in the page body instead. */
 const supportItems = [
@@ -81,6 +66,8 @@ const faqSchemaItems = [
   ...supportItems,
 ];
 
+const n = (v: number) => v.toLocaleString("en");
+
 const FAQ = () => {
   const { data } = useStoryHome();
 
@@ -106,19 +93,61 @@ const FAQ = () => {
       />
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <PageHead
-        kicker="How this works"
-        title="The score is not a vibe."
-        lede="Every number on this site came out of someone's actual mouth. Here is exactly how a carton gets from fridge to feed to leaderboard — and the four things that stop the scale being bought, gamed or averaged into meaninglessness."
-      >
-        <Link
-          to="/results"
-          className="mt-5 inline-flex items-center gap-2 text-[0.9375rem] font-bold text-story-green-dark no-underline hover:underline"
-        >
-          See the scoreboard
-          <ArrowRight />
-        </Link>
-      </PageHead>
+      {/* A full opening, like About's: this page tells a story too, and the
+          short PageHead made it look like a lookup page. It also carries what
+          the "One drink, one honest number" band used to say over three
+          paragraphs, four bullets and a stats card: the score is the plain
+          average of people who drank it, and here is how many of them. Price
+          and the pledge have their own bands below, so they are not repeated. */}
+      <Band ground="cream" size="hero">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
+          <div>
+            <Kicker>How this works</Kicker>
+            <Display as="h1" size="hero" className="mt-5">
+              The score is
+              <br />
+              <span className="text-story-green">not a vibe.</span>
+            </Display>
+            <Lede className="mt-6 max-w-136">
+              Every score is the plain average of what people gave the carton after drinking it. No editors, no
+              algorithm, no brand in the room.
+            </Lede>
+            {!!data?.totalRatings && (
+              <p className="mt-6 max-w-136 text-[1.0625rem] leading-snug text-story-ink-2">
+                So far: <strong className="story-num text-story-ink">{n(data.totalRatings)} ratings</strong> of{" "}
+                <strong className="story-num text-story-ink">{n(data.products)} milks</strong> from{" "}
+                <strong className="story-num text-story-ink">{n(data.brands)} brands</strong>.
+              </p>
+            )}
+            <Link
+              to="/results"
+              className="mt-7 inline-flex items-center gap-2 text-[0.9375rem] font-bold text-story-green-dark no-underline hover:underline"
+            >
+              See the scoreboard
+              <ArrowRight />
+            </Link>
+          </div>
+
+          {/* What one rating is, drawn as one: the homepage's green disc and
+              drop with an example card over it. */}
+          <div className="relative hidden lg:block lg:min-h-96">
+            <div aria-hidden className="absolute -right-4 top-0 h-88 w-88 rounded-full bg-story-green" />
+            <div aria-hidden className="pointer-events-none absolute right-10 top-10 text-story-green-light">
+              <MilkDrop size={150} variant="solid" />
+            </div>
+            <StoryCard className="story-lift absolute bottom-0 left-0 w-80 p-7">
+              <p className="story-kicker text-story-muted-2">One rating, for example</p>
+              <ScoreMark score={8.4} size="lg" className="mt-4" />
+              <dl className="mt-5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 border-t border-story-ink/8 pt-4 text-[0.875rem]">
+                <dt className="text-story-muted">Drank it</dt>
+                <dd className="font-bold text-story-ink">In coffee</dd>
+                <dt className="text-story-muted">Price for what you get</dt>
+                <dd className="font-bold text-story-ink">Fair price</dd>
+              </dl>
+            </StoryCard>
+          </div>
+        </div>
+      </Band>
 
       <div className="text-story-amber-light">
         <CrestDivider className="block h-12 w-full sm:h-20" />
@@ -128,7 +157,7 @@ const FAQ = () => {
       <Band ground="amber" size="lg">
         <SectionHead
           title="Zero to ten, five words, no math"
-          lede="Every rating lands on this line. Read the number, read the word underneath it — that's the entire system, in full view."
+          lede="Every rating lands on this line. Read the number, then the word under it."
         />
         <ScoreScale />
         <p className="mt-8 max-w-2xl text-[0.9375rem] leading-relaxed text-story-ink/70">
@@ -137,56 +166,12 @@ const FAQ = () => {
         </p>
       </Band>
 
-      {/* ── Where the number comes from ─────────────────────────────── */}
-      <Band ground="paper" size="lg">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
-          <div>
-            <Kicker>Where the number comes from</Kicker>
-            <Display size="xl" className="mt-5">
-              One drink.
-              <br />
-              <span className="text-story-green">One honest number.</span>
-            </Display>
-            <Lede className="mt-5">
-              There is no editorial team scoring products behind closed doors. There is no algorithm guessing at
-              quality from ingredient lists. There is a form, a scale, and whoever actually opened the carton.
-            </Lede>
-            <DropList className="mt-7" items={TRUST_FACTS} />
-          </div>
-
-          <StoryCard className="story-lift relative overflow-hidden p-7 sm:p-8 lg:self-start">
-            <span aria-hidden className="absolute -right-6 -top-6 text-story-green opacity-[0.08]">
-              <MilkDrop size={150} variant="solid" />
-            </span>
-            <p className="story-kicker relative text-story-muted-2">Logged so far</p>
-            <dl className="relative mt-6 grid grid-cols-3 gap-4 border-b border-story-ink/8 pb-7">
-              {[
-                { value: data?.totalRatings, label: "Ratings" },
-                { value: data?.products, label: "Products" },
-                { value: data?.brands, label: "Brands" },
-              ].map((s) => (
-                <div key={s.label}>
-                  <dd className="story-num text-[clamp(1.5rem,4vw,2rem)] leading-none text-story-ink">
-                    {formatCount(s.value)}
-                  </dd>
-                  <dt className="story-kicker mt-2 text-story-muted-2">{s.label}</dt>
-                </div>
-              ))}
-            </dl>
-            <p className="relative mt-6 text-[0.9375rem] leading-relaxed text-story-muted">
-              Every one of them from a drinker, none of them from a brand. That's the whole trust model — there is no
-              other kind of row in this database.
-            </p>
-          </StoryCard>
-        </div>
-      </Band>
-
       {/* ── Price vs. quality ────────────────────────────────────────── */}
       <Band ground="sky" size="lg">
         <SectionHead
           kicker="Score vs. price"
           title="A 9.2 is not always a 9.2"
-          lede="Two cartons can earn the identical taste score and mean completely different things for your basket. That's why the site tracks them as two separate numbers, never one blended figure."
+          lede="Two cartons can taste equally good and cost very different amounts. Taste and price are rated separately and never blended into one number."
         />
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -242,10 +227,8 @@ const FAQ = () => {
             <span className="text-story-feature-display">it says so right here first.</span>
           </Display>
           <p className="mt-5 text-[1.0625rem] leading-relaxed text-story-feature-text">
-            No sponsored placements. No affiliate links dressed up as reviews. No brand has ever bought a point, a
-            badge, or a spot on the leaderboard — not a famous one, not a struggling one, not one run by someone's
-            cousin. If that ever changes, this paragraph is where you'll read it, before it appears anywhere else on
-            the site.
+            No sponsored placements, no affiliate links, and no brand has ever bought a point or a spot on the
+            scoreboard. If that ever changes, you'll read it in this paragraph before anywhere else.
           </p>
           <Link
             to="/about"
