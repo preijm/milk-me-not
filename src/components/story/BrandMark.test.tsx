@@ -40,9 +40,11 @@ describe("BrandMark initials", () => {
     expect(initials("")).toBe("?");
   });
 
+  // The one test that has to render: a made-up brand, so no logo file can
+  // ever turn up for it (Auchan was the fixture until it got one).
   it("names the brand, not the plant base", () => {
-    render(<BrandMark brand="Auchan" />);
+    render(<BrandMark brand="Quillmoor" />);
     expect(screen.queryByText("OAT")).not.toBeInTheDocument();
-    expect(screen.getByText("AU")).toBeInTheDocument();
+    expect(screen.getByText("QU")).toBeInTheDocument();
   });
 });
