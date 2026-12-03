@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { QuickRateSheet } from "@/components/story/QuickRateSheet";
@@ -27,15 +27,22 @@ import {
 } from "@/components/story";
 import { useProductStory, type ProductStory } from "@/components/product/useProductStory";
 import { RecentRatings } from "@/components/product/RecentRatings";
-import { BoardNeighbours } from "@/components/product/BoardNeighbours";
+import { productRanks, type ProductRank } from "@/components/product/productRanks";
+import { useAggregatedResults } from "@/hooks/useAggregatedResults";
 
 const BackToRatings = () => <BackLink to="/results">All ratings</BackLink>;
+
+const RANKING = { column: "avg_rating", direction: "desc" as const };
 
 const ProductDetails = () => {
   const { productId } = useParams<{ productId: string }>();
   const { story, isLoading, notFound } = useProductStory(productId);
   const cta = useRateCta();
   const [quickRateOpen, setQuickRateOpen] = useState(false);
+  // The scoreboard's own query, shared with /results, so this costs no request
+  // the page was not already making for its rating count.
+  const { data: board = [] } = useAggregatedResults(RANKING);
+  const ranks = useMemo(() => (productId ? productRanks(board, productId) : []), [board, productId]);
 
   // Signed-in readers rate the carton they are already looking at without
   // leaving the page. Everyone else goes to sign-up, which is what the shared
@@ -228,22 +235,20 @@ const ProductDetails = () => {
 
             {/* Phones get the score directly under the name, full width —
                 this page's entire job is selling this one number. */}
-            <VerdictCard story={story} className="mt-6 lg:hidden" />
-
-            <StoryButton onClick={onRateClick} className="mt-6 w-full sm:w-auto">
-              Rate this one yourself
-              <ArrowRight />
-            </StoryButton>
+            <VerdictCard story={story} ranks={ranks} className="mt-6 lg:hidden" />
           </div>
 
-          <VerdictCard story={story} className="hidden lg:block" />
+          {/* No rate button here any more: it is the first tile of the
+              ratings below, beside the ratings it would join. */}
+          <VerdictCard story={story} ranks={ranks} className="hidden lg:block" />
         </div>
       </Band>
 
       <PageEdge into="paper" />
 
       {/* ── The ratings ──────────────────────────────────────────────── */}
-      {/* Photo tiles, newest first, with the board beside them.
+      {/* Photo tiles, newest first, the reader's own "Rate it yourself"
+          first among them.
 
           This band used to hold a tier histogram and a price breakdown from
           five ratings up, then a list for members and a "members only" box for
@@ -253,36 +258,17 @@ const ProductDetails = () => {
           feed's rule, and a photo is how you check that the carton someone
           rated is the one in your hand. The detail is one tap away. */}
       <Band ground="paper" size="md" className="pt-6 sm:pt-8 lg:pt-10">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
-          <div className="min-w-0">
-            <SectionHead
-              title={story.count > 0 ? "Recent ratings" : "No ratings yet"}
-              size="md"
-              lede={story.count > 0 ? "Tap one to see who rated it, how they drank it and where they bought it." : undefined}
-            />
-
-            {story.count > 0 ? (
-              <div className="mt-6">
-                <RecentRatings ratings={story.ratings} isAuthed={story.isAuthed} onJoin={cta.go} />
-              </div>
-            ) : (
-              <StoryCard className="mt-6 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-                <p className="max-w-md text-[0.9375rem] text-story-muted">
-                  No scores yet for {story.brandName} {story.productName}.
-                </p>
-                <StoryButton onClick={onRateClick} size="md" className="shrink-0">
-                  Be the first to rate it
-                  <ArrowRight />
-                </StoryButton>
-              </StoryCard>
-            )}
-          </div>
-
-          {productId && (
-            <aside className="lg:sticky lg:top-24 lg:self-start">
-              <BoardNeighbours productId={productId} isBarista={story.isBarista} />
-            </aside>
-          )}
+        <SectionHead
+          title={story.count > 0 ? "Recent ratings" : "No ratings yet"}
+          size="md"
+          lede={
+            story.count > 0
+              ? "Tap one to see who rated it, how they drank it and where they bought it."
+              : `No scores yet for ${story.brandName} ${story.productName}. Yours would be the first.`
+          }
+        />
+        <div className="mt-6">
+          <RecentRatings ratings={story.ratings} isAuthed={story.isAuthed} onJoin={cta.go} onRate={onRateClick} />
         </div>
       </Band>
 
@@ -300,7 +286,7 @@ const ProductDetails = () => {
 };
 
 /** The page's single biggest object: this product's score, at display scale. */
-const VerdictCard = ({ story, className }: { story: ProductStory; className?: string }) => (
+const VerdictCard = ({ story, ranks, className }: { story: ProductStory; ranks: ProductRank[]; className?: string }) => (
   <StoryCard className={`story-lift relative overflow-hidden p-6 sm:p-7 ${className ?? ""}`}>
     <span aria-hidden className="absolute -right-8 -top-8 opacity-[0.10]" style={{ color: story.tier.color }}>
       <MilkDrop size={200} />
@@ -327,6 +313,34 @@ const VerdictCard = ({ story, className }: { story: ProductStory; className?: st
         </span>
       )}
     </div>
+
+    {/* Where it stands: overall, among its plant, as a barista milk, in its
+        flavour. What someone holding the carton in a shop wants to know next.
+        Every rated milk takes a place, so one rating gets a word of warning. */}
+    {story.count > 0 && ranks.length > 0 && (
+      <div className="relative mt-4">
+        <ol className="flex flex-col gap-0.5">
+          {ranks.map((r) => (
+            <li key={r.key}>
+              <Link
+                to={r.href}
+                className="group -mx-2 flex items-baseline gap-2.5 rounded-lg px-2 py-1 text-[0.875rem] text-story-ink-2 no-underline transition-colors hover:bg-story-cream-2"
+              >
+                <span className="story-num w-11 shrink-0 text-[1.0625rem] font-bold text-story-ink">#{r.rank}</span>
+                <span className="min-w-0 group-hover:underline">
+                  of {r.total} {r.noun}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+        {story.count === 1 && (
+          <p className="mt-2 text-[0.75rem] leading-snug text-story-muted-2">
+            Based on one rating, so its place can still move a lot.
+          </p>
+        )}
+      </div>
+    )}
   </StoryCard>
 );
 
