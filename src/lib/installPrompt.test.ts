@@ -3,6 +3,9 @@ import {
   DISMISS_KEY,
   installMode,
   isDismissed,
+  isFirstVisit,
+  SESSION_KEY,
+  VISITS_KEY,
   isIosSafari,
   rememberDismissal,
   type InstallEnv,
@@ -28,6 +31,7 @@ const env = (over: Partial<InstallEnv>): InstallEnv => ({
   standalone: false,
   updateShowing: false,
   dismissed: false,
+  firstVisit: false,
   hasDeferredPrompt: false,
   ...over,
 });
@@ -62,7 +66,7 @@ describe("installMode", () => {
     expect(installMode(env({ userAgent: IPHONE_FIREFOX }))).toBeNull();
   });
 
-  it.each(["standalone", "updateShowing", "dismissed"] as const)(
+  it.each(["standalone", "updateShowing", "dismissed", "firstVisit"] as const)(
     "hides when %s",
     (flag) => {
       expect(installMode(env({ hasDeferredPrompt: true, [flag]: true }))).toBeNull();
@@ -115,5 +119,42 @@ describe("dismissal storage", () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe("isFirstVisit", () => {
+  const fresh = () => {
+    localStorage.removeItem(VISITS_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+  };
+
+  it("is true for the whole of a first session, reloads included", () => {
+    fresh();
+    expect(isFirstVisit()).toBe(true);
+    expect(isFirstVisit()).toBe(true);
+    expect(localStorage.getItem(VISITS_KEY)).toBe("1");
+    fresh();
+  });
+
+  it("is false once the visitor comes back in a new session", () => {
+    fresh();
+    isFirstVisit();
+    // A new tab or a later day: session storage starts empty again.
+    sessionStorage.removeItem(SESSION_KEY);
+    expect(isFirstVisit()).toBe(false);
+    expect(localStorage.getItem(VISITS_KEY)).toBe("2");
+    fresh();
+  });
+
+  it("treats refused storage as a first visit rather than throwing", () => {
+    const throwing = {
+      getItem: () => {
+        throw new Error("private mode");
+      },
+      setItem: () => {
+        throw new Error("private mode");
+      },
+    } as unknown as Storage;
+    expect(isFirstVisit(throwing, throwing)).toBe(true);
   });
 });

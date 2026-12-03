@@ -27,6 +27,8 @@ export interface InstallEnv {
   /** The update banner is up; one strip at a time. */
   updateShowing: boolean;
   dismissed: boolean;
+  /** This is the visitor's first session on the site. */
+  firstVisit: boolean;
   /** Chrome has handed over its deferred `beforeinstallprompt` event. */
   hasDeferredPrompt: boolean;
 }
@@ -46,10 +48,43 @@ export function isIosSafari(userAgent: string, maxTouchPoints: number): boolean 
 
 export function installMode(env: InstallEnv): InstallMode {
   if (env.standalone || env.updateShowing || env.dismissed) return null;
+  // Not on a first visit. Someone who has never seen the site is being asked
+  // to install it before they know what it is, and on a phone the strip took
+  // the top of every page they opened. Coming back is the sign of interest.
+  if (env.firstVisit) return null;
   if (isIosSafari(env.userAgent, env.maxTouchPoints)) return "ios";
   // Desktop Chrome fires the event too; this is a phone feature.
   if (env.hasDeferredPrompt && /Android/i.test(env.userAgent)) return "android";
   return null;
+}
+
+/** How many separate sessions this browser has opened the site in. */
+export const VISITS_KEY = "mmn-visits";
+/** Marks the current tab session as already counted. */
+export const SESSION_KEY = "mmn-visit-counted";
+
+/**
+ * Counts this session once and says whether it is the first.
+ *
+ * A session is a tab's lifetime (`sessionStorage`), so reloading or moving
+ * between pages does not turn a first visit into a second. When storage is
+ * refused the answer is "first visit": never offering the install is a smaller
+ * harm than offering it to a stranger on every page.
+ */
+export function isFirstVisit(local?: Storage, session?: Storage): boolean {
+  try {
+    const l = local ?? window.localStorage;
+    const s = session ?? window.sessionStorage;
+    let visits = Number(l.getItem(VISITS_KEY)) || 0;
+    if (s.getItem(SESSION_KEY) !== "1") {
+      visits += 1;
+      l.setItem(VISITS_KEY, String(visits));
+      s.setItem(SESSION_KEY, "1");
+    }
+    return visits <= 1;
+  } catch {
+    return true;
+  }
 }
 
 // `storage` is resolved inside the try, never as a parameter default: with site

@@ -80,9 +80,11 @@ test.describe("brand pages", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Harvest Moon");
     await expect(page.getByText(/cannot buy this any more/i)).toHaveCount(0);
-    // Said in a sentence rather than a "Not checked" pill, which described our
-    // filing rather than the drink and left a reader guessing at what it meant.
-    await expect(page.getByText(/do not know whether this is still on sale/i)).toBeVisible();
+    // And nothing in its place. It was a "Not checked" pill, then the sentence
+    // "We do not know whether this is still on sale. Nobody has checked." —
+    // which under the most-rated brand on the board read as a broken page.
+    await expect(page.getByText(/still on sale/i)).toHaveCount(0);
+    await expect(page.getByText(/nobody has checked/i)).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });

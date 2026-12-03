@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import logoImg from "@/assets/logo-96.png";
+import { cn } from "@/lib/utils";
 import { Display, StoryButton, ArrowRight } from "./primitives";
 import { MilkDrop, Sprig } from "./motifs";
 import { useRateCta } from "./useRateCta";
@@ -10,7 +11,7 @@ const COLUMNS: { title: string; links: { to: string; label: string }[] }[] = [
     title: "Scoreboard",
     links: [
       { to: "/results", label: "Full scoreboard" },
-      { to: "/results?sort=rating", label: "Top rated" },
+      { to: "/brands", label: "Every brand" },
       { to: "/feed", label: "Latest ratings" },
     ],
   },
@@ -33,19 +34,20 @@ const COLUMNS: { title: string; links: { to: string; label: string }[] }[] = [
 ];
 
 /**
- * Closing band: the last chance to sell, then the map of the site.
- * Deliberately loud — a quiet footer would let the pitch trail off.
- */
-/**
- * The site's floor.
+ * The site's floor: the map of the site, and on two pages a closing pitch.
  *
- * `hideCta` drops the closing pitch for readers who are already signed in,
- * while keeping the ground, the column architecture and the copyright —
- * the member pages used to fall back to a single grey line here, which two
- * critics independently called the most visible tell that they were built to a
- * lighter spec.
+ * `pitch` adds the "Your turn" band above the columns. It used to close every
+ * public page, the 404 and the privacy policy included, so a visitor who read
+ * three pages was asked the same question three times. Home and About end on
+ * it; everywhere else the page's own content is the last word.
+ *
+ * `variant="member"` is the short floor for readers who are signed in — same
+ * ground, a fraction of the height.
  */
-export const StoryFooter = ({ variant = "full" }: { variant?: "full" | "member" } = {}) => {
+export const StoryFooter = ({
+  variant = "full",
+  pitch = false,
+}: { variant?: "full" | "member"; pitch?: boolean } = {}) => {
   const cta = useRateCta();
   const year = new Date().getFullYear();
 
@@ -97,14 +99,22 @@ export const StoryFooter = ({ variant = "full" }: { variant?: "full" | "member" 
 
   return (
     <footer className="relative overflow-hidden bg-story-feature text-story-feature-ink">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 text-story-green opacity-[0.16]">
-        <MilkDrop size={340} />
-      </div>
+      {pitch && (
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 text-story-green opacity-[0.16]">
+          <MilkDrop size={340} />
+        </div>
+      )}
       <div aria-hidden className="pointer-events-none absolute -left-10 bottom-10 text-story-green-dark opacity-[0.07]">
         <Sprig size={220} />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-304 px-5 py-12 sm:px-8 sm:py-20 lg:px-10">
+      <div
+        className={cn(
+          "relative z-10 mx-auto w-full max-w-304 px-5 sm:px-8 lg:px-10",
+          pitch ? "py-12 sm:py-20" : "py-10 sm:py-14",
+        )}
+      >
+        {pitch && (
         <div className="max-w-2xl">
           <Display as="p" size="xl" className="text-story-feature-ink">
             Your turn.
@@ -122,8 +132,14 @@ export const StoryFooter = ({ variant = "full" }: { variant?: "full" | "member" 
             <ArrowRight />
           </StoryButton>
         </div>
+        )}
 
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-story-feature-ink/12 pt-8 sm:mt-16 sm:gap-10 sm:pt-12 lg:grid-cols-4">
+        <div
+          className={cn(
+            "grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-10 lg:grid-cols-4",
+            pitch && "mt-10 border-t border-story-feature-ink/12 pt-8 sm:mt-16 sm:pt-12",
+          )}
+        >
           <div className="max-sm:col-span-2">
             <div className="flex items-center gap-2.5">
               <img src={logoImg} alt="" className="h-9 w-9 rounded-[0.55rem] object-contain" width={36} height={36} />

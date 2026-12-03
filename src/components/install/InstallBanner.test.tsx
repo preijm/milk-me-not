@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { DISMISS_KEY } from "@/lib/installPrompt";
+import { DISMISS_KEY, SESSION_KEY, VISITS_KEY } from "@/lib/installPrompt";
 
 const version = vi.hoisted(() => ({ showUpdateNotice: false }));
 vi.mock("@/contexts/VersionContext", () => ({ useVersion: () => version }));
@@ -37,6 +37,9 @@ function firePrompt(outcome: "accepted" | "dismissed" = "accepted") {
 describe("InstallBanner", () => {
   beforeEach(() => {
     localStorage.removeItem(DISMISS_KEY);
+    // A returning visitor: the banner stays away on a first visit.
+    localStorage.setItem(VISITS_KEY, "2");
+    sessionStorage.setItem(SESSION_KEY, "1");
     version.showUpdateNotice = false;
   });
   afterEach(() => {

@@ -111,7 +111,7 @@ const Home = () => {
    */
 
   return (
-    <StoryLayout transparentHeader mobileCtaHint="90 seconds. No photo needed.">
+    <StoryLayout transparentHeader closingPitch>
       <Seo
         title="Milk Me Not — the community that rates every plant milk"
         description="Ditch the Moo. Find your new. Real scores from people who actually drank it — oat, almond, soy, coconut and more, ranked by taste, coffee performance and price."
@@ -267,7 +267,7 @@ const Home = () => {
             return (
               <li key={base.key}>
                 <Link
-                  to={`/results?search=${encodeURIComponent(base.search)}`}
+                  to={`/results?plants=${encodeURIComponent(base.key)}`}
                   className={`group flex h-full flex-col justify-between gap-7 rounded-[1.25rem] p-4 no-underline transition-transform duration-150 hover:-translate-y-0.5 sm:p-5 ${tone.bg}`}
                 >
                   <TypeMark base={base.key} size={46} className={tone.fg} />

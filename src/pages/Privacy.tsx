@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { STATIC_SEO } from "@/lib/staticSeo";
-import { Band, Display, Kicker, Lede, StoryLayout } from "@/components/story";
+import { Band, Display, PageHead, StoryLayout } from "@/components/story";
 
 /** One question, its answer, styled like the rest of the document rather than an accordion — this is a reference, not a pitch. */
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -27,24 +27,23 @@ const LAST_UPDATED = "26 November 2026";
  * If one of those changes, this page is what falls out of date first.
  */
 const Privacy = () => (
-  <StoryLayout mobileCtaHint="Rate a milk — it takes ninety seconds.">
+  <StoryLayout>
     <Seo
       {...STATIC_SEO["/privacy"]}
       path="/privacy"
     />
 
-    <Band ground="cream" size="hero" width="narrow">
-      <Kicker>Legal, briefly</Kicker>
-      <Display as="h1" size="xl" className="mt-5">
-        What we collect,
-        <br />
-        <span className="text-story-green">and why.</span>
-      </Display>
-      <Lede className="mt-6">
-        Milk Me Not is run by two people, not a company with a privacy team — so this is written the way we'd
-        actually explain it, not the way a template would. Last updated {LAST_UPDATED}.
-      </Lede>
-    </Band>
+    <PageHead
+      width="narrow"
+      kicker="Legal, briefly"
+      title="What we collect, and why."
+      lede={
+        <>
+          Milk Me Not is run by two people, not a company with a privacy team — so this is written the way we'd
+          actually explain it, not the way a template would. Last updated {LAST_UPDATED}.
+        </>
+      }
+    />
 
     <Band ground="paper" size="lg" width="prose" innerClassName="flex flex-col gap-12">
       <Section title="The short version">

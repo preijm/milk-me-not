@@ -47,7 +47,18 @@ describe("ResultsCardList", () => {
   it("numbers the rows when the list is a ranking", () => {
     renderList(true);
     expect(screen.getByText("#1")).toBeInTheDocument();
-    expect(screen.getByText("#2")).toBeInTheDocument();
+  });
+
+  // One person's score is listed, but it is not a position on the board.
+  it("gives no position to a product only one person has rated, and says why", () => {
+    renderList(true);
+    expect(screen.queryByText("#2")).not.toBeInTheDocument();
+    expect(screen.getByText(/rated once, not ranked yet/i)).toBeInTheDocument();
+  });
+
+  it("draws no such line when the sort is not a ranking", () => {
+    renderList(false);
+    expect(screen.queryByText(/not ranked yet/i)).not.toBeInTheDocument();
   });
 
   it("drops the numbers when the sort is not a ranking", () => {

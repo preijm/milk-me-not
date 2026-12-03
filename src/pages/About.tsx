@@ -17,7 +17,7 @@ import {
   useRateCta,
 } from "@/components/story";
 import { useStoryHome } from "@/components/home/useStoryHome";
-import { CARTONS, CULPRITS, SPREADSHEET, TASTING } from "@/components/about/aboutPhotos";
+import { CARTONS, CULPRITS, SPREADSHEET } from "@/components/about/aboutPhotos";
 import { PhotoRail } from "@/components/about/PhotoRail";
 
 /**
@@ -32,7 +32,7 @@ const About = () => {
   const { data } = useStoryHome();
 
   return (
-    <StoryLayout mobileCtaHint="Free forever. No brand deals.">
+    <StoryLayout closingPitch>
       <Seo
         {...STATIC_SEO["/about"]}
         path="/about"
@@ -146,7 +146,11 @@ const About = () => {
           <Sprig size={220} />
         </div>
 
-        <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
+        {/* Words and numbers only. A photograph of a tasting used to sit beside
+            them — the one picture on the page that was not ours, between the
+            real bottles, the real spreadsheet and the real cartons below. It
+            read as stock, on a site whose feed says "no stock photos". */}
+        <div className="relative max-w-2xl">
           <div>
             <Kicker>Where it got to</Kicker>
             <Display size="xl" className="mt-5 text-story-feature-ink">
@@ -175,22 +179,6 @@ const About = () => {
               ))}
             </dl>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setZoomed(TASTING.src)}
-            className="relative block overflow-hidden rounded-[1.25rem] bg-white p-2.5 text-left"
-          >
-            <img
-              src={TASTING.src}
-              alt={TASTING.alt}
-              loading="lazy"
-              className="aspect-4/3 w-full rounded-xl object-cover"
-            />
-            <span className="mt-3 block px-2 pb-1 text-[0.8125rem] font-medium italic text-story-feature-quiet">
-              {TASTING.caption}
-            </span>
-          </button>
         </div>
       </Band>
 

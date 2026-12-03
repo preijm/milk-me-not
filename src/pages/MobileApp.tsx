@@ -67,7 +67,7 @@ const PLAIN_FACTS = [
 
 const MobileApp = () => {
   return (
-    <StoryLayout transparentHeader mobileCtaHint="On your home screen in ten seconds">
+    <StoryLayout transparentHeader>
       <Seo
         {...STATIC_SEO["/mobile-app"]}
         path="/mobile-app"
