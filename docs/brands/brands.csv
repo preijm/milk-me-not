@@ -1,0 +1,75 @@
+brand,ratings,first_rated,latest_rated,new,logo,owner,owner_kind,based_in,website,website_checked,status,status_checked,needs
+Alpro,50,2022-12-04,2026-05-20,no,yes,Danone,group,BE,https://www.alpro.com,2026-12-03,unchecked,,status
+Oatly!,34,2023-02-16,2026-03-01,no,yes,Oatly Group,independent,SE,https://www.oatly.com,2026-12-03,unchecked,,status
+AH Terra,24,2022-12-04,2026-09-01,no,yes,Albert Heijn,own-label,NL,,,unchecked,,status
+Berief,16,2022-12-31,2026-11-30,no,yes,Berief Food,independent,DE,https://www.berief-food.de,2026-12-03,unchecked,,status
+Jumbo,16,2023-09-20,2026-02-28,no,yes,Jumbo,own-label,NL,,,unchecked,,status
+Natrue,15,2023-03-03,2026-04-27,no,yes,,,,,,unchecked,,owner; origin; website; status
+Bjorg,13,2023-08-13,2026-06-23,no,yes,Ecotone,group,FR,https://www.bjorg.fr,2026-12-03,unchecked,,status
+Picnic,13,2022-12-09,2025-08-02,no,yes,Picnic,own-label,NL,,,unchecked,,status
+Natumi,11,2023-09-22,2026-09-05,no,yes,Natumi,independent,DE,https://www.natumi.com,2026-12-03,unchecked,,status
+dmBio,10,2022-12-31,2026-06-02,no,yes,dm-drogerie markt,own-label,DE,,,unchecked,,status
+Rude Health,10,2023-02-24,2025-03-23,no,yes,Rude Health,independent,GB,https://www.rudehealth.com,2026-12-03,unchecked,,status
+Vemondo,9,2023-02-18,2026-10-30,no,yes,Lidl,own-label,DE,,,unchecked,,status
+Melkan,8,2022-12-18,2026-07-03,no,yes,,,,,,unchecked,,owner; origin; website; status
+My Vay,8,2024-03-23,2025-07-26,no,yes,Aldi,own-label,DE,,,unchecked,,status
+Alnatura,6,2023-09-10,2026-09-15,no,yes,Alnatura,group,DE,https://www.alnatura.de,2026-12-03,unchecked,,status
+Campina,6,2023-03-17,2023-05-29,no,yes,FrieslandCampina,group,NL,,,unchecked,,website; status
+EDEKA Bio MY VEGGIE,6,2023-12-29,2025-03-02,no,yes,EDEKA,own-label,DE,,,unchecked,,status
+Allos,5,2024-02-17,2026-09-02,no,no,,,,,,unchecked,,owner; origin; website; status
+Arla Jörd,5,2024-03-16,2024-06-23,no,yes,Arla Foods,group,DK,,,listed,2026-08-30,website
+BIO+,4,2023-05-08,2024-04-01,no,yes,Superunie,own-label,NL,,,unchecked,,status
+BioBio,4,2023-07-05,2026-02-07,no,yes,Netto Marken-Discount,own-label,DE,,,unchecked,,status
+DUG,4,2023-02-17,2025-11-29,no,no,Veg of Lund,independent,SE,,,discontinued,2026-08-30,
+Elovena,4,2024-03-24,2024-03-24,no,no,Raisio,group,FI,,,unchecked,,website; status
+Just Plants,4,2025-10-24,2025-10-26,no,no,,,,,,unchecked,,owner; origin; website; status
+Plant Based!,4,2023-08-11,2023-08-11,no,no,,,,,,unchecked,,owner; origin; website; logo; status
+vly,4,2023-11-03,2025-03-06,no,yes,vly foods,independent,DE,,,unchecked,,website; status
+Wunda,4,2023-04-04,2023-06-11,no,no,Nestlé,group,CH,,,discontinued,2026-08-30,
+enerBiO,3,2024-02-23,2026-09-25,no,no,,,,,,unchecked,,owner; origin; website; status
+Joya,3,2024-07-13,2026-07-28,no,yes,Joya,independent,AT,https://www.joya.info,2026-12-03,unchecked,,status
+REWE Bio,3,2023-06-23,2024-09-22,no,yes,REWE,own-label,DE,,,unchecked,,status
+Sojasun,3,2023-08-22,2024-07-25,no,yes,Triballat Noyal,group,FR,,,unchecked,,website; status
+Zonnatura,3,2023-01-27,2025-07-24,no,no,Ecotone,group,NL,,,unchecked,,website; status
+Abbot Kinney's,2,2023-01-29,2023-01-29,no,no,,,,,,unchecked,,owner; origin; website
+Boom Box,2,2025-10-23,2025-10-23,no,no,,,,,,unchecked,,owner; origin; website
+Friesche Vlag,2,2023-03-12,2023-03-12,no,yes,FrieslandCampina,group,NL,,,unchecked,,website
+Harvest Moon,2,2024-01-26,2024-01-26,no,no,,,,,,unchecked,,owner; origin; website
+Hofgut Storzeln,2,2024-01-27,2024-01-27,no,no,,,,,,unchecked,,owner; origin; website
+HomeMade,2,2022-12-10,2023-01-11,no,no,,,,,,unchecked,,owner; origin; website
+Lazy Heroes,2,2024-01-12,2024-01-12,no,no,,,,,,unchecked,,owner; origin; website
+Mighty Drinks,2,2024-03-15,2024-03-15,no,yes,The Mighty Kitchen,independent,GB,,,unchecked,,website
+Milsa,2,2023-03-12,2023-03-12,no,no,,,,,,unchecked,,owner; origin; website
+Mølk,2,2025-07-20,2025-07-22,no,no,,,,,,unchecked,,owner; origin; website
+Monoprix Bio,2,2023-10-01,2023-10-01,no,no,,,,,,unchecked,,owner; origin; website
+Oddly Good,2,2026-01-05,2026-01-10,no,yes,Valio,group,FI,https://www.oddlygood.com,2026-12-03,unchecked,,
+Owies,2,2024-02-17,2024-02-17,no,no,,,,,,unchecked,,owner; origin; website
+Pinù,2,2025-01-08,2025-01-08,no,no,,,,,,unchecked,,owner; origin; website
+Provamel,2,2023-06-28,2023-06-28,no,yes,Danone,group,BE,,,unchecked,,website
+Scotti,2,2025-10-25,2025-10-25,no,no,,,,,,unchecked,,owner; origin; website
+Sproud,2,2023-01-18,2023-01-21,no,yes,Sproud,independent,SE,https://www.besproud.com,2026-12-03,unchecked,,
+Take it Veggie,2,2025-08-23,2025-09-13,no,yes,Kaufland,own-label,DE,,,unchecked,,
+Tiptoh,2,2023-08-12,2023-08-12,no,no,,,,,,unchecked,,owner; origin; website
+V-Love,2,2024-04-09,2024-04-09,no,no,,,,,,unchecked,,owner; origin; website
+vehappy,2,2024-12-30,2024-12-30,no,no,EDEKA,own-label,DE,,,unchecked,,
+Ährenbrüder,1,2024-11-18,2024-11-18,no,no,,,,,,unchecked,,
+Amo Essere Bio,1,2024-08-13,2024-08-13,no,no,,,,,,unchecked,,
+Auchan,1,2026-06-23,2026-06-23,no,no,,,,,,unchecked,,
+Bayernglück,1,2026-08-25,2026-08-25,no,no,,,,,,unchecked,,
+Boni Selection,1,2023-07-28,2023-07-28,no,no,,,,,,unchecked,,
+EDEKA Bio,1,2026-02-26,2026-02-26,no,yes,,,,,,unchecked,,
+EDEKA Herzstücke,1,2026-02-11,2026-02-11,no,yes,,,,,,unchecked,,
+Fazer aito,1,2025-09-08,2025-09-08,no,no,,,,,,unchecked,,
+Food for Future,1,2025-03-31,2025-03-31,no,no,,,,,,unchecked,,
+Hi,1,2026-10-12,2026-10-12,no,no,,,,,,unchecked,,
+Karma,1,2026-06-22,2026-06-22,no,no,,,,,,unchecked,,
+Lifestyle,1,2024-08-15,2024-08-15,no,no,,,,,,unchecked,,
+MamasChai,1,2024-12-03,2024-12-03,no,no,,,,,,unchecked,,
+Minor Figures,1,2025-09-04,2025-09-04,no,no,,,,,,unchecked,,
+Nice,1,2026-06-22,2026-06-22,no,no,,,,,,unchecked,,
+REWE Beste Wahl,1,2026-03-16,2026-03-16,no,yes,,,,,,unchecked,,
+The Bridge Bio,1,2024-03-05,2024-03-05,no,no,,,,,,unchecked,,
+Vega Mill,1,2026-10-19,2026-10-19,no,no,,,,,,unchecked,,
+Vega Vita,1,2025-11-04,2025-11-04,no,no,,,,,,unchecked,,
+ViaMia,1,2026-05-08,2026-05-08,no,yes,,,,,,unchecked,,
+Voelkel,1,2025-09-07,2025-09-07,no,no,,,,,,unchecked,,
