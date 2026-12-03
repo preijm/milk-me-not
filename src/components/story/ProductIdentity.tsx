@@ -214,13 +214,9 @@ export const ProductIdentity = ({
             keeps a very long name ellipsised rather than overflowing. */}
         <span className={cn("flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1", showBrand && "mt-0.5")}>
           <span className="flex max-w-full shrink-0 items-center gap-1">
-            {/* `story-product-name` carries no styles of its own. It is a hook,
-                so a caller that wraps this in a link can underline the words on
-                hover without reaching through the layout — see the feed card.
-                A class rather than a data attribute because Tailwind's
-                arbitrary variants will not parse the nested brackets that
-                `[&:hover_[data-product-name]]` needs: it emits no rule at all,
-                silently. */}
+            {/* `story-product-name` carries no styles of its own; tests use it
+                to find the name. Linked rows used to underline it on hover too,
+                but they all tint on hover now, which says "link" already. */}
             <span
               className={cn("story-product-name min-w-0 truncate font-sans font-bold text-story-ink", s.product)}
               translate="no"

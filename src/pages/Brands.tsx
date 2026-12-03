@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Seo } from "@/components/Seo";
 import { STATIC_SEO } from "@/lib/staticSeo";
-import { Band, Display, Kicker, Lede, StoryLayout } from "@/components/story";
+import { Band, PageHead, StoryLayout } from "@/components/story";
 import { MemberPageHead } from "@/components/story/MemberPageHead";
 import { useAuth } from "@/contexts/AuthContext";
 import { BrandSortHeader, BrandTable } from "@/components/brand/BrandTable";
@@ -96,17 +96,14 @@ const Brands = () => {
         />
       )}
 
-      {/* `pt-8` on a phone only: this band opens the page, and the section
-          rhythm left a blank strip the height of the header under the header. */}
-      <Band ground="cream" size="lg" className={cn("pt-8 sm:pt-12 lg:pt-12", user && "pt-2 sm:pt-2")}>
-        <div className={cn(user && "hidden lg:block")}>
-          {/* Kicker and Display rather than SectionHead, which renders an h2 —
-              and this is the top of its own page, so it wants the h1. */}
-          <Kicker>Who makes it</Kicker>
-          <Display as="h1" size="lg" className="mt-3 max-w-3xl">
-            {all.length ? `${all.length} brands have been drunk and argued about` : "Every brand on the board"}
-          </Display>
-          <Lede className="mt-3 max-w-2xl">
+      {/* The same opening as the scoreboard and the feed: a cream head that
+          crests into a white page, rather than one light-green ground the whole
+          way down. A member's phone keeps a single cream ground, as there. */}
+      <PageHead
+        kicker="Who makes it"
+        title={all.length ? `${all.length} brands have been drunk and argued about` : "Every brand on the board"}
+        lede={
+          <>
             Some are supermarket own-labels you can only buy in one chain, some belong to companies you would recognise,
             and{" "}
             {gone.length > 0 ? (
@@ -117,10 +114,19 @@ const Brands = () => {
             ) : (
               <>a few have stopped selling altogether.</>
             )}
-          </Lede>
-        </div>
+          </>
+        }
+        className={cn(user && "hidden lg:block")}
+        into="paper"
+        edgeClassName={cn(user && "hidden lg:block")}
+      />
 
-        <div className={cn("flex flex-wrap items-center gap-2", user ? "lg:mt-6" : "mt-6")}>
+      <Band
+        ground="paper"
+        size="lg"
+        className={cn("pt-8 sm:pt-10 lg:pt-12", user && "bg-story-cream pt-2 sm:pt-2 lg:bg-story-paper")}
+      >
+        <div className="flex flex-wrap items-center gap-2">
           {KIND_FILTERS.map((k) => {
             const active = filter.kind === k.value;
             return (

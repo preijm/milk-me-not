@@ -74,14 +74,6 @@ describe("ProductIdentity", () => {
     expect(name?.parentElement?.className).toContain("shrink-0");
   });
 
-  it("marks the product name so a link around it can underline it", () => {
-    // story.css hangs `.story-linked-product:hover .story-product-name` off
-    // this. Rename it here and the feed card's affordance goes quiet without
-    // anything failing to compile.
-    const { container } = render(<ProductIdentity brand="Oatly" product="Oat" />);
-    expect(container.querySelector(".story-product-name")?.textContent).toBe("Oat");
-  });
-
   it("colours barista and nothing else", () => {
     // Flavour was amber and properties were grey, so a row was a little
     // traffic light of three palettes for facts of quite different weight.

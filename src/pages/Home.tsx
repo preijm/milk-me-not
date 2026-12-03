@@ -302,14 +302,6 @@ const Home = () => {
             </li>
           ))}
         </ol>
-
-        <div className="relative mt-12 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <StoryButton onClick={cta.go} tone="paper" className="w-full sm:w-auto">
-            Rate the last one you drank
-            <ArrowRight />
-          </StoryButton>
-          <p className="text-sm font-medium text-story-feature-quiet">Free forever. No brand deals. No spam.</p>
-        </div>
       </Band>
 
       {/* ── The scale ────────────────────────────────────────────────── */}
@@ -354,7 +346,7 @@ const Home = () => {
               className="mt-7"
               items={[
                 "Scores come from people who actually drank the carton.",
-                "Price-to-quality is tracked separately — a 9.2 at €4 is not a 9.2 at €1.50.",
+                "Value for money gets its own score.",
                 "Anyone can rate. Nobody can buy a rating.",
               ]}
             />

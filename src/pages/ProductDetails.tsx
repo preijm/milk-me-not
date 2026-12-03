@@ -16,7 +16,7 @@ import {
   Kicker,
   Lede,
   MilkDrop,
-  Pour,
+  PageEdge,
   ScoreMark,
   SectionHead,
   StoryButton,
@@ -30,6 +30,12 @@ import { ScoreDistribution } from "@/components/product/ScoreDistribution";
 import { RatingsFeed } from "@/components/product/RatingsFeed";
 
 const BackToRatings = () => <BackLink to="/results">All ratings</BackLink>;
+
+/**
+ * Below this many ratings the tier histogram and the price breakdown are left
+ * out: they would be a few single bars repeating the list right under them.
+ */
+const SPREAD_MIN = 5;
 
 const ProductDetails = () => {
   const { productId } = useParams<{ productId: string }>();
@@ -155,14 +161,15 @@ const ProductDetails = () => {
       />
 
       {/* ── Hero: the verdict ────────────────────────────────────────── */}
-      <Band ground="cream" size="hero" className="pt-6 sm:pt-10">
-        <div aria-hidden className="pointer-events-none absolute -left-16 bottom-0 hidden text-story-green-dark opacity-[0.06] lg:block">
-          <Pour size={260} />
-        </div>
-
+      {/* Sized for what most cartons have, which is two or three ratings: the
+          name, the score and the one thing to do next, on the first screen.
+          It used to be a homepage-scale hero with a decorative disc, and a
+          second "See more ratings" button that only led back to the board —
+          the back link above already does that. */}
+      <Band ground="cream" size="sm" className="pb-8 pt-6 sm:pb-10 sm:pt-8">
         <BackToRatings />
 
-        <div className="relative mt-6 grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-14">
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-14">
           <div>
             {/* The brand, said like a brand.
 
@@ -198,12 +205,12 @@ const ProductDetails = () => {
               </p>
             </Link>
 
-            <Display as="h1" size="hero" className="mt-5 text-story-ink">
+            <Display as="h1" size="xl" className="mt-4 text-story-ink">
               {story.productName}
             </Display>
 
             {chips.length > 0 && (
-              <ul className="mt-5 flex flex-wrap gap-2">
+              <ul className="mt-4 flex flex-wrap gap-2">
                 {chips.map((c) => (
                   <li
                     key={c.key}
@@ -221,87 +228,74 @@ const ProductDetails = () => {
               </ul>
             )}
 
-            <Lede className="mt-6 max-w-lg">
-              {story.count > 0
-                ? `${story.count} ${story.count === 1 ? "person has" : "people have"} rated this. Here's the verdict.`
-                : "Nobody has rated this one yet. Yours would be the first."}
-            </Lede>
+            {story.count === 0 && (
+              <Lede className="mt-5 max-w-lg">Nobody has rated this one yet. Yours would be the first.</Lede>
+            )}
 
-            {/* Phones get the score directly under the pitch, full width —
+            {/* Phones get the score directly under the name, full width —
                 this page's entire job is selling this one number. */}
-            <VerdictCard story={story} className="mt-8 lg:hidden" />
+            <VerdictCard story={story} className="mt-6 lg:hidden" />
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <StoryButton onClick={onRateClick} className="w-full sm:w-auto">
-                Rate this one yourself
-                <ArrowRight />
-              </StoryButton>
-              <StoryLinkButton to="/results" tone="outline" className="w-full sm:w-auto">
-                See more ratings
-              </StoryLinkButton>
-            </div>
+            <StoryButton onClick={onRateClick} className="mt-6 w-full sm:w-auto">
+              Rate this one yourself
+              <ArrowRight />
+            </StoryButton>
           </div>
 
-          <div className="relative hidden lg:block lg:min-h-96">
-            <div aria-hidden className="absolute -right-8 top-0 h-96 w-[24rem] rounded-full" style={{ backgroundColor: story.tier.light }} />
-            <div aria-hidden className="pointer-events-none absolute right-4 top-13" style={{ color: story.tier.color }}>
-              <MilkDrop size={190} variant="solid" />
-            </div>
-            <div className="absolute bottom-0 left-0 w-88">
-              <VerdictCard story={story} />
-            </div>
-          </div>
+          <VerdictCard story={story} className="hidden lg:block" />
         </div>
       </Band>
 
-      {/* ── The spread ───────────────────────────────────────────────── */}
-      <Band ground="paper" size="lg">
+      <PageEdge into="paper" />
+
+      {/* ── The ratings ──────────────────────────────────────────────── */}
+      {/* One band, where there used to be two: the spread ("Where the votes
+          actually landed") and the list ("Every rating, unfiltered"). With two
+          ratings a five-tier histogram and a price breakdown are two bars and
+          two ones — a large panel restating the list beneath it. So the spread
+          appears only once there are enough ratings for a shape, and below
+          that the list speaks for itself; each row carries its own price call,
+          and the verdict card above carries the most common one. */}
+      <Band ground="paper" size="md" className="pt-6 sm:pt-8 lg:pt-10">
         <SectionHead
-          kicker="Not just an average"
-          title="Where the votes actually landed"
+          kicker="The receipts"
+          title={story.count > 0 ? "Every rating, unfiltered" : "No ratings yet"}
+          size="md"
           lede={
-            story.count > 0
-              ? "Every rating that built the number above, grouped into the same five tiers the whole site uses."
-              : "Once this one has ratings, the spread will show up here — tier by tier."
+            story.count === 0
+              ? undefined
+              : story.isAuthed
+                ? "Real scores from real tests, each one from somebody who drank it."
+                : "The score above is open to everyone. The ratings behind it are for members."
           }
         />
 
-        {story.count > 0 ? (
-          <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-10">
-            <StoryCard className="p-6 sm:p-8">
+        {story.count >= SPREAD_MIN && (
+          <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-8">
+            <StoryCard className="p-5 sm:p-7">
+              <p className="story-kicker mb-5 text-story-muted-2">Where the votes landed</p>
               <ScoreDistribution bins={story.histogram} max={story.histogramMax} />
             </StoryCard>
 
             <PriceQualityPanel bins={story.priceQuality} top={story.topPriceQuality} />
           </div>
+        )}
+
+        {story.count > 0 ? (
+          <StoryCard className="mt-6 p-5 sm:p-7">
+            <RatingsFeed ratings={story.ratings} isAuthed={story.isAuthed} onSignIn={cta.go} />
+          </StoryCard>
         ) : (
-          <StoryCard className="mt-10 flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
+          <StoryCard className="mt-6 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <p className="max-w-md text-[0.9375rem] text-story-muted">
               No scores yet for {story.brandName} {story.productName}.
             </p>
-            <StoryButton onClick={cta.go} size="md" className="shrink-0">
+            <StoryButton onClick={onRateClick} size="md" className="shrink-0">
               Be the first to rate it
               <ArrowRight />
             </StoryButton>
           </StoryCard>
         )}
-      </Band>
-
-      {/* ── The receipts ─────────────────────────────────────────────── */}
-      <Band ground="cream" size="lg">
-        <SectionHead
-          kicker="The receipts"
-          title="Every rating, unfiltered"
-          lede={
-            story.isAuthed
-              ? "Real scores from real tests, each one from somebody who drank it."
-              : "The score above is open to everyone. The ratings behind it are for members."
-          }
-        />
-
-        <StoryCard className="mt-10 p-5 sm:p-8">
-          <RatingsFeed ratings={story.ratings} isAuthed={story.isAuthed} onSignIn={cta.go} />
-        </StoryCard>
       </Band>
 
       {productId && (
@@ -319,7 +313,7 @@ const ProductDetails = () => {
 
 /** The page's single biggest object: this product's score, at display scale. */
 const VerdictCard = ({ story, className }: { story: ProductStory; className?: string }) => (
-  <StoryCard className={`story-lift relative overflow-hidden p-7 sm:p-8 ${className ?? ""}`}>
+  <StoryCard className={`story-lift relative overflow-hidden p-6 sm:p-7 ${className ?? ""}`}>
     <span aria-hidden className="absolute -right-8 -top-8 opacity-[0.10]" style={{ color: story.tier.color }}>
       <MilkDrop size={200} />
     </span>
@@ -332,7 +326,7 @@ const VerdictCard = ({ story, className }: { story: ProductStory; className?: st
 
     <p className="relative mt-3 max-w-xs text-[0.9375rem] leading-snug text-story-muted">{story.tier.blurb}</p>
 
-    <div className="relative mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-story-ink/8 pt-5">
+    <div className="relative mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-story-ink/8 pt-4">
       <span className="text-[0.8125rem] font-bold text-story-ink">
         {story.count > 0 ? `${story.count} ${story.count === 1 ? "rating" : "ratings"}` : "No ratings yet"}
       </span>
@@ -351,7 +345,7 @@ const VerdictCard = ({ story, className }: { story: ProductStory; className?: st
 /** Price-to-quality, tracked separately from taste — a fair-priced Gem reads
     differently from an overpriced one, even at the same score. */
 const PriceQualityPanel = ({ bins, top }: { bins: PriceQualityBin[]; top: PriceQualityBin | null }) => (
-  <StoryCard className="flex flex-col p-6 sm:p-8">
+  <StoryCard className="flex flex-col p-5 sm:p-7">
     <p className="story-kicker text-story-muted-2">Price vs. quality</p>
     {top ? (
       <>

@@ -133,7 +133,8 @@ const Results = () => {
         }
       />
 
-      {/* Same seam as the feed: cream head into a paper band. See Feed.tsx. */}
+      {/* Same ground change as the feed: the cream head crests into this paper
+          band (see PageHead), and a member's phone stays cream. See Feed.tsx. */}
       <Band
         ground="paper"
         size={user && isMobile ? "sm" : "lg"}

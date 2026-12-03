@@ -146,6 +146,7 @@ export const FeedMobileCard = ({ item }: FeedMobileCardProps) => {
               commentsCount={comments.length}
               isLiked={isLiked}
               isOwnPost={isOwnPost}
+              readOnly={!user}
               isLikePending={likeMutation.isPending}
               showComments={showComments}
               onLike={handleLike}
