@@ -21,15 +21,31 @@ import { Display, DropList, Kicker, MilkDrop, StoryHeader } from "@/components/s
  * numbers loaded, as three zeros. Nothing shows until there is something to
  * count.
  */
-const Proof = ({ data, className = "" }: { data: HomeStory | undefined; className?: string }) => {
+const Proof = ({
+  data,
+  quiet = false,
+  className = "",
+}: {
+  data: HomeStory | undefined;
+  quiet?: boolean;
+  className?: string;
+}) => {
   if (!data?.totalRatings) return null;
   const n = (v: number) => v.toLocaleString("en");
+  // Quiet: a caption under the rating tiles, the same weight as the tiles' own
+  // meta line, so it backs the photos up instead of competing with them.
+  const strong = quiet ? "font-bold text-story-ink-2" : "story-num text-story-ink";
   return (
-    <p className={"max-w-md text-[1.0625rem] leading-snug text-story-ink-2 " + className}>
-      <strong className="story-num text-story-ink">{n(data.totalRatings)} ratings</strong> of{" "}
-      <strong className="story-num text-story-ink">{n(data.products)} milks</strong> from{" "}
-      <strong className="story-num text-story-ink">{n(data.brands)} brands</strong>. No brand has ever paid for a
-      point.
+    <p
+      className={
+        (quiet
+          ? "text-[0.8125rem] leading-snug text-story-muted "
+          : "max-w-md text-[1.0625rem] leading-snug text-story-ink-2 ") + className
+      }
+    >
+      <strong className={strong}>{n(data.totalRatings)} ratings</strong> of{" "}
+      <strong className={strong}>{n(data.products)} milks</strong> from{" "}
+      <strong className={strong}>{n(data.brands)} brands</strong>. No brand has ever paid for a point.
     </p>
   );
 };
@@ -113,6 +129,13 @@ const Auth = () => {
   const shouldShowEmailPending = emailPending || isEmailPending;
   const pendingEmail = emailPending || userEmail;
 
+  // The left column carries one piece of evidence, not four. With real ratings
+  // to show, the tiles are the pitch and the community figures become their
+  // caption; the bullet list and the standalone figures only stand in when
+  // there are no tiles (password reset, or before the ratings load). All four
+  // at once — headline, tiles, bullets, figures — read as a wall.
+  const showTiles = recent.length > 0 && !shouldShowEmailPending && !isPasswordReset;
+
   const heading = isPasswordReset
     ? { kicker: "Reset your password", lead: "New password", accent: "same milk." }
     : shouldShowEmailPending
@@ -180,7 +203,7 @@ const Auth = () => {
               {/* Three real ratings, photo first: what the reader is joining,
                   shown rather than described, in the space the headline left
                   empty beside the form. Each opens its product. */}
-              {recent.length > 0 && !shouldShowEmailPending && !isPasswordReset && (
+              {showTiles && (
                 <div className="mt-8 max-w-136">
                   <p className="story-kicker text-story-muted-2">Rated lately</p>
                   <ul className="mt-3 grid grid-cols-3 gap-3">
@@ -188,6 +211,7 @@ const Auth = () => {
                       <RatingTile key={r.id} test={r} to={`/product/${r.product_id}`} />
                     ))}
                   </ul>
+                  <Proof data={data} quiet className="mt-4" />
                 </div>
               )}
 
@@ -208,7 +232,7 @@ const Auth = () => {
               full-strength `bg-story-ink` is a chip and avatar colour
               everywhere else. Same figures, same component, just placed where a
               phone needs them, so the evidence still lands before the ask. */}
-          {!!data?.totalRatings && (
+          {!showTiles && !!data?.totalRatings && (
             <div className="order-2 border-t border-story-ink/8 pt-5 lg:hidden">
               <Proof data={data} />
             </div>
@@ -257,10 +281,12 @@ const Auth = () => {
           </div>
           </div>
           {/* ── The proof ─────────────────────────────────────────────── */}
-          <div className="order-4 lg:col-start-1 lg:row-start-2">
-            <DropList className="max-w-md" items={sellPoints} />
-            <Proof data={data} className="mt-8 hidden border-t border-story-ink/8 pt-7 lg:block" />
-          </div>
+          {!showTiles && (
+            <div className="order-4 lg:col-start-1 lg:row-start-2">
+              <DropList className="max-w-md" items={sellPoints} />
+              <Proof data={data} className="mt-8 hidden border-t border-story-ink/8 pt-7 lg:block" />
+            </div>
+          )}
         </div>
       </main>
 
