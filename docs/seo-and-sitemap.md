@@ -57,6 +57,18 @@ the bundle is written and stamps each into `dist/product/<id>.html` with
 - **The count in the file can be off by one or two** from what the loaded page
   shows (the page counts with its own query). `<Seo>` replaces it on load; the
   canonical, which is what this is for, never differs.
+- **The file carries the product's data too**, as JSON in `#built-product`,
+  read by `src/lib/builtProduct.ts` as the product queries' `initialData`.
+  Googlebot's snapshot sometimes lands before the database answers; in December
+  2026 stored copies were "Loading — Milk Me Not" over the same grey blocks, and
+  unrelated products were filed as "Google chose a different canonical". The
+  26 November heads did not stop it: `<Seo>` overwrote them while loading.
+  - Dated 0, so the database is still asked at once. The facts come from
+    `product_search_view`, as on the page: the ratings spell labels differently.
+  - Not for members (a stored session), whose list holds names and notes; and
+    not on a click from another page. Both load as before.
+  - `main.tsx` fetches the page's chunk before mounting, so no spinner is drawn.
+    It must not be a top-level await: chunks can import the entry, and deadlock.
 - **Brand pages are not done yet.** `/brand/:slug` still gets `index.html`.
 
 ## The sitemap reads the database, and is not committed

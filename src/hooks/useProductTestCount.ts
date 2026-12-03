@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { builtProductFor } from "@/lib/builtProduct";
 
 export const useProductTestCount = (productId: string | undefined) => {
   return useQuery({
@@ -24,6 +25,8 @@ export const useProductTestCount = (productId: string | undefined) => {
       console.log(`Product ${productId} has ${count} linked tests`);
       return count;
     },
-    enabled: !!productId
+    enabled: !!productId,
+    initialData: () => builtProductFor(productId)?.ratings.length,
+    initialDataUpdatedAt: 0,
   });
 };

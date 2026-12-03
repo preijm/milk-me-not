@@ -251,7 +251,9 @@ export const RecentRatings = ({
   const [openId, setOpenId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  const scored = ratings.filter((r) => typeof r.rating === "number");
+  // Rows without an id are the built page's scores-only first draw: nothing to
+  // open, and the database's rows replace them in a moment.
+  const scored = ratings.filter((r) => !!r.id && typeof r.rating === "number");
   const shown = showAll ? scored : scored.slice(0, TILE_LIMIT);
   const open = scored.find((r) => r.id === openId) ?? null;
 

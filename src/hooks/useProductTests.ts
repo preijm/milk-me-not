@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { builtProductFor } from "@/lib/builtProduct";
 import { MilkTestResult } from "@/types/milk-test";
 import { SortConfig } from "./useAggregatedResults";
 
@@ -75,5 +76,10 @@ export const useProductTests = (productId: string | null, sortConfig: SortConfig
       return sortTests(rows, sortConfig);
     },
     enabled: !!productId,
+    // Scores and price calls from the built page, so the verdict draws at
+    // once. They have no ids, notes or photos; the tiles wait for the real
+    // rows, which this still asks for at once.
+    initialData: () => builtProductFor(productId)?.ratings as MilkTestResult[] | undefined,
+    initialDataUpdatedAt: 0,
   });
 };

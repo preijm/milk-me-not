@@ -87,6 +87,11 @@ describe("RecentRatings", () => {
     expect(within(dialog).queryByText("Price for what you get")).not.toBeInTheDocument();
   });
 
+  it("draws no tile for the built page's scores-only rows, which have no id", () => {
+    draw([rating({ id: "" }), rating({ id: "r2", rating: 8.1 })]);
+    expect(screen.getAllByRole("button", { name: /open the/i })).toHaveLength(1);
+  });
+
   it(`shows ${TILE_LIMIT} tiles, then the rest on request`, async () => {
     const many = Array.from({ length: TILE_LIMIT + 3 }, (_, i) => rating({ id: `r${i}`, rating: 7 + i * 0.1 }));
     draw(many);
