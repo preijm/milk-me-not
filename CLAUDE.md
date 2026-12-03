@@ -58,12 +58,10 @@ npm run types:gen
   Details: `docs/worktrees-and-branches.md`.
 - **Tidying branches:** `git branch --merged` is useless (PRs are
   squash-merged); compare against `headRefOid` from `gh pr list --state merged`.
-  Never delete `chore/lockfile-refresh`, `lovable`, or `dependabot/*` with an
-  open PR. Run `git status --porcelain` in every worktree before removing it —
+  Never delete `chore/lockfile-refresh`, or `dependabot/*` with an open PR. Run `git status --porcelain` in every worktree before removing it —
   it may hold the only copy of something.
   GitHub deletes a merged PR's head branch by itself (on since 26 Nov 2026), so
-  a sweep is now only for abandoned branches — but it takes `lovable` too when a
-  Lovable PR merges; recreate it straight away, see `docs/lovable.md`.
+  a sweep is now only for abandoned branches.
 - **`main` is protected.** Everything lands by pull request. Required checks:
   `Lint & Type Check`, `Test`, `Build`, `CodeQL`, `Browser tests`. Auto-merge is
   on for every non-draft PR; stop it with a draft or the `hold` label.
@@ -81,9 +79,10 @@ npm run types:gen
 - **Never write the CI skip marker into a commit message** — GitHub scans the
   whole message, so even discussing it skips the workflows. Write "skip-ci
   marker" in prose. A squash-merge turns a PR body into a commit message too.
-- **Lovable edits go to the `lovable` branch, never `main`.** Do not delete that
-  branch or point Lovable back at `main`. Fast-forward after a merge:
-  `git fetch origin; git push origin origin/main:refs/heads/lovable`.
+- **Lovable is retired** (December 2026): nothing in the app or the build uses
+  it. Don't add its script, Vite plugins or connectors back. Until its GitHub
+  sync is disconnected it can still write to the `lovable` branch; leave that
+  branch alone until then, and never point the sync at `main`.
 - **A new table needs its own GRANT** (Supabase stopped auto-granting on
   30 Oct 2026). A local `db reset` will NOT catch a missing one — only
   production fails. Grant only the verbs the table needs:
@@ -177,6 +176,5 @@ npm run types:gen
 | [docs/seo-and-sitemap.md](docs/seo-and-sitemap.md) | `routeHeads`, `STATIC_SEO`, the sitemap script |
 | [docs/analytics.md](docs/analytics.md) | Counterscale, the history patch in `index.html` |
 | [docs/error-handling.md](docs/error-handling.md) | `ErrorBoundary`, error reporting |
-| [docs/lovable.md](docs/lovable.md) | the Lovable sync |
 | [docs/supabase.md](docs/supabase.md) | migrations, grants, RLS, the local database |
 | [docs/backups.md](docs/backups.md) | the backup scripts, Docker start failures |

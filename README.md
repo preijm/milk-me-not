@@ -1,6 +1,5 @@
 # Milk Me Not 🥛
 
-[![Built with Lovable](https://img.shields.io/badge/Built%20with-Lovable-ff69b4)](https://lovable.dev)
 [![CI](https://github.com/preijm/milk-me-not/actions/workflows/ci.yml/badge.svg)](https://github.com/preijm/milk-me-not/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/preijm/milk-me-not/actions/workflows/codeql.yml/badge.svg)](https://github.com/preijm/milk-me-not/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -86,8 +85,3 @@ See [CHANGELOG.md](./CHANGELOG.md) for notable changes, and [GitHub Releases](ht
 ## Links
 
 - **Website:** [milkmenot.com](https://milkmenot.com)
-- **Lovable Project:** [lovable.dev/projects/534a6b8e-9504-4d1c-9f7f-e02ff5b37b5b](https://lovable.dev/projects/534a6b8e-9504-4d1c-9f7f-e02ff5b37b5b)
-
----
-
-*Built with [Lovable](https://lovable.dev)*
