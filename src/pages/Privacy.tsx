@@ -59,7 +59,9 @@ const Privacy = () => (
         <p>
           <strong className="text-story-ink">To make an account:</strong> an email address and a password, or —
           if you use "Continue with Google" — the name, email address and profile picture Google shares with us.
-          Either way we pick a username for your ratings, which you can change any time from Settings. We never
+          Either way we pick a username for your ratings, which you can change any time from Settings. Your
+          username is public: anyone visiting the site, signed in or not, sees it next to the ratings you post.
+          Your email address is never shown to anyone. We never
           see or store a Google account's password; Google handles that sign-in itself and only hands us a token
           confirming who you are.
         </p>
@@ -77,7 +79,7 @@ const Privacy = () => (
         </p>
         <p>
           <strong className="text-story-ink">If you comment or like a rating:</strong> the comment text and who
-          posted it, same as any other rating.
+          posted it. Comments, with your username, are visible to other signed-in members only.
         </p>
       </Section>
 
