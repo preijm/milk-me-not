@@ -13,9 +13,10 @@ import { FeedContent } from "@/components/feed/FeedContent";
 import { MilkTestResult } from "@/types/milk-test";
 
 /**
- * What a signed-out reader gets in place of a member's name. It is drawn
- * blurred, so the card still has the shape of a byline without saying whose
- * it is. Being a placeholder, it gives nothing away if someone un-blurs it.
+ * The byline for a rating that arrives without a name. Usernames are public
+ * (`20261203150000_show_usernames_to_everyone.sql`); until that migration is
+ * pushed, the database still withholds them from a signed-out reader, and
+ * this keeps the old blurred placeholder for those rows.
  */
 const HIDDEN_NAME = "Milk Me Not member";
 
@@ -48,14 +49,9 @@ const Feed = () => {
 
       const items = validData as MilkTestResult[];
 
-      // Who rated what is for members. A visitor still sees the carton, the
-      // score, the note and the photo — just not whose they are.
-      //
-      // `get_all_milk_tests` withholds this at the source: it returns null for
-      // `username` and `user_id` to a signed-out request. This puts a byline
-      // where the name would be, and is keyed on the session rather than on
-      // the value so it holds whether or not the names arrive.
-      return user ? items : items.map((item) => ({ ...item, username: HIDDEN_NAME, user_id: null, nameHidden: true }));
+      // Usernames are public, so every reader sees who rated what. A row with
+      // no name (the database before the migration above) keeps the placeholder.
+      return items.map((item) => (item.username ? item : { ...item, username: HIDDEN_NAME, nameHidden: true }));
     },
   });
 

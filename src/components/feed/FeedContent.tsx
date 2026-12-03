@@ -20,9 +20,8 @@ const PAGE_SIZE = 9;
 /**
  * Where a visitor's feed ends: the latest nine, fading out, then this.
  *
- * Signed out, the feed is a sample — nine cards with the names blurred — and
- * the rest of the stream, the names and the comments are what joining gets
- * you. The panel says that in the site's own light card and green button,
+ * Signed out, the feed is a sample — the newest nine cards — and the rest of
+ * the stream and the comments are what joining gets you. The panel says that in the site's own light card and green button,
  * with the real size of what is behind it; the fade above it shows the
  * stream carries on rather than stopping.
  */
@@ -43,16 +42,16 @@ const JoinPanel = ({ shown }: { shown: number }) => {
             {total && total > shown ? `That was ${shown} of ${total} ratings.` : `That was the newest ${shown}.`}
           </Display>
           <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-story-muted">
-            Joining is free. Members read the feed with names, and every rating behind a product's score.
+            Joining is free. Members read the whole feed, like and comment, and add their own ratings.
           </p>
         </div>
 
         <div className="flex flex-col gap-6">
           <DropList
             items={[
-              "More of the feed, and who wrote each verdict",
-              "Every rating behind a product's score",
-              "Your own ratings, likes and comments",
+              "The whole feed, not just the newest nine",
+              "Likes and comments on every rating",
+              "Your own ratings, with a profile of them",
             ]}
           />
           <div className="flex flex-col gap-2.5 sm:flex-row">
