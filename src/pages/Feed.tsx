@@ -9,12 +9,18 @@ import { useHighlightScroll } from "@/hooks/useHighlightScroll";
 import { Band, SectionHead, StoryLayout } from "@/components/story";
 import { cn } from "@/lib/utils";
 import { FeedHero } from "@/components/feed/FeedHero";
-import { FeedPullQuote } from "@/components/feed/FeedPullQuote";
 import { FeedContent } from "@/components/feed/FeedContent";
 import { MilkTestResult } from "@/types/milk-test";
 
-/** What a signed-out reader sees where a member's name would be. */
-const MEMBER_BYLINE = "A member";
+/**
+ * What a signed-out reader gets in place of a member's name. It is drawn
+ * blurred, so the card still has the shape of a byline without saying whose
+ * it is. Being a placeholder, it gives nothing away if someone un-blurs it.
+ */
+const HIDDEN_NAME = "Milk Me Not member";
+
+/** A visitor sees this many verdicts, then the invitation to join. */
+export const VISITOR_FEED_LIMIT = 9;
 
 const Feed = () => {
   const { user } = useAuth();
@@ -27,7 +33,7 @@ const Feed = () => {
     queryFn: async () => {
       // Signed-in readers get the full recent stream; strangers get enough of
       // it to be sold on the community without the query becoming unbounded.
-      const limit = user ? 50 : 12;
+      const limit = user ? 50 : VISITOR_FEED_LIMIT;
       const { data, error } = await supabase.rpc("get_all_milk_tests", {
         page_limit: limit,
         page_offset: 0,
@@ -49,7 +55,7 @@ const Feed = () => {
       // `username` and `user_id` to a signed-out request. This puts a byline
       // where the name would be, and is keyed on the session rather than on
       // the value so it holds whether or not the names arrive.
-      return user ? items : items.map((item) => ({ ...item, username: MEMBER_BYLINE, user_id: null }));
+      return user ? items : items.map((item) => ({ ...item, username: HIDDEN_NAME, user_id: null, nameHidden: true }));
     },
   });
 
@@ -75,13 +81,10 @@ const Feed = () => {
 
       <FeedHero items={feedItems} isLoading={isLoading} isAuthenticated={!!user} />
 
-      {/* Desktop only for a member. It is real content rather than pitch — one
-          verdict set at editorial scale — but it is also 310px showing an item
-          that appears again in the stream a moment later, and on a phone that
-          is the last thing between someone and the feed they opened. */}
-      {!isLoading && feedItems.length > 0 && (
-        <FeedPullQuote items={feedItems} className={user ? "hidden lg:block" : undefined} />
-      )}
+      {/* There was a "Verdict of the moment" band here: one review set at
+          editorial scale. It was 500px showing a card that appears again in
+          the stream a moment later, and it pushed the feed itself off the
+          first screen, so it went. */}
 
       {/* One ground the whole way down for a member on a phone.
           The compact head sits on cream and this band was paper, so a hard

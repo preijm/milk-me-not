@@ -27,9 +27,14 @@ export const FeedHeader = ({ username, createdAt, blurred, className }: FeedHead
     <div className={cn("flex min-w-0 items-center gap-2.5", className)}>
       <UserMark name={username} className="h-9 w-9 text-sm" />
       <div className="flex min-w-0 flex-col">
-        <span className={cn("truncate text-sm font-bold text-story-ink", blurred && "blur-xs")} translate="no">
+        <span
+          className={cn("truncate text-sm font-bold text-story-ink", blurred && "select-none blur-xs")}
+          translate="no"
+          aria-hidden={blurred || undefined}
+        >
           {username}
         </span>
+        {blurred && <span className="sr-only">Name visible to members</span>}
         <span className="text-[0.75rem] font-medium text-story-muted-2">{timeAgo}</span>
       </div>
     </div>

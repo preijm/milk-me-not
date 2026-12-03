@@ -292,7 +292,11 @@ const ProductDetails = () => {
         <SectionHead
           kicker="The receipts"
           title="Every rating, unfiltered"
-          lede="Real scores from real tests. Names and notes are for members — everything else is open to anyone."
+          lede={
+            story.isAuthed
+              ? "Real scores from real tests, each one from somebody who drank it."
+              : "The score above is open to everyone. The ratings behind it are for members."
+          }
         />
 
         <StoryCard className="mt-10 p-5 sm:p-8">

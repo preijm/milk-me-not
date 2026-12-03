@@ -17,6 +17,7 @@ import {
   SectionHead,
   Sprig,
   TypeMark,
+  PLANT_TONE,
   BrandMark,
   StoryButton,
   StoryCard,
@@ -35,16 +36,7 @@ const formatCount = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace
  * that base sitting on it. Eight tints in the same low-saturation register so
  * the grid reads as a set rather than eight unrelated swatches.
  */
-const BASE_TONE: Record<string, { bg: string; fg: string }> = {
-  oat: { bg: "bg-story-tint-sand", fg: "text-story-amber-dark" },
-  almond: { bg: "bg-story-blue-light", fg: "text-story-blue-dark" },
-  soy: { bg: "bg-story-green-wash", fg: "text-story-green-dark" },
-  coconut: { bg: "bg-story-cream-2", fg: "text-story-ink-2" },
-  rice: { bg: "bg-story-tint-sky", fg: "text-story-blue-dark" },
-  hazelnut: { bg: "bg-story-tint-clay", fg: "text-story-amber-dark" },
-  pea: { bg: "bg-story-tint-mint", fg: "text-story-green-dark" },
-  cashew: { bg: "bg-story-amber-light", fg: "text-story-amber-dark" },
-};
+const BASE_TONE = PLANT_TONE;
 
 const STEPS = [
   {

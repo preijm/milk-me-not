@@ -1,3 +1,5 @@
+export { PlantMark } from "./PlantMark";
+export { PLANT_TONE } from "./plantTone";
 export { BackLink } from "./BackLink";
 export { PageHead } from "./PageHead";
 export * from "./grounds";

@@ -4,6 +4,7 @@ import App from './App.tsx'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { startErrorReporting } from './lib/errorReporting'
 import { registerServiceWorker } from './lib/registerServiceWorker'
+import { recoverFromStaleDeploys } from './lib/staleDeploy'
 import './index.css'
 
 // Reveal page once styles are loaded (prevents FOUC)
@@ -20,6 +21,10 @@ document.querySelector('link[rel="canonical"]')?.remove();
 // throw inside a timer, a dynamic import that fails. The boundary below never
 // sees those, and they are most of what goes wrong once a page is running.
 startErrorReporting();
+
+// A tab left open across a deploy asks for page chunks that no longer exist.
+// One automatic reload picks up the new version. See staleDeploy.ts.
+recoverFromStaleDeploys();
 
 // Makes the site installable from a phone's browser. Caches nothing.
 registerServiceWorker();
