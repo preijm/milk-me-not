@@ -27,8 +27,14 @@ export interface ProductSeo {
   description: string;
 }
 
+const TITLE_SUFFIX = " — Reviews | Milk Me Not";
+
+/** The other way round: the "Brand Product" in a title `productSeo` wrote. */
+export const productNameFromTitle = (title: string): string | null =>
+  title.endsWith(TITLE_SUFFIX) ? title.slice(0, -TITLE_SUFFIX.length) : null;
+
 export const productSeo = ({ brandName, productName, count, avgScore }: ProductSeoFacts): ProductSeo => ({
-  title: `${brandName} ${productName} — Reviews | Milk Me Not`,
+  title: `${brandName} ${productName}${TITLE_SUFFIX}`,
   description: count
     ? `See ${count} community rating${count === 1 ? "" : "s"} of ${brandName} ${productName} on Milk Me Not — average score ${
         avgScore?.toFixed(1) ?? "—"

@@ -4,6 +4,7 @@ import { Seo } from "@/components/Seo";
 import { QuickRateSheet } from "@/components/story/QuickRateSheet";
 import { humanizeLabels } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { builtProductFor } from "@/lib/builtHead";
 import { productSeo } from "@/lib/productSeo";
 import { BrandMark } from "@/components/story/BrandMark";
 import { brandSlug } from "@/lib/brandLogo";
@@ -95,20 +96,38 @@ const ProductDetails = () => {
   // Googlebot renders the page and can act on a noindex it sees mid-render,
   // even one the loaded page removes a moment later. A fetch that failed ends
   // here too, with no story and no notFound, and that one should stay out.
+  //
+  // It names the product when the served file did, because Googlebot's snapshot
+  // can land here, and a skeleton that says nothing makes every product page
+  // the same page. See src/lib/builtHead.ts.
   if (isLoading || !story) {
+    const path = `/product/${productId ?? ""}`;
+    const built = builtProductFor(path);
     return (
       <StoryLayout>
         <Seo
-          title="Loading — Milk Me Not"
-          description="Community reviews and ratings of plant-based milk products."
-          path={`/product/${productId ?? ""}`}
+          title={built?.title ?? "Loading — Milk Me Not"}
+          description={built?.description ?? "Community reviews and ratings of plant-based milk products."}
+          path={path}
           noindex={!isLoading}
         />
         <Band ground="cream" size="hero" className="pt-6 sm:pt-10">
+          {built && (
+            <>
+              <Display as="h1" size="xl" className="text-story-ink">
+                {built.name}
+              </Display>
+              <Lede className="mt-4">{built.description}</Lede>
+            </>
+          )}
           <div className="animate-pulse">
-            <div className="h-3 w-40 rounded-full bg-story-ink/10" />
-            <div className="mt-6 h-14 w-4/5 max-w-xl rounded-2xl bg-story-ink/10 sm:h-16" />
-            <div className="mt-4 h-14 w-3/5 max-w-lg rounded-2xl bg-story-ink/10 sm:h-16" />
+            {!built && (
+              <>
+                <div className="h-3 w-40 rounded-full bg-story-ink/10" />
+                <div className="mt-6 h-14 w-4/5 max-w-xl rounded-2xl bg-story-ink/10 sm:h-16" />
+                <div className="mt-4 h-14 w-3/5 max-w-lg rounded-2xl bg-story-ink/10 sm:h-16" />
+              </>
+            )}
             <div className="mt-8 flex gap-2">
               <div className="h-7 w-24 rounded-full bg-story-ink/10" />
               <div className="h-7 w-20 rounded-full bg-story-ink/10" />

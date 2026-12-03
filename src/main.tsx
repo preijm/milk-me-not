@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { HelmetProvider } from 'react-helmet-async'
 import App from './App.tsx'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
+import { captureBuiltHead } from './lib/builtHead'
 import { startErrorReporting } from './lib/errorReporting'
 import { registerServiceWorker } from './lib/registerServiceWorker'
 import { recoverFromStaleDeploys } from './lib/staleDeploy'
@@ -10,12 +11,10 @@ import './index.css'
 // Reveal page once styles are loaded (prevents FOUC)
 document.documentElement.classList.add('ready');
 
-// The build writes a canonical into the file for each fixed route (routeHeads
-// in vite.config.ts) so a crawler has one before any script runs. From here
-// <Seo> owns it. Left in, it would sit first in the head and still name the
-// landing page after a Back press — and Counterscale reads the first canonical
-// in preference to the address.
-document.querySelector('link[rel="canonical"]')?.remove();
+// The build writes a head into the file for each fixed route and rated product
+// (routeHeads in vite.config.ts) so a crawler has one before any script runs.
+// Keep what it says about a product, and drop its canonical: <Seo> owns that.
+captureBuiltHead(document);
 
 // Errors thrown outside React's render — a rejected promise in a handler, a
 // throw inside a timer, a dynamic import that fails. The boundary below never

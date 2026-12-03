@@ -1,7 +1,10 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import ProductDetails from "./ProductDetails";
+import { captureBuiltHead } from "@/lib/builtHead";
+import { productSeo } from "@/lib/productSeo";
+import { SITE_URL } from "@/lib/staticSeo";
 
 /**
  * A product page is the one a search result with stars would land on, so what
@@ -24,7 +27,9 @@ vi.mock("@/components/product/useProductStory", () => ({
 }));
 // A span, not a meta: React 19 hoists <meta> into <head>, out of screen's reach.
 vi.mock("@/components/Seo", () => ({
-  Seo: ({ noindex }: { noindex?: boolean }) => <span data-testid="seo" data-noindex={String(!!noindex)} />,
+  Seo: ({ noindex, title }: { noindex?: boolean; title: string }) => (
+    <span data-testid="seo" data-noindex={String(!!noindex)} data-title={title} />
+  ),
 }));
 
 const draw = () =>
@@ -36,7 +41,37 @@ const draw = () =>
     </MemoryRouter>,
   );
 
+/** What the build wrote into the file this page load started from. */
+const servedFileFor = (id: string) => {
+  const { title, description } = productSeo({ brandName: "Oatly", productName: "Oat", count: 3, avgScore: 8 });
+  const doc = document.implementation.createHTMLDocument(title);
+  doc.head.insertAdjacentHTML(
+    "beforeend",
+    `<link rel="canonical" href="${SITE_URL}/product/${id}"><meta name="description" content="${description}">`,
+  );
+  captureBuiltHead(doc);
+};
+
 describe("a product page before its data", () => {
+  beforeEach(() => captureBuiltHead(document.implementation.createHTMLDocument("")));
+
+  it("already names its product, so a snapshot taken now is not every other product's", () => {
+    servedFileFor("p1");
+    state.story = { story: null, isLoading: true, notFound: false };
+    draw();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Oatly Oat");
+    expect(screen.getByText(/See 3 community ratings of Oatly Oat/)).toBeInTheDocument();
+    expect(screen.getByTestId("seo")).toHaveAttribute("data-title", "Oatly Oat — Reviews | Milk Me Not");
+  });
+
+  it("does not show the previous product's name after a click to another", () => {
+    servedFileFor("other");
+    state.story = { story: null, isLoading: true, notFound: false };
+    draw();
+    expect(screen.queryByText(/Oatly/)).toBeNull();
+    expect(screen.getByTestId("seo")).toHaveAttribute("data-title", "Loading — Milk Me Not");
+  });
+
   it("does not tell a crawler to go away while it is loading", () => {
     state.story = { story: null, isLoading: true, notFound: false };
     draw();
