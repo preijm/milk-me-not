@@ -3,7 +3,6 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { PRODUCT_HEADS_FILE, STATIC_SEO, htmlForRoute } from "./src/lib/staticSeo";
-import { componentTagger } from "lovable-tagger";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 
 /**
@@ -139,8 +138,6 @@ export default (defineConfig as any)(({ mode }: { mode: string }) => ({
     react(),
     emitBuildId(),
     routeHeads(),
-    mode === 'development' &&
-    componentTagger(),
     // Last, as Sentry requires: it reads the finished output.
     SENTRY_AUTH_TOKEN && sentrySourceMaps(),
   ].filter(Boolean),

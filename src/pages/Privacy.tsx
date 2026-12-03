@@ -13,7 +13,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
   </section>
 );
 
-const LAST_UPDATED = "26 November 2026";
+const LAST_UPDATED = "3 December 2026";
 
 /**
  * The one legal-ish page on the site, and deliberately plain next to the rest
@@ -59,14 +59,17 @@ const Privacy = () => (
         <p>
           <strong className="text-story-ink">To make an account:</strong> an email address and a password, or —
           if you use "Continue with Google" — the name, email address and profile picture Google shares with us.
-          Either way we pick a username for your ratings, which you can change any time from Settings. Your username is public: it is shown next to your ratings to everyone, signed in or not. Your email address and your Google name are never shown. We never
+          Either way we pick a username for your ratings, which you can change any time from Settings. Your
+          username is public: it is shown next to your ratings to everyone, signed in or not. Your email address
+          and your Google name are never shown. We never
           see or store a Google account's password; Google handles that sign-in itself and only hands us a token
           confirming who you are.
         </p>
         <p>
           <strong className="text-story-ink">To rate something:</strong> the score, an optional note, whether you
           drank it hot, cold or in coffee, the shop and country you typed (there is no location tracking — this
-          is a plain dropdown and a text field), and how it compared on price. A photo is optional.
+          is a plain dropdown and a text field), and how it compared on price. A photo is optional. If you pick
+          a default country in Settings, we keep that too, so the form can start on it.
         </p>
         <p>
           <strong className="text-story-ink">If you add a photo:</strong> it's resized in your browser before it
@@ -76,7 +79,7 @@ const Privacy = () => (
         </p>
         <p>
           <strong className="text-story-ink">If you comment or like a rating:</strong> the comment text and who
-          posted it, same as any other rating.
+          posted it. Comments, with your username, are visible to other signed-in members only.
         </p>
       </Section>
 
@@ -118,8 +121,14 @@ const Privacy = () => (
             sees ordinary web traffic.
           </li>
           <li>
-            <strong className="text-story-ink">Mapbox</strong> — draws the world map on the site. It only ever
-            receives publicly-aggregated totals per country, never anything tied to your account.
+            <strong className="text-story-ink">Google Fonts</strong> — serves the site's two typefaces, so like
+            any web host it sees your IP address and browser when a page loads. Nothing about your account.
+          </li>
+          <li>
+            <strong className="text-story-ink">Mapbox</strong> — draws the world map. When the map loads it sees
+            your IP address and browser, the same way a web host does, and receives anonymous usage statistics
+            about the map itself. The ratings on the map are counted in your browser and never sent to Mapbox,
+            and nothing tied to your account is.
           </li>
           <li>
             <strong className="text-story-ink">Open Food Facts</strong> — when you scan a barcode, we send only
@@ -131,8 +140,9 @@ const Privacy = () => (
 
       <Section title="Backups">
         <p>
-          Ratings, products and brands — the community data — are backed up monthly to a private OneDrive folder,
-          without any login information. A second backup, which does include the technical record of accounts
+          Ratings, products and brands — the community data — are backed up weekly to a private OneDrive folder,
+          without any login information or email addresses. That copy also carries a few account settings the
+          site keeps alongside them: your notifications and the default country, if you set one. A second backup, which does include the technical record of accounts
           (not your plain password — nobody but you ever has that — but the scrambled form it's checked against),
           stays only on the machine that made it and is never uploaded anywhere.
         </p>
