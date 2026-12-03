@@ -12,6 +12,7 @@ import {
   Lede,
   PlantMark,
   MilkDrop,
+  PageEdge,
   ScoreMark,
   StoryCard,
   StoryLayout,
@@ -321,6 +322,9 @@ const BrandDetail = () => {
           />
         </div>
       </Band>
+
+      {/* The same crest the product page uses, so the two read as one family. */}
+      <PageEdge into="paper" />
 
       <Band ground="paper" size="lg" className="pt-8">
         <div className="flex items-center justify-between gap-3">
