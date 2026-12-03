@@ -229,8 +229,25 @@ const ProductDetails = () => {
               </ul>
             )}
 
-            {story.count === 0 && (
+            {story.count === 0 ? (
               <Lede className="mt-5 max-w-lg">Nobody has rated this one yet. Yours would be the first.</Lede>
+            ) : (
+              // How many people rated it and what most said about the price,
+              // beside the name: the product's own facts, where the card on
+              // the right is the verdict alone.
+              <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] text-story-ink-2">
+                <span className="font-bold text-story-ink">
+                  {story.count} {story.count === 1 ? "rating" : "ratings"}
+                </span>
+                {story.topPriceQuality && (
+                  <span
+                    className="rounded-full px-3 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em]"
+                    style={{ backgroundColor: story.topPriceQuality.light, color: story.topPriceQuality.ink }}
+                  >
+                    {story.topPriceQuality.label}
+                  </span>
+                )}
+              </p>
             )}
 
             {/* Phones get the score directly under the name, full width —
@@ -298,27 +315,11 @@ const VerdictCard = ({ story, ranks, className }: { story: ProductStory; ranks: 
       <ScoreMark score={story.avgScore} size="xl" />
     </div>
 
-    <p className="relative mt-3 max-w-xs text-[0.9375rem] leading-snug text-story-muted">{story.tier.blurb}</p>
-
-    <div className="relative mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-story-ink/8 pt-4">
-      <span className="text-[0.8125rem] font-bold text-story-ink">
-        {story.count > 0 ? `${story.count} ${story.count === 1 ? "rating" : "ratings"}` : "No ratings yet"}
-      </span>
-      {story.topPriceQuality && (
-        <span
-          className="rounded-full px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.06em]"
-          style={{ backgroundColor: story.topPriceQuality.light, color: story.topPriceQuality.ink }}
-        >
-          {story.topPriceQuality.label}
-        </span>
-      )}
-    </div>
-
     {/* Where it stands: overall, among its plant, as a barista milk, in its
         flavour. What someone holding the carton in a shop wants to know next.
         Every rated milk takes a place, so one rating gets a word of warning. */}
     {story.count > 0 && ranks.length > 0 && (
-      <div className="relative mt-4">
+      <div className="relative mt-5 border-t border-story-ink/8 pt-4">
         <ol className="flex flex-col gap-0.5">
           {ranks.map((r) => (
             <li key={r.key}>

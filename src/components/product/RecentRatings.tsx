@@ -9,7 +9,7 @@
  * A tile is the glance — the photo, so you can see it was the same carton, the
  * score and one line of the note. The dialog is the rest: who, how they drank
  * it, where they bought it and in which country, the price call when they gave
- * one, and the likes and comments the feed card carries.
+ * one. Likes and comments stay on the feed.
  *
  * The first tile is the reader's own: "Rate it yourself". It took the place of
  * the hero's button, so the page asks once, beside the ratings it would join.
@@ -21,9 +21,7 @@ import { cn } from "@/lib/utils";
 import { pictureUrl, thumbnailPath } from "@/lib/imageCompression";
 import { ArrowRight, MilkDrop, ScoreMark, StoryButton, StoryDialog } from "@/components/story";
 import { FeedHeader } from "@/components/feed/FeedHeader";
-import { FeedEngagement } from "@/components/feed/FeedEngagement";
-import { FeedComments } from "@/components/feed/FeedComments";
-import { useFeedItemState } from "@/components/feed/useFeedItemState";
+import { UserRound } from "lucide-react";
 import { resolvePriceQuality } from "./useProductStory";
 import type { MilkTestResult } from "@/types/milk-test";
 
@@ -197,25 +195,34 @@ const Fact = ({ label, children }: { label: string; children: React.ReactNode })
 );
 
 /**
- * Everything about one rating. Mounted only while open, so a page of tiles
- * does not ask for every rating's likes and comments up front.
+ * The byline when the name is withheld: a plain person, not an initial. The
+ * feed's "M" came from the placeholder "Milk Me Not member", so every hidden
+ * rater wore the same letter as if it were theirs.
+ */
+const HiddenByline = ({ date }: { date: Date | null }) => (
+  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+    <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-story-cream-2 text-story-muted">
+      <UserRound size={18} strokeWidth={2} />
+    </span>
+    <div className="flex min-w-0 flex-col">
+      <span aria-hidden className="select-none truncate text-sm font-bold text-story-ink blur-xs" translate="no">
+        {HIDDEN_NAME}
+      </span>
+      <span className="sr-only">Name visible to members</span>
+      {date && (
+        <span className="text-[0.75rem] font-medium text-story-muted-2">
+          {formatDistanceToNowStrict(date, { addSuffix: true })}
+        </span>
+      )}
+    </div>
+  </div>
+);
+
+/**
+ * Everything about one rating: who, the photo, the note and the facts. Likes
+ * and comments stay on the feed; this is the carton's page, not the post's.
  */
 const RatingDetail = ({ test }: { test: MilkTestResult }) => {
-  const {
-    user,
-    isOwnPost,
-    likes,
-    comments,
-    isLiked,
-    showComments,
-    setShowComments,
-    likeMutation,
-    commentMutation,
-    handleLike,
-    handleComment,
-    handleEdit,
-  } = useFeedItemState(test);
-
   const date = validDate(test.created_at);
   const note = test.notes?.trim();
   const pq = resolvePriceQuality(test.price_quality_ratio);
@@ -227,12 +234,15 @@ const RatingDetail = ({ test }: { test: MilkTestResult }) => {
       {/* Byline first, photo after: with the photo on top, the dialog's close
           button sat on the picture. */}
       <div className="flex items-center justify-between gap-4 pr-10">
-        <FeedHeader
-          username={nameOf(test)}
-          createdAt={date ? test.created_at : new Date().toISOString()}
-          blurred={test.nameHidden}
-          className="min-w-0 flex-1"
-        />
+        {test.nameHidden ? (
+          <HiddenByline date={date} />
+        ) : (
+          <FeedHeader
+            username={nameOf(test)}
+            createdAt={date ? test.created_at : new Date().toISOString()}
+            className="min-w-0 flex-1"
+          />
+        )}
         <ScoreMark score={test.rating} size="lg" className="shrink-0 justify-end" />
       </div>
 
@@ -259,27 +269,6 @@ const RatingDetail = ({ test }: { test: MilkTestResult }) => {
         {date && <Fact label="Rated on">{format(date, "d MMMM yyyy")}</Fact>}
       </dl>
 
-      <FeedEngagement
-        likes={likes}
-        commentsCount={comments.length}
-        isLiked={isLiked}
-        isOwnPost={isOwnPost}
-        readOnly={!user}
-        isLikePending={likeMutation.isPending}
-        showComments={showComments}
-        onLike={handleLike}
-        onToggleComments={() => setShowComments(!showComments)}
-        onEdit={handleEdit}
-      />
-
-      {showComments && (
-        <FeedComments
-          comments={comments}
-          userEmail={user?.email}
-          isCommentPending={commentMutation.isPending}
-          onAddComment={handleComment}
-        />
-      )}
     </div>
   );
 };
