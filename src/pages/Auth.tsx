@@ -20,13 +20,18 @@ import { Display, DropList, Kicker, MilkDrop, StoryHeader } from "@/components/s
  * It was three figures in a row, which read as a dashboard and, while the
  * numbers loaded, as three zeros. Nothing shows until there is something to
  * count.
+ *
+ * It ends on the reader rather than on brands: a new visitor is told the next
+ * rating is theirs, a returning one just sees the tally.
  */
 const Proof = ({
   data,
+  isLogin,
   quiet = false,
   className = "",
 }: {
   data: HomeStory | undefined;
+  isLogin: boolean;
   quiet?: boolean;
   className?: string;
 }) => {
@@ -45,7 +50,8 @@ const Proof = ({
     >
       <strong className={strong}>{n(data.totalRatings)} ratings</strong> of{" "}
       <strong className={strong}>{n(data.products)} milks</strong> from{" "}
-      <strong className={strong}>{n(data.brands)} brands</strong>. No brand has ever paid for a point.
+      <strong className={strong}>{n(data.brands)} brands</strong>
+      {isLogin ? " so far." : " — yours is next."}
     </p>
   );
 };
@@ -211,7 +217,7 @@ const Auth = () => {
                       <RatingTile key={r.id} test={r} to={`/product/${r.product_id}`} />
                     ))}
                   </ul>
-                  <Proof data={data} quiet className="mt-4" />
+                  <Proof data={data} isLogin={isLogin} quiet className="mt-4" />
                 </div>
               )}
 
@@ -234,7 +240,7 @@ const Auth = () => {
               phone needs them, so the evidence still lands before the ask. */}
           {!showTiles && !!data?.totalRatings && (
             <div className="order-2 border-t border-story-ink/8 pt-5 lg:hidden">
-              <Proof data={data} />
+              <Proof data={data} isLogin={isLogin} />
             </div>
           )}
 
@@ -276,7 +282,7 @@ const Auth = () => {
           {!showTiles && (
             <div className="order-4 lg:col-start-1 lg:row-start-2">
               <DropList className="max-w-md" items={sellPoints} />
-              <Proof data={data} className="mt-8 hidden border-t border-story-ink/8 pt-7 lg:block" />
+              <Proof data={data} isLogin={isLogin} className="mt-8 hidden border-t border-story-ink/8 pt-7 lg:block" />
             </div>
           )}
         </div>
