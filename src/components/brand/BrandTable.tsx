@@ -48,7 +48,7 @@ const shortMonth = (iso: string | null) => {
 const COLUMNS: { key: BrandSortKey; label: string; className: string }[] = [
   { key: "name", label: "Brand", className: "flex-1 min-w-0 justify-start" },
   { key: "ratings", label: "Ratings", className: "w-20 shrink-0 justify-end" },
-  { key: "recent", label: "Last rated", className: "w-24 shrink-0 justify-end" },
+  { key: "recent", label: "Last rated", className: "w-28 shrink-0 justify-end" },
   { key: "score", label: "Score", className: "w-16 shrink-0 justify-end" },
 ];
 
@@ -68,7 +68,9 @@ export const BrandSortHeader = ({
         onClick={() => onSort(c.key)}
         aria-label={`Sort by ${c.label.toLowerCase()}`}
         className={cn(
-          "story-kicker flex items-center gap-1 text-story-muted-2 transition-colors hover:text-story-ink",
+          // nowrap: with the sort arrow beside it, "Last rated" broke onto two
+          // lines and pushed the whole header row taller.
+          "story-kicker flex items-center gap-1 whitespace-nowrap text-story-muted-2 transition-colors hover:text-story-ink",
           c.className,
           // The owner column is not sortable — it is a category, and sorting
           // by it would just be the kind filter, done worse.
@@ -116,7 +118,7 @@ export const BrandTable = ({ rows }: { rows: BrandSummary[] }) => (
             <span className="hidden w-20 shrink-0 text-right text-[0.8125rem] font-bold text-story-ink-2 md:block">
               {row.n}
             </span>
-            <span className="hidden w-24 shrink-0 text-right text-[0.8125rem] font-medium text-story-muted-2 md:block">
+            <span className="hidden w-28 shrink-0 text-right text-[0.8125rem] font-medium text-story-muted-2 md:block">
               {shortMonth(row.latest)}
             </span>
             <span className="story-num w-16 shrink-0 text-right text-[1.125rem] leading-none text-story-green-dark">
