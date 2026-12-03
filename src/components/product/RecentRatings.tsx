@@ -88,11 +88,15 @@ const DialogPhoto = ({ path, alt }: { path: string; alt: string }) => {
   }, [thumb, full]);
 
   return (
-    <div className="flex items-center justify-center overflow-hidden rounded-xl bg-story-cream-2">
+    // A fixed 4:3 frame the photo fills, cropped at the edges. Shown whole
+    // (object-contain), a phone's portrait shot left a tinted band either
+    // side in every dialog. The carton is nearly always mid-frame, and the
+    // feed card crops the same way.
+    <div className="overflow-hidden rounded-xl bg-story-cream-2">
       <img
         src={src}
         alt={alt}
-        className="max-h-[min(45vh,26rem)] w-auto max-w-full object-contain"
+        className="aspect-[4/3] w-full object-cover"
         onError={() => src !== full && setSrc(full)}
       />
     </div>
@@ -166,18 +170,19 @@ const RatingDetail = ({ test }: { test: MilkTestResult }) => {
       )}
 
       {note && (
-        <p className="story-serif rounded-xl bg-white px-4 py-3 text-[0.9375rem] italic leading-relaxed text-story-ink-2">
+        <p className="story-serif px-1 text-[0.9375rem] italic leading-relaxed text-story-ink-2">
           &ldquo;{note}&rdquo;
         </p>
       )}
 
-      {/* Plain facts, one kind of text. The shop is where it was bought; the
-          country is the rating's own, which is all most ratings carry. */}
+      {/* Plain facts, one kind of text. Each label reads into its value ("Drank it cold", "Bought at EDEKA"). The shop is where it
+          was bought; the country is the rating's own, which is all most
+          ratings carry. */}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[0.875rem]">
-        {test.drink_preference && <Fact label="How they drank it">{humanizeLabel(test.drink_preference)}</Fact>}
+        {test.drink_preference && <Fact label="Drank it">{humanizeLabel(test.drink_preference)}</Fact>}
         {shop && <Fact label="Bought at">{shop}</Fact>}
-        {country && <Fact label="Country">{country}</Fact>}
-        {pq && <Fact label="Price for what you get">{pq.label}</Fact>}
+        {country && <Fact label="Bought in">{country}</Fact>}
+        {pq && <Fact label="Price verdict">{pq.label}</Fact>}
         {date && <Fact label="Rated on">{format(date, "d MMMM yyyy")}</Fact>}
       </dl>
 

@@ -124,17 +124,19 @@ test.describe("brand pages", () => {
 
     await page.goto("/brands?kind=group");
     await page.locator("a[href='/brand/alpro']").click();
-    await expect(page.locator("a[href^='/product/']").first()).toHaveAttribute("href", "/product/a2");
+    // Scoped to the list: the verdict card's "Their best" links a product too.
+    const rows = page.getByRole("list", { name: "Products" }).locator("a[href^='/product/']");
+    await expect(rows.first()).toHaveAttribute("href", "/product/a2");
 
     await page.getByRole("button", { name: "Highest score" }).click();
     await page.getByRole("button", { name: "Most rated" }).click();
     await expect(page).toHaveURL(/sortColumn=count&sortDir=desc$/);
-    await expect(page.locator("a[href^='/product/']").first()).toHaveAttribute("href", "/product/a1");
+    await expect(rows.first()).toHaveAttribute("href", "/product/a1");
 
     // Pressing a sort must not forget where the page was opened from.
     await expect(page.getByRole("link", { name: "All brands" })).toHaveAttribute("href", "/brands?kind=group");
 
-    await page.locator("a[href='/product/a1']").click();
+    await rows.first().click();
     await expect(page).toHaveURL(/\/product\/a1$/);
     await page.goBack();
     await page.getByRole("link", { name: "All brands" }).click();
