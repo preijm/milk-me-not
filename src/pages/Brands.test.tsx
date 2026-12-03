@@ -184,9 +184,16 @@ describe("a brand page", () => {
    * This said "Not checked" in a pill, which describes our filing rather than
    * the drink — the owner of the site asked what it meant, which settles it.
    */
-  it("answers the question a reader actually brought", async () => {
+  /**
+   * Then it said "We do not know whether this is still on sale. Nobody has
+   * checked." in a sentence — which under the board's most-rated brand read as
+   * a broken page. A brand nobody has checked now says nothing about it.
+   */
+  it("says nothing about availability when nobody has checked", async () => {
     draw("/brand/alpro");
-    expect(await screen.findByText(/do not know whether this is still on sale/i)).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByText(/still on sale/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/nobody has checked/i)).not.toBeInTheDocument();
     expect(screen.queryByText("Not checked")).not.toBeInTheDocument();
   });
 

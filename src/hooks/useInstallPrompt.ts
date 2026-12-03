@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useVersion } from "@/contexts/VersionContext";
-import { installMode, isDismissed, rememberDismissal, type InstallMode } from "@/lib/installPrompt";
+import { installMode, isDismissed, isFirstVisit, rememberDismissal, type InstallMode } from "@/lib/installPrompt";
 
 /** Chrome's event; not in the DOM typings. */
 interface BeforeInstallPromptEvent extends Event {
@@ -25,6 +25,8 @@ export function useInstallPrompt(): {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(isDismissed);
   const [installed, setInstalled] = useState(false);
+  // Read once: it counts the session as a side effect.
+  const [firstVisit] = useState(isFirstVisit);
 
   useEffect(() => {
     const onPrompt = (event: Event) => {
@@ -66,6 +68,7 @@ export function useInstallPrompt(): {
     standalone: installed || isStandalone(),
     updateShowing: showUpdateNotice,
     dismissed,
+    firstVisit,
     hasDeferredPrompt: deferred !== null,
   });
 

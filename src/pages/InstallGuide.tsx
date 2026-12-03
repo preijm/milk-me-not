@@ -105,7 +105,7 @@ const InstallGuide = () => {
   }, [hash]);
 
   return (
-    <StoryLayout mobileCtaHint="Three taps, no app store">
+    <StoryLayout>
       <Seo
         {...STATIC_SEO["/install-guide"]}
         path="/install-guide"

@@ -9,9 +9,6 @@ import type { MilkTestResult } from "@/types/milk-test";
  * scrolled 1.39 screens past it to reach the first verdict.
  */
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
-vi.mock("@/components/home/useStoryHome", () => ({
-  useStoryHome: () => ({ data: { totalRatings: 360, products: 220, brands: 71 }, isLoading: false }),
-}));
 
 const items = [
   { id: "1", rating: 9, created_at: new Date().toISOString() } as unknown as MilkTestResult,
@@ -26,10 +23,18 @@ const renderHero = (isAuthenticated: boolean) =>
   );
 
 describe("FeedHero", () => {
-  it("gives a visitor the full open, including the ask", () => {
+  it("tells a visitor what the page is and invites them in", () => {
     renderHero(false);
-    expect(screen.getByText(/poured recently/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /start rating/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /poured recently/i })).toBeInTheDocument();
+    expect(screen.getByText(/Join free to comment/i)).toBeInTheDocument();
+  });
+
+  // The header and the phone bar both carry "Start rating"; a third copy in
+  // the head, plus the site totals, was the homepage's opening repeated.
+  it("leaves the button and the site totals to the pages that own them", () => {
+    renderHero(false);
+    expect(screen.queryByRole("button", { name: /start rating/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/brands covered/i)).not.toBeInTheDocument();
   });
 
   it("drops the pitch for a member", () => {

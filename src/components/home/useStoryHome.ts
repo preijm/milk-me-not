@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { MIN_RATINGS_TO_RANK } from "@/hooks/useAggregatedResults";
 
 export type LeaderboardEntry = {
   productId: string;
@@ -34,6 +35,11 @@ const inferBase = (productName: string, properties: string[] | null | undefined)
  * Everything the homepage needs in one round trip: the headline counts and the
  * real leaderboard. The homepage sells the community, so the numbers on it have
  * to be the community's actual numbers.
+ *
+ * The counts are folded out of the same rating rows the scoreboard reads.
+ * They used to come from `get_public_stats`, which counts table rows, so Home
+ * said 376 ratings and 235 products while the scoreboard counted 366 and 234
+ * from what it could actually show. One source, one set of numbers.
  */
 export const useStoryHome = () =>
   useQuery<HomeStory>({
@@ -42,8 +48,7 @@ export const useStoryHome = () =>
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-      const [statsResult, recentResult, aggregatedResult] = await Promise.all([
-        supabase.rpc("get_public_stats"),
+      const [recentResult, aggregatedResult] = await Promise.all([
         supabase
           .from("milk_tests")
           .select("id", { count: "exact", head: true })
@@ -51,7 +56,8 @@ export const useStoryHome = () =>
         supabase.rpc("get_aggregated_milk_tests"),
       ]);
 
-      const stat = statsResult.data?.[0];
+      const brandNames = new Set<string>();
+      let totalRatings = 0;
 
       // Aggregate the raw ratings into a per-product average, same shape the
       // results page uses, then keep the well-supported top of the table.
@@ -61,7 +67,10 @@ export const useStoryHome = () =>
       >();
 
       (aggregatedResult.data ?? []).forEach((row) => {
-        if (!row.product_id) return;
+        // The same two tests the scoreboard applies to a row.
+        if (!row.product_id || typeof row.rating !== "number" || Number.isNaN(row.rating)) return;
+        totalRatings += 1;
+        if (row.brand_name) brandNames.add(row.brand_name);
         const entry = byProduct.get(row.product_id) ?? {
           brand: row.brand_name || "Unknown brand",
           product: row.product_name || "Unknown product",
@@ -69,7 +78,7 @@ export const useStoryHome = () =>
           count: 0,
           properties: row.property_names ?? [],
         };
-        entry.total += row.rating ?? 0;
+        entry.total += row.rating;
         entry.count += 1;
         byProduct.set(row.product_id, entry);
       });
@@ -93,14 +102,14 @@ export const useStoryHome = () =>
       // Rank by score, but require corroboration so a lone 10.0 cannot top the
       // board ahead of a product a dozen people agree on.
       const leaderboard = scored
-        .filter((e) => e.ratings >= 2)
+        .filter((e) => e.ratings >= MIN_RATINGS_TO_RANK)
         .sort((a, b) => b.score - a.score || b.ratings - a.ratings)
         .slice(0, 6);
 
       return {
-        totalRatings: Number(stat?.total_tests) || 0,
-        brands: Number(stat?.total_brands) || 0,
-        products: Number(stat?.total_products) || 0,
+        totalRatings,
+        brands: brandNames.size,
+        products: byProduct.size,
         ratingsThisWeek: recentResult.count ?? 0,
         leaderboard: leaderboard.length > 0 ? leaderboard : scored.sort((a, b) => b.score - a.score).slice(0, 6),
         baseCounts,

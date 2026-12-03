@@ -10,7 +10,6 @@
 import soySauceMilkPhoto from "@/assets/soy-sauce-milk-photo.jpg";
 import milkSoySaucePhoto from "@/assets/milk-soy-sauce-photo.jpg";
 import spreadsheetImage from "@/assets/milk-tests-spreadsheet.png";
-import testingSession from "@/assets/milk-testing-session.jpg";
 import soyMilkDrawing from "@/assets/soy-milk-drawing.jpg";
 import erwtenDrink from "@/assets/community/erwten-drink.jpg";
 import gutBioBarista from "@/assets/community/gut-bio-barista.jpg";
@@ -43,12 +42,6 @@ export const SPREADSHEET: Photo = {
   src: spreadsheetImage,
   alt: "The original milk testing spreadsheet, rows of brands with scores and notes",
   caption: "The spreadsheet, before anyone called it a product",
-};
-
-export const TASTING: Photo = {
-  src: testingSession,
-  alt: "A table of plant milk cartons and glasses set up for a tasting session",
-  caption: "A tasting, mid-argument",
 };
 
 export const DRAWING: Photo = {

@@ -10,6 +10,8 @@ import { useNotifications } from "@/hooks/useNotifications";
 
 const PUBLIC_LINKS = [
   { to: "/results", label: "Scoreboard" },
+  // The brand index was only reachable from a link inside the Charts tab.
+  { to: "/brands", label: "Brands" },
   { to: "/feed", label: "Feed" },
   { to: "/about", label: "About" },
   { to: "/faq", label: "How it works" },
@@ -143,7 +145,10 @@ export const StoryHeader = ({
 
           <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Main">
             {PUBLIC_LINKS.map((link) => {
-              const active = location.pathname === link.to;
+              // A single brand's page still belongs to "Brands".
+              const active =
+                location.pathname === link.to ||
+                (link.to === "/brands" && location.pathname.startsWith("/brand/"));
               return (
                 <Link
                   key={link.to}

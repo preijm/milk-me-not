@@ -1,4 +1,4 @@
-import { Band, Display, Kicker, Lede, MilkDrop, SCORE_TIERS, StatFigure } from "@/components/story";
+import { PageHead, SCORE_TIERS } from "@/components/story";
 import { MemberPageHead } from "@/components/story/MemberPageHead";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
@@ -12,9 +12,10 @@ type ResultsHeroProps = {
 };
 
 /**
- * Opens the scoreboard as a real editorial band: what the catalogue is,
- * how big it is, and what the score scale means, before a single row of
- * data appears.
+ * Names the scoreboard, says how big it is and shows what the score words
+ * mean — in a few lines, so the search box and the first rows are on the
+ * first screen. It used to be a full hero: the first product row sat below
+ * the fold on a laptop and on a phone.
  */
 /**
  * The key to the word on every row below — Gem, Good, Fair, Poor, Waste. This
@@ -47,12 +48,6 @@ const ScoreLegend = ({ className }: { className?: string }) => (
 
 export const ResultsHero = ({ stats, isLoading, memberTrailing }: ResultsHeroProps) => {
   const { user } = useAuth();
-  const figures = [
-    { value: isLoading ? "—" : formatCount(stats.products), label: "Products scored" },
-    { value: isLoading ? "—" : formatCount(stats.ratings), label: "Honest ratings" },
-    { value: isLoading ? "—" : formatCount(stats.brands), label: "Brands covered" },
-  ];
-
   return (
     <>
       {/* A member on a phone gets the page name and nothing else.
@@ -75,37 +70,18 @@ export const ResultsHero = ({ stats, isLoading, memberTrailing }: ResultsHeroPro
         />
       )}
 
-    <Band ground="cream" size="md" className={cn("pb-8 pt-6 sm:pb-16 sm:pt-10", user && "hidden lg:block")}>
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-14 hidden lg:block">
-        <div className="relative h-64 w-64 overflow-hidden rounded-full bg-story-green">
-          <span className="absolute right-3 top-7 text-story-green-light">
-            <MilkDrop size={150} variant="solid" />
-          </span>
-        </div>
-      </div>
-
-      <div className="relative max-w-2xl">
-        <Kicker>The full catalogue</Kicker>
-        <Display as="h1" size="xl" className="mt-4 text-story-ink">
-          Every plant milk
-          <br />
-          anyone bothered to score.
-        </Display>
-        <Lede className="mt-5">
-          {isLoading
+      <PageHead
+        kicker="The full catalogue"
+        title="Every plant milk anyone bothered to score."
+        lede={
+          isLoading
             ? "Loading the shelf…"
-            : `${formatCount(stats.products)} products, ${formatCount(stats.ratings)} ratings, ${formatCount(stats.brands)} brands — ranked by taste, coffee performance and price. No brand has ever bought a place on this list.`}
-        </Lede>
-      </div>
-
-      <dl className="relative mt-9 hidden max-w-lg sm:grid grid-cols-3 gap-6 border-t border-story-ink/8 pt-7">
-        {figures.map((f) => (
-          <StatFigure key={f.label} value={f.value} label={f.label} />
-        ))}
-      </dl>
-
-      <ScoreLegend className="mt-9" />
-    </Band>
+            : `${formatCount(stats.products)} products, ${formatCount(stats.ratings)} ratings, ${formatCount(stats.brands)} brands — ranked by what the people who drank them thought.`
+        }
+        className={cn(user && "hidden lg:block")}
+      >
+        <ScoreLegend className="mt-5" />
+      </PageHead>
     </>
   );
 };

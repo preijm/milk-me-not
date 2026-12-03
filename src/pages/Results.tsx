@@ -3,7 +3,7 @@ import { Loader } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { STATIC_SEO } from "@/lib/staticSeo";
 import { useAggregatedResults } from "@/hooks/useAggregatedResults";
-import { useResultsUrlState, useResultsFiltering } from "@/hooks/useResultsState";
+import { NO_FILTERS, useResultsUrlState, useResultsFiltering } from "@/hooks/useResultsState";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -83,7 +83,7 @@ const Results = () => {
 
   const clearAllFilters = () => {
     setSearchTerm("");
-    setFilters({ barista: false, properties: [], flavors: [], myResultsOnly: false });
+    setFilters(NO_FILTERS);
   };
 
   // Only the ranking is a list of products; the charts and the map both
@@ -111,7 +111,7 @@ const Results = () => {
   };
 
   return (
-    <StoryLayout mobileCtaHint="Add the one you tried today.">
+    <StoryLayout>
       <Seo
         {...STATIC_SEO["/results"]}
         path="/results"
@@ -144,7 +144,7 @@ const Results = () => {
           user && isMobile && "pt-2",
           // A visitor's phone: the hero above already ends in its own padding,
           // and the two together were 96px between the legend and the tabs.
-          !user && "pt-8",
+          !user && "pt-8 sm:pt-10 lg:pt-12",
         )}
       >
         {/* "Browse everything / Sort it your way" introduces a switcher and a

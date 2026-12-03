@@ -12,12 +12,10 @@ import {
   MilkDrop,
   ScoreMark,
   SectionHead,
-  StoryButton,
+  PageHead,
   StoryCard,
   StoryLayout,
-  StoryLinkButton,
   getPriceQuality,
-  useRateCta,
 } from "@/components/story";
 import { useStoryHome } from "@/components/home/useStoryHome";
 import { FAQSection } from "@/components/contact/FAQSection";
@@ -84,7 +82,6 @@ const faqSchemaItems = [
 ];
 
 const FAQ = () => {
-  const cta = useRateCta();
   const { data } = useStoryHome();
 
   const overpriced = getPriceQuality("pricey");
@@ -101,7 +98,7 @@ const FAQ = () => {
   };
 
   return (
-    <StoryLayout mobileCtaHint="90 seconds. No brand can buy this list.">
+    <StoryLayout>
       <Seo
         {...STATIC_SEO["/faq"]}
         path="/faq"
@@ -109,30 +106,19 @@ const FAQ = () => {
       />
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <Band ground="cream" size="hero">
-        <div className="max-w-3xl">
-          <Kicker>How this works</Kicker>
-          <Display as="h1" size="hero" className="mt-5">
-            The score is
-            <br />
-            <span className="text-story-green">not a vibe.</span>
-          </Display>
-          <Lede className="mt-6 max-w-xl">
-            Every number on this site came out of someone's actual mouth. Here is exactly how a carton gets from
-            fridge to feed to leaderboard — and the four things that stop the scale being bought, gamed or averaged
-            into meaninglessness.
-          </Lede>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <StoryButton onClick={cta.go} className="w-full max-lg:hidden sm:w-auto">
-              {cta.label}
-              <ArrowRight />
-            </StoryButton>
-            <StoryLinkButton to="/results" tone="outline" className="w-full sm:w-auto">
-              See the scoreboard
-            </StoryLinkButton>
-          </div>
-        </div>
-      </Band>
+      <PageHead
+        kicker="How this works"
+        title="The score is not a vibe."
+        lede="Every number on this site came out of someone's actual mouth. Here is exactly how a carton gets from fridge to feed to leaderboard — and the four things that stop the scale being bought, gamed or averaged into meaninglessness."
+      >
+        <Link
+          to="/results"
+          className="mt-5 inline-flex items-center gap-2 text-[0.9375rem] font-bold text-story-green-dark no-underline hover:underline"
+        >
+          See the scoreboard
+          <ArrowRight />
+        </Link>
+      </PageHead>
 
       <div className="text-story-amber-light">
         <CrestDivider className="block h-12 w-full sm:h-20" />

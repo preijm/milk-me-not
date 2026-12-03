@@ -12,10 +12,10 @@ import { StoryFooter } from "./StoryFooter";
 const auth = vi.hoisted(() => ({ user: null as { id: string } | null }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: auth.user }) }));
 
-const renderFooter = (variant?: "full" | "member") =>
+const renderFooter = (variant?: "full" | "member", pitch?: boolean) =>
   render(
     <MemoryRouter>
-      <StoryFooter variant={variant} />
+      <StoryFooter variant={variant} pitch={pitch} />
     </MemoryRouter>,
   );
 
@@ -26,9 +26,17 @@ describe("StoryFooter", () => {
     expect(screen.getByRole("navigation", { name: /get the app/i })).toBeInTheDocument();
   });
 
-  it("closes the full footer with a pitch", () => {
-    renderFooter("full");
+  // The pitch closed every public page, the 404 and the privacy policy
+  // included. Home and About ask for it; nobody else gets it by default.
+  it("ends on the pitch only where a page asks for it", () => {
+    renderFooter("full", true);
     expect(screen.getByText(/what did you drink this week/i)).toBeInTheDocument();
+  });
+
+  it("is just the sitemap everywhere else", () => {
+    renderFooter("full");
+    expect(screen.queryByText(/what did you drink this week/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /every brand/i })).toHaveAttribute("href", "/brands");
   });
 
   it("drops the sitemap columns for members", () => {

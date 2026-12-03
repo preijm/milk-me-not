@@ -9,10 +9,9 @@ import {
   Display,
   DropList,
   Kicker,
-  Lede,
+  PageHead,
   MilkDrop,
   SectionHead,
-  StoryCard,
   StoryLayout,
 } from "@/components/story";
 import { ContactCard } from "@/components/contact/ContactCard";
@@ -57,59 +56,26 @@ const Contact = () => {
   };
 
   return (
-    <StoryLayout mobileCtaHint="One inbox. Two people. No script.">
+    <StoryLayout>
       <Seo
         {...STATIC_SEO["/contact"]}
         path="/contact"
       />
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <Band ground="cream" size="hero">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
-          <div>
-            <Kicker>Get in touch</Kicker>
-            <Display as="h1" size="hero" className="mt-5">
-              Actual humans
-              <br />
-              <span className="text-story-green">read this inbox.</span>
-            </Display>
-            <Lede className="mt-6 max-w-136">
-              Four ways to reach us are listed below. One of them works. See if you can guess which before you
-              scroll.
-            </Lede>
-            <Link
-              to="/faq"
-              className="mt-7 inline-flex items-center gap-2 text-[0.9375rem] font-bold text-story-green-dark no-underline hover:underline"
-            >
-              Question about how scoring works? Try the FAQ first
-              <ArrowRight />
-            </Link>
-          </div>
-
-          {/* Desktop only: the drop, solid and cropped, the way the home and
-              about heroes carry their weight — Contact gets its own colour
-              (blue) so the page reads as itself, not a repeat. */}
-          <div className="relative hidden lg:block lg:min-h-96">
-            <div aria-hidden className="absolute -right-10 top-0 h-96 w-[24rem] rounded-full bg-story-blue" />
-            <div aria-hidden className="pointer-events-none absolute right-6 top-12 text-story-blue-light">
-              <MilkDrop size={210} variant="solid" />
-            </div>
-            <div aria-hidden className="absolute bottom-3 left-2 h-14 w-14 rounded-full bg-story-amber" />
-            <div className="absolute bottom-0 left-0 w-76">
-              <StoryCard className="story-lift p-6 sm:p-7">
-                <p className="story-kicker text-story-muted-2">Since the spreadsheet</p>
-                <p className="story-serif mt-3 text-[1.4rem] font-bold leading-snug text-story-ink">
-                  Two people.
-                  <br />
-                  One inbox.
-                  <br />
-                  Zero sponsors.
-                </p>
-              </StoryCard>
-            </div>
-          </div>
-        </div>
-      </Band>
+      <PageHead
+        kicker="Get in touch"
+        title="Actual humans read this inbox."
+        lede="Four ways to reach us are listed below. One of them works. See if you can guess which before you scroll."
+      >
+        <Link
+          to="/faq"
+          className="mt-5 inline-flex items-center gap-2 text-[0.9375rem] font-bold text-story-green-dark no-underline hover:underline"
+        >
+          Question about how scoring works? Try the FAQ first
+          <ArrowRight />
+        </Link>
+      </PageHead>
 
       {/* ── Channels ─────────────────────────────────────────────────── */}
       <Band ground="paper" size="lg">

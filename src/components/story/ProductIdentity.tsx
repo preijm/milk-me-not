@@ -83,6 +83,8 @@ type ProductIdentityProps = {
   size?: ProductIdentitySize;
   /** Drop the mark when the row already shows one, or shows a photo instead. */
   showMark?: boolean;
+  /** Drop the brand line on a page that is already about that one brand. */
+  showBrand?: boolean;
   /**
    * Override how many badges fit. Defaults to something sane for the size.
    *
@@ -130,6 +132,7 @@ export const ProductIdentity = ({
   isBarista,
   size = "md",
   showMark = true,
+  showBrand = true,
   maxBadges,
   badgesBelow = false,
   meta,
@@ -184,12 +187,14 @@ export const ProductIdentity = ({
         {/* Kept even where a logo is showing: only 25 of 71 brands have one, so
             for a quarter of the board this line is the only thing naming who
             made it. */}
-        <span
-          className={cn("block truncate font-bold uppercase tracking-[0.08em] text-story-muted-2", s.brand)}
-          translate="no"
-        >
-          {brand || "Unknown brand"}
-        </span>
+        {showBrand && (
+          <span
+            className={cn("block truncate font-bold uppercase tracking-[0.08em] text-story-muted-2", s.brand)}
+            translate="no"
+          >
+            {brand || "Unknown brand"}
+          </span>
+        )}
 
         {/* Name and badges share one wrapping line, and the browser decides
             per row whether that is one line or two.
@@ -207,7 +212,7 @@ export const ProductIdentity = ({
             The name and whatever follows it are one flex item, so an arrow
             never wraps away from the word it belongs to, and `max-w-full`
             keeps a very long name ellipsised rather than overflowing. */}
-        <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+        <span className={cn("flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1", showBrand && "mt-0.5")}>
           <span className="flex max-w-full shrink-0 items-center gap-1">
             {/* `story-product-name` carries no styles of its own. It is a hook,
                 so a caller that wraps this in a link can underline the words on

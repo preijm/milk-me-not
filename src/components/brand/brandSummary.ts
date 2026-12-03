@@ -33,6 +33,8 @@ export type BrandProduct = {
   n: number;
   avg: number;
   isBarista: boolean;
+  properties: string[];
+  flavors: string[];
 };
 
 const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
@@ -76,7 +78,10 @@ export const brandSummaries = (facts: RatingFact[]): BrandSummary[] => {
 /** The products one brand has on the board, best first. */
 export const productsForBrand = (facts: RatingFact[], brand: string): BrandProduct[] => {
   const wanted = brand.trim().toLowerCase();
-  const groups = new Map<string, { name: string; id: string | null; ratings: number[]; barista: boolean }>();
+  const groups = new Map<
+    string,
+    { name: string; id: string | null; ratings: number[]; barista: boolean; properties: string[]; flavors: string[] }
+  >();
 
   for (const fact of facts) {
     if ((fact.brand_name ?? "").trim().toLowerCase() !== wanted) continue;
@@ -86,19 +91,33 @@ export const productsForBrand = (facts: RatingFact[], brand: string): BrandProdu
     const key = fact.product_id ?? `name:${name.toLowerCase()}`;
     let bucket = groups.get(key);
     if (!bucket) {
-      groups.set(key, (bucket = { name, id: fact.product_id, ratings: [], barista: false }));
+      groups.set(
+        key,
+        (bucket = {
+          name,
+          id: fact.product_id,
+          ratings: [],
+          barista: false,
+          // Properties and flavours belong to the product, so every one of its
+          // ratings carries the same lists; the first is as good as any.
+          properties: fact.property_names ?? [],
+          flavors: fact.flavor_names ?? [],
+        }),
+      );
     }
     bucket.ratings.push(fact.rating);
     if (fact.is_barista) bucket.barista = true;
   }
 
   return [...groups.values()]
-    .map(({ name, id, ratings, barista }) => ({
+    .map(({ name, id, ratings, barista, properties, flavors }) => ({
       productId: id,
       product: name,
       n: ratings.length,
       avg: mean(ratings),
       isBarista: barista,
+      properties,
+      flavors,
     }))
     .sort((a, b) => b.avg - a.avg || b.n - a.n || a.product.localeCompare(b.product));
 };

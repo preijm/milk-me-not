@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ScoreMark } from "@/components/story";
 import { ProductIdentity } from "@/components/story/ProductIdentity";
 import { cn } from "@/lib/utils";
-import type { AggregatedResult, SortConfig } from "@/hooks/useAggregatedResults";
+import { isRanked, isRankingSort, type AggregatedResult, type SortConfig } from "@/hooks/useAggregatedResults";
+import { UnrankedDivider } from "./UnrankedDivider";
 
 type ResultsRankedListProps = {
   results: AggregatedResult[];
@@ -20,7 +21,13 @@ const HEADERS: { column: string; label: string; className: string }[] = [
  * The desktop ranking: a dense, edge-to-edge list where the score is the
  * biggest thing on the row and its tier is legible without hovering.
  */
-export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRankedListProps) => (
+export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRankedListProps) => {
+  // A position is only true under the ranking sort, and only for a product
+  // more than one person has rated. See MIN_RATINGS_TO_RANK.
+  const ranking = isRankingSort(sortConfig);
+  const firstUnranked = ranking ? results.findIndex((r) => !isRanked(r)) : -1;
+
+  return (
   <div>
     <div className="flex items-center gap-4 border-b-2 border-story-ink/10 pb-3">
       <span className="w-10 shrink-0" aria-hidden />
@@ -41,8 +48,10 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
 
     <ol className="flex flex-col">
       {results.map((r, i) => {
+        const position = !ranking ? i + 1 : isRanked(r) ? i + 1 : null;
         return (
           <li key={r.product_id} className="border-b border-story-ink/8">
+            {i === firstUnranked && <UnrankedDivider className="border-b border-story-ink/8 py-4" />}
             {/* A real link, so a row can be opened in a tab, copied, shared
                 and crawled. The sort headers above stay buttons: they change
                 this page rather than going anywhere. */}
@@ -50,7 +59,9 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
               to={`/product/${r.product_id}`}
               className="group flex w-full items-center gap-4 py-5 text-left no-underline"
             >
-              <span className="story-num w-10 shrink-0 text-[1.35rem] leading-none text-story-muted-2">{i + 1}</span>
+              <span className="story-num w-10 shrink-0 text-[1.35rem] leading-none text-story-muted-2">
+                {position ?? <span aria-label="Not ranked yet">–</span>}
+              </span>
               {/* This view used to drop flavours entirely — properties only —
                   so three Oatly rows differing only by flavour were identical
                   here. */}
@@ -81,4 +92,5 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
       })}
     </ol>
   </div>
-);
+  );
+};
