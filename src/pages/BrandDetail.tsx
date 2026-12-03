@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Seo } from "@/components/Seo";
@@ -11,13 +11,17 @@ import {
   Kicker,
   Lede,
   PlantMark,
+  MilkDrop,
   ScoreMark,
+  StoryCard,
   StoryLayout,
+  getTier,
 } from "@/components/story";
 import { ProductIdentity } from "@/components/story/ProductIdentity";
 import { ProductSortHeader, ProductSortSheet } from "@/components/brand/ProductSortControls";
 import { productSortQuery, readProductSort, sortProducts, type ProductSort } from "@/components/brand/brandProductSort";
-import { countriesForBrand, findBrandName, productsForBrand } from "@/components/brand/brandSummary";
+import { brandSummaries, countriesForBrand, findBrandName, productsForBrand } from "@/components/brand/brandSummary";
+import { brandRanks, type BrandRank } from "@/components/brand/brandRanks";
 import { RATING_FACTS_KEY, fetchRatingFacts } from "@/hooks/useRatingFacts";
 import { backState } from "@/lib/backOrigin";
 import { brandFacts, brandState } from "@/lib/brandFacts";
@@ -63,16 +67,6 @@ const readableMarkets = (codes: string[]) => {
   });
 };
 
-/** Country names that read wrong without "the" in a sentence. */
-const WITH_ARTICLE = new Set(["NL", "GB", "US", "CZ", "PH"]);
-
-/** ["NL", "DE", "BE"] → "the Netherlands, Germany and Belgium". */
-const countryList = (codes: string[]) => {
-  const named = readableMarkets(codes).map((name, i) => (WITH_ARTICLE.has(codes[i]) ? `the ${name}` : name));
-  if (named.length <= 1) return named.join("");
-  return `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
-};
-
 /** "https://www.oatly.com/" → "oatly.com" — what a reader recognises. */
 const siteLabel = (url: string) => {
   try {
@@ -100,6 +94,7 @@ const BrandDetail = () => {
   const brand = useMemo(() => findBrandName(facts, slug, brandSlug), [facts, slug]);
   const products = useMemo(() => (brand ? productsForBrand(facts, brand) : []), [facts, brand]);
   const ratedIn = useMemo(() => (brand ? countriesForBrand(facts, brand) : []), [facts, brand]);
+  const ranks = useMemo(() => (brand ? brandRanks(brandSummaries(facts), brand) : []), [facts, brand]);
 
   // In the query string, like the brand index, so a sorted page is a link. The
   // router state goes along or the back link would forget where you came from.
@@ -115,6 +110,8 @@ const BrandDetail = () => {
   const info = brand ? brandFacts(brand) : null;
   const state = brand ? brandState(brand) : "unchecked";
   const status = info?.status;
+  // The page's products are already sorted best first.
+  const best = products[0];
 
   if (isLoading) {
     return (
@@ -160,6 +157,48 @@ const BrandDetail = () => {
   const origin = info?.origin;
   const website = gone ? undefined : info?.website;
 
+  const details: { label: string; value: ReactNode }[] = [];
+  if (owner) {
+    details.push({
+      label: "Owner",
+      value:
+        owner.kind === "own-label" && owner.chain ? (
+          <>
+            {owner.name} — {OWNER_KIND_LABEL[owner.kind].toLowerCase()}, sold only at {owner.chain}
+          </>
+        ) : (
+          <>
+            {owner.name} — {OWNER_KIND_LABEL[owner.kind].toLowerCase()}
+          </>
+        ),
+    });
+  }
+  if (origin) details.push({ label: "Based in", value: readableMarkets([origin])[0] });
+  if (ratedIn.length > 0) details.push({ label: "Rated in", value: readableMarkets(ratedIn).join(", ") });
+  // Silence for unchecked, as before: under Alpro, "nobody has checked" read
+  // as a broken page rather than an honest gap.
+  if (state === "listed") {
+    details.push({
+      label: "On sale",
+      value: <>Yes, as far as we know{status?.checked ? <> — checked {readableDay(status.checked)}</> : null}</>,
+    });
+  }
+  if (website) {
+    details.push({
+      label: "Website",
+      value: (
+        <a
+          href={website.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-bold text-story-green-dark underline-offset-2 hover:underline"
+        >
+          {siteLabel(website.url)} ↗
+        </a>
+      ),
+    });
+  }
+
   return (
     <StoryLayout>
       <Seo
@@ -172,133 +211,115 @@ const BrandDetail = () => {
         path={`/brand/${slug}`}
       />
 
-      {/* Phone-only padding, as on /brands: first band of the page, and the
-          seam into the product list below was 96px of nothing on a phone. */}
+      {/* Two columns, like a product page: who the brand is on the left, the
+          community's verdict on the right. Phone-only padding, as on /brands:
+          first band of the page, and the seam into the product list below was
+          96px of nothing on a phone. */}
       <Band ground="cream" size="lg" className="pb-8 pt-8 sm:pb-10 sm:pt-12 lg:pb-12 lg:pt-12">
         <BackLink to="/brands">All brands</BackLink>
 
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <BrandMark brand={brand} className="h-16 w-16 text-[1rem]" radius="rounded-2xl" />
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-14">
           <div className="min-w-0">
-            {owner && (
-              <Kicker>
-                {owner.kind === "own-label" && owner.chain
-                  ? `${owner.chain} own-label`
-                  : owner.name}
-              </Kicker>
-            )}
-            <Display as="h1" size="lg" className={owner ? "mt-2" : undefined}>
-              {brand}
-            </Display>
-          </div>
-        </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <BrandMark brand={brand} className="h-16 w-16 text-[1rem]" radius="rounded-2xl" />
+              <div className="min-w-0">
+                {owner && (
+                  <Kicker>
+                    {owner.kind === "own-label" && owner.chain ? `${owner.chain} own-label` : owner.name}
+                  </Kicker>
+                )}
+                <Display as="h1" size="lg" className={owner ? "mt-2" : undefined}>
+                  {brand}
+                </Display>
+              </div>
+            </div>
 
-        {/* The one fact that is not a number. Loud when it says a brand has
-            gone, because that is what changes what a reader does next. */}
-        {gone && status && (
-          <div className="mt-8 max-w-2xl rounded-[1.25rem] bg-story-amber-light px-5 py-4">
-            <p className="text-[0.9375rem] font-bold text-story-amber-dark">
-              Discontinued — you cannot buy this any more
+            <p className="mt-5 text-[0.9375rem] font-bold text-story-ink">
+              {ratings} rating{ratings === 1 ? "" : "s"} across {products.length} product
+              {products.length === 1 ? "" : "s"}
             </p>
-            <p className="mt-1 text-[0.8125rem] font-medium leading-relaxed text-story-amber-dark/90">
-              {status.markets?.length
-                ? `Withdrawn from ${readableMarkets(status.markets).join(" and ")}`
-                : "Withdrawn"}
-              {status.since ? ` by ${readableSince(status.since)}` : ""}. Checked {readableDay(status.checked)}.
-              {status.source && (
-                <>
-                  {" "}
-                  <a
-                    href={status.source}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold underline"
-                  >
-                    Source
-                  </a>
-                </>
-              )}
-            </p>
-          </div>
-        )}
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-8">
-          <ScoreMark score={average} size="lg" />
-          <div className="text-[0.9375rem] font-medium text-story-muted">
-            {ratings} rating{ratings === 1 ? "" : "s"} across {products.length} product
-            {products.length === 1 ? "" : "s"}
+            {/* The one fact that is not a number. Loud when it says a brand has
+                gone, because that is what changes what a reader does next. */}
+            {gone && status && (
+              <div className="mt-6 max-w-2xl rounded-[1.25rem] bg-story-amber-light px-5 py-4">
+                <p className="text-[0.9375rem] font-bold text-story-amber-dark">
+                  Discontinued — you cannot buy this any more
+                </p>
+                <p className="mt-1 text-[0.8125rem] font-medium leading-relaxed text-story-amber-dark/90">
+                  {status.markets?.length
+                    ? `Withdrawn from ${readableMarkets(status.markets).join(" and ")}`
+                    : "Withdrawn"}
+                  {status.since ? ` by ${readableSince(status.since)}` : ""}. Checked {readableDay(status.checked)}.
+                  {status.source && (
+                    <>
+                      {" "}
+                      <a
+                        href={status.source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline"
+                      >
+                        Source
+                      </a>
+                    </>
+                  )}
+                </p>
+              </div>
+            )}
+
+            {/* The details, as a list a reader can scan down: who owns it,
+                where the company is, where people here have drunk it, and its
+                site. Two different countries on purpose — the home is one
+                curated answer, the rated-in comes off the ratings and is the
+                one a reader can act on. The link is withheld once a brand is
+                gone: its domain is the first thing to lapse, and a lapsed
+                domain can be bought by anyone. Rows with nothing to say are
+                left out rather than shown as "unknown". */}
+            {details.length > 0 && (
+              <dl className="mt-5 grid max-w-2xl grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[0.875rem]">
+                {details.map((d) => (
+                  <div key={d.label} className="contents">
+                    <dt className="font-medium text-story-muted-2">{d.label}</dt>
+                    <dd className="font-medium text-story-ink-2">{d.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {/* The half a state cannot hold: pulled from one country, or bought
+                out of its owner's administration. Without this the page would
+                round both of those to "still listed" and say nothing. */}
+            {info?.note && (
+              <p className="mt-4 max-w-2xl border-l-2 border-story-ink/12 pl-4 text-[0.875rem] font-medium leading-relaxed text-story-muted">
+                {info.note}
+                {status?.source && (
+                  <>
+                    {" "}
+                    <a
+                      href={status.source}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-story-green-dark underline-offset-2 hover:underline"
+                    >
+                      Source
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
+
           </div>
+
+          {/* One card, not a phone copy and a desktop copy: in a single column
+              it simply falls under the details, which is where it belongs. */}
+          <BrandVerdictCard
+            average={average}
+            ratings={ratings}
+            ranks={ranks}
+            best={products.length > 1 ? best : undefined}
+          />
         </div>
-
-        {/* Said in a sentence rather than a chip, and only when there is
-            something to say. A brand nobody has checked used to read "We do
-            not know whether this is still on sale. Nobody has checked." — under
-            Alpro, with 51 ratings and one from this month, that reads as a
-            broken page rather than an honest gap. Silence is the right way to
-            say "nothing to report". */}
-        {state === "listed" && (
-          <p className="mt-5 max-w-2xl text-[0.9375rem] font-medium text-story-muted">
-            Still on sale, as far as we know
-            {status?.checked ? <> — checked {readableDay(status.checked)}</> : null}.
-          </p>
-        )}
-
-        {owner && (
-          <p className="mt-3 max-w-2xl text-[0.875rem] font-medium text-story-muted sm:mt-6">
-            {OWNER_KIND_LABEL[owner.kind]}
-            {owner.kind === "own-label" && owner.chain ? (
-              <> — sold at {owner.chain}, and nowhere else.</>
-            ) : (
-              <> — {owner.name}.</>
-            )}
-          </p>
-        )}
-
-        {/* Two different countries, on purpose. Where the company is based is
-            one curated answer; where it has been rated comes off the ratings
-            and is the one a reader can act on. The link is withheld once a
-            brand is gone: its domain is the first thing to lapse, and a lapsed
-            domain can be bought by anyone. */}
-        {(origin || ratedIn.length > 0 || website) && (
-          <p
-            className={`max-w-2xl text-[0.875rem] font-medium text-story-muted ${owner ? "mt-2" : "mt-3 sm:mt-6"}`}
-          >
-            {origin && <>Based in {countryList([origin])}. </>}
-            {ratedIn.length > 0 && <>Rated in {countryList(ratedIn)}. </>}
-            {website && (
-              <a
-                href={website.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-story-green-dark underline-offset-2 hover:underline"
-              >
-                {siteLabel(website.url)} ↗
-              </a>
-            )}
-          </p>
-        )}
-
-        {/* The half a state cannot hold: pulled from one country, or bought
-            out of its owner's administration. Without this the page would
-            round both of those to "still listed" and say nothing. */}
-        {info?.note && (
-          <p className="mt-3 max-w-2xl border-l-2 border-story-ink/12 pl-4 text-[0.875rem] font-medium leading-relaxed text-story-muted">
-            {info.note}
-            {status?.source && (
-              <>
-                {" "}
-                <a
-                  href={status.source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-story-green-dark underline-offset-2 hover:underline"
-                >
-                  Source
-                </a>
-              </>
-            )}
-          </p>
-        )}
       </Band>
 
       <Band ground="paper" size="lg" className="pt-8">
@@ -384,5 +405,81 @@ const BrandDetail = () => {
     </StoryLayout>
   );
 };
+
+/**
+ * The brand's verdict, built like a product's: the average at display scale,
+ * then where it stands. Every brand takes a place, so a thin one says so.
+ */
+const BrandVerdictCard = ({
+  average,
+  ratings,
+  ranks,
+  best,
+  className,
+}: {
+  average: number | null;
+  ratings: number;
+  ranks: BrandRank[];
+  best?: { productId: string | null; product: string; avg: number; flavors: string[]; properties: string[] };
+  className?: string;
+}) => (
+  <StoryCard className={`story-lift relative overflow-hidden p-6 sm:p-7 ${className ?? ""}`}>
+    <span aria-hidden className="absolute -right-8 -top-8 opacity-[0.10]" style={{ color: getTier(average).color }}>
+      <MilkDrop size={200} />
+    </span>
+
+    <p className="story-kicker text-story-muted-2">The community verdict</p>
+
+    <div className="relative mt-5">
+      <ScoreMark score={average} size="xl" />
+    </div>
+
+    {ranks.length > 0 && (
+      <div className="relative mt-5 border-t border-story-ink/8 pt-4">
+        <ol className="flex flex-col gap-0.5">
+          {ranks.map((r) => (
+            <li key={r.key}>
+              <Link
+                to={r.href}
+                className="group -mx-2 flex items-baseline gap-2.5 rounded-lg px-2 py-1 text-[0.875rem] text-story-ink-2 no-underline transition-colors hover:bg-story-cream-2"
+              >
+                <span className="story-num w-11 shrink-0 text-[1.0625rem] font-bold text-story-ink">#{r.rank}</span>
+                <span className="min-w-0 group-hover:underline">
+                  of {r.total} {r.noun}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+        {ratings < 3 && (
+          <p className="mt-2 text-[0.75rem] leading-snug text-story-muted-2">
+            Based on {ratings === 1 ? "one rating" : "two ratings"}, so its place can still move a lot.
+          </p>
+        )}
+      </div>
+    )}
+
+    {/* Their best carton, when there is more than one to choose between: the
+        thing to buy if you are standing in front of this brand's shelf. */}
+    {best?.productId && (
+      <div className="relative mt-4 border-t border-story-ink/8 pt-4">
+        <Link
+          to={`/product/${best.productId}`}
+          className="group -mx-2 flex items-baseline justify-between gap-3 rounded-lg px-2 py-1 text-[0.875rem] no-underline transition-colors hover:bg-story-cream-2"
+        >
+          <span className="min-w-0 text-story-ink-2">
+            <span className="text-story-muted-2">Their best: </span>
+            <span className="font-bold text-story-ink group-hover:underline">{best.product}</span>
+            {/* "Not Milk" alone is three different Alpro cartons. */}
+            {(best.flavors[0] ?? best.properties[0]) && <> · {best.flavors[0] ?? best.properties[0]}</>}
+          </span>
+          <span className="story-num shrink-0 font-bold" style={{ color: getTier(best.avg).ink }}>
+            {best.avg.toFixed(1)}
+          </span>
+        </Link>
+      </div>
+    )}
+  </StoryCard>
+);
 
 export default BrandDetail;
