@@ -22,11 +22,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 beforeEach(() => rpc.mockReset());
 
 /**
- * The RPC anonymises a rating's timestamp by zeroing it, so "no date" arrives
- * as the epoch rather than as null. Taken literally it makes seven ratings in
- * ten look older than the site, and the brand index printed "Jan 1970".
+ * Ratings imported without a known date were stored at the epoch, so "no date"
+ * can arrive as 1970 rather than as null. Taken literally it makes them look
+ * older than the site, and the brand index once printed "Jan 1970".
  */
-describe("the anonymised timestamp", () => {
+describe("an unknown date", () => {
   it("reads the epoch as no date at all", async () => {
     rpc.mockResolvedValue({
       data: [row({ created_at: "1970-01-01T00:00:00+00:00" })],
