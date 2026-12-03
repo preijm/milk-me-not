@@ -3,7 +3,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { X } from "lucide-react";
 import { MilkDrop } from "@/components/story";
 import { cn } from "@/lib/utils";
-import { thumbnailPath } from "@/lib/imageCompression";
+import { pictureUrl, thumbnailPath } from "@/lib/imageCompression";
 
 interface FeedImageProps {
   picturePath?: string | null;
@@ -42,8 +42,6 @@ interface FeedImageProps {
   className?: string;
 }
 
-const publicUrl = (path: string) =>
-  `https://jtabjndnietpewvknjrm.supabase.co/storage/v1/object/public/milk-pictures/${encodeURIComponent(path)}`;
 
 export const FeedImage = ({
   picturePath,
@@ -56,8 +54,8 @@ export const FeedImage = ({
 }: FeedImageProps) => {
   const [showEnlarged, setShowEnlarged] = useState(false);
 
-  const imageUrl = picturePath ? publicUrl(picturePath) : null;
-  const thumbUrl = picturePath ? publicUrl(thumbnailPath(picturePath)) : null;
+  const imageUrl = picturePath ? pictureUrl(picturePath) : null;
+  const thumbUrl = picturePath ? pictureUrl(thumbnailPath(picturePath)) : null;
 
   /* The card shows the thumbnail; the dialog shows the photo.
      A thumbnail is ~70KB against ~3MB, and the card it fills is 104px wide on

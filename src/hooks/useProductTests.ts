@@ -1,120 +1,79 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { MilkTestResult } from "@/types/milk-test";
 import { SortConfig } from "./useAggregatedResults";
 
 export type { SortConfig };
 
+const SORTABLE = new Set([
+  "created_at",
+  "username",
+  "rating",
+  "drink_preference",
+  "price_quality_ratio",
+  "shop_name",
+  "notes",
+  "picture_path",
+]);
+
+const sortTests = (tests: MilkTestResult[], { column, direction }: SortConfig) => {
+  const key = (SORTABLE.has(column) ? column : "created_at") as keyof MilkTestResult;
+  const dir = SORTABLE.has(column) ? direction : "desc";
+  return [...tests].sort((a, b) => {
+    const av = key === "created_at" ? new Date(a.created_at || 0).getTime() : a[key];
+    const bv = key === "created_at" ? new Date(b.created_at || 0).getTime() : b[key];
+    if (av == null && bv == null) return 0;
+    if (av == null) return dir === "asc" ? -1 : 1;
+    if (bv == null) return dir === "asc" ? 1 : -1;
+    if (av < bv) return dir === "asc" ? -1 : 1;
+    if (av > bv) return dir === "asc" ? 1 : -1;
+    return 0;
+  });
+};
+
+/**
+ * Every rating of one product, for anyone who opens its page.
+ *
+ * One call for signed-in and signed-out readers alike: the same
+ * `get_all_milk_tests` the feed uses. That function withholds `user_id` and
+ * `username` from a signed-out caller at the source (see
+ * `20261203130000_withhold_names_from_signed_out_callers.sql`) and returns the
+ * score, note, photo, shop and drink to everyone, which is what the feed has
+ * shown visitors all along.
+ *
+ * Signed-out readers used to get a second path here: the anonymised
+ * aggregate, with note, shop and photo blanked on top, so the product page hid
+ * from a visitor exactly what the feed showed them. `nameHidden` marks those
+ * rows the way the feed does, so a card can draw a blurred byline rather than
+ * a name it does not have.
+ */
 export const useProductTests = (productId: string | null, sortConfig: SortConfig) => {
+  // Keyed on the reader, so signing in on the page refetches with names.
+  const { user } = useAuth();
+  const signedIn = !!user;
+
   return useQuery({
-    queryKey: ['milk-tests-details', productId, sortConfig],
+    queryKey: ["milk-tests-details", productId, sortConfig, signedIn],
     queryFn: async () => {
       if (!productId) return [];
-      
-      console.log(`Fetching tests for product ID: ${productId}`);
-      
-      // Check if user is authenticated to see full details
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      if (user) {
-        // Authenticated users can see all community tests for this product
-        const { data: productTests, error } = await supabase.rpc('get_all_milk_tests', {
-          page_limit: 200,
-          page_offset: 0,
-          filter_product_id: productId,
-        });
-        
-        if (error) {
-          console.error("Error fetching all product tests:", error);
-          throw error;
-        }
-      
-        // Apply sorting to the filtered tests
-        const detailSortableColumns = [
-          'created_at', 'username', 'rating', 'drink_preference', 'price_quality_ratio', 
-          'shop_name', 'notes', 'picture_path'
-        ];
-        
-        const sortedTests = [...productTests];
-        
-        if (detailSortableColumns.includes(sortConfig.column)) {
-          sortedTests.sort((a, b) => {
-            const aValue = a[sortConfig.column as keyof typeof a];
-            const bValue = b[sortConfig.column as keyof typeof b];
-            
-            if (aValue == null && bValue == null) return 0;
-            if (aValue == null) return sortConfig.direction === 'asc' ? -1 : 1;
-            if (bValue == null) return sortConfig.direction === 'asc' ? 1 : -1;
-            
-            if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
-            if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
-            return 0;
-          });
-        } else {
-          // Default ordering by created_at descending
-          sortedTests.sort((a, b) => {
-            const aDate = new Date(a.created_at || 0);
-            const bDate = new Date(b.created_at || 0);
-            return bDate.getTime() - aDate.getTime();
-          });
-        }
-        
-        console.log(`Retrieved ${sortedTests.length} community test results for product`);
-        if (sortedTests.length > 0) {
-          console.log("Sample community test data:", sortedTests[0]);
-        }
-        
-        // Process all community results with full details
-        const processedData = sortedTests.map(item => {
-          const brandName = item.brand_name || "Unknown Brand";
-          const productName = item.product_name || "Unknown Product";
-          
-          return {
-            ...item,
-            username: item.username || "Anonymous",
-            brand_name: brandName,
-            product_name: productName
-          };
-        });
-        
-        return processedData as MilkTestResult[];
-      } else {
-        // Unauthenticated users get anonymized aggregated data only. Row-level
-        // security blocks a direct select on `milk_tests_aggregated_view` for
-        // the anon role, so this goes through the same security-definer RPC
-        // the public results/home pages already rely on, then filters to this
-        // product client-side.
-        const { data, error } = await supabase.rpc('get_aggregated_milk_tests');
 
-        if (error) {
-          console.error("Error fetching anonymized product data:", error);
-          throw error;
-        }
+      const { data, error } = await supabase.rpc("get_all_milk_tests", {
+        page_limit: 200,
+        page_offset: 0,
+        filter_product_id: productId,
+      });
+      if (error) throw error;
 
-        const filtered = (data || []).filter((item) => item.product_id === productId);
-        console.log(`Retrieved ${filtered.length} anonymized results`);
+      const rows = (data || []).map((item) => ({
+        ...item,
+        brand_name: item.brand_name || "Unknown Brand",
+        product_name: item.product_name || "Unknown Product",
+        ...(signedIn ? {} : { username: null, user_id: null, nameHidden: true }),
+      })) as MilkTestResult[];
 
-        // Process anonymized results - no user data exposed
-        const processedData = filtered.map(item => {
-          const brandName = item.brand_name || "Unknown Brand";
-          const productName = item.product_name || "Unknown Product";
-          
-          return {
-            ...item,
-            id: '', // No individual test IDs for anonymized data
-            username: "Anonymous", // All users are anonymous in public view
-            brand_name: brandName,
-            product_name: productName,
-            notes: null, // No personal notes in public view
-            shop_name: null, // No shop info in public view
-            picture_path: null // No personal pictures in public view
-          };
-        });
-        
-        return processedData as MilkTestResult[];
-      }
+      return sortTests(rows, sortConfig);
     },
-    enabled: !!productId
+    enabled: !!productId,
   });
 };
