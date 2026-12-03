@@ -180,6 +180,9 @@ describe("a brand page", () => {
     draw("/brand/alpro");
     expect(await screen.findByText(/Danone — part of a larger group/)).toBeInTheDocument();
     expect(screen.getByText("Belgium")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /See more on alpro\.com/ })).toHaveAttribute("href", "https://www.alpro.com");
+    // A rating's country is where the rater lives, not where the carton is sold.
+    expect(screen.queryByText("Rated in")).not.toBeInTheDocument();
   });
 
   it("gives a brand the same verdict card a product has", async () => {
