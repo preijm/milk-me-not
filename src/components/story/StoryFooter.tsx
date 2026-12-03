@@ -99,12 +99,12 @@ export const StoryFooter = ({
 
   return (
     <footer className="relative overflow-hidden bg-story-feature text-story-feature-ink">
-      {/* Phones and tablets: the drop peeks in from the corner. On a wide
-          screen that corner is far from the pitch, so from `lg` it moves into
-          the empty half beside the headline instead (below). */}
+      {/* Phones and tablets: the drop peeks in from the corner. From `lg` it
+          sits whole near the right edge, level with the pitch, as the sprig's
+          counterweight on the left. Half off the corner it read as cropped. */}
       {pitch && (
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 text-story-green opacity-[0.16] lg:hidden">
-          <MilkDrop size={340} />
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 text-story-green opacity-[0.16] lg:right-[4%] lg:top-16">
+          <MilkDrop size={320} />
         </div>
       )}
       <div aria-hidden className="pointer-events-none absolute -left-10 bottom-10 text-story-green-dark opacity-[0.07]">
@@ -118,11 +118,7 @@ export const StoryFooter = ({
         )}
       >
         {pitch && (
-        <div className="relative">
-        <div aria-hidden className="pointer-events-none absolute right-[10%] top-1/2 -translate-y-1/2 text-story-green opacity-[0.16] max-lg:hidden">
-          <MilkDrop size={300} />
-        </div>
-        <div className="relative max-w-2xl">
+        <div className="max-w-2xl">
           <Display as="p" size="xl" className="text-story-feature-ink">
             Your turn.
             <br />
@@ -138,7 +134,6 @@ export const StoryFooter = ({
             {cta.label}
             <ArrowRight />
           </StoryButton>
-        </div>
         </div>
         )}
 
