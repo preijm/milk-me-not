@@ -1,4 +1,5 @@
-import { useState, useMemo, lazy, Suspense } from "react";
+import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react";
+import { useLocation } from "react-router-dom";
 import { Loader } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { STATIC_SEO } from "@/lib/staticSeo";
@@ -49,7 +50,20 @@ const Results = () => {
     filters,
     sortConfig,
   ]);
-  const visibleResults = filteredResults.slice(0, visibleCount);
+  // Arriving from a product page's "#8 of 97 oat milks": open on that milk.
+  // It comes as navigation state, not a URL param, because this page rewrites
+  // its query string on mount. Read once, so a later filter change does not
+  // keep jumping back to it.
+  const location = useLocation();
+  const [focusId] = useState<string | null>(
+    () => (location.state as { focus?: string } | null)?.focus ?? null,
+  );
+  const focusIndex = focusId ? filteredResults.findIndex((r) => r.product_id === focusId) : -1;
+  // The list arrives forty at a time, and #202 would be on the sixth batch.
+  // Reveal whole batches up to it, so "Show more" carries on from there.
+  const shownCount =
+    focusIndex >= 0 ? Math.max(visibleCount, Math.ceil((focusIndex + 1) / PAGE_SIZE) * PAGE_SIZE) : visibleCount;
+  const visibleResults = filteredResults.slice(0, shownCount);
   const remaining = filteredResults.length - visibleResults.length;
 
   // The charts read raw ratings, but must show the same slice as the ranking —
@@ -59,6 +73,25 @@ const Results = () => {
     () => new Set(filteredResults.map((r) => r.product_id)),
     [filteredResults],
   );
+
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const focusHandled = useRef(false);
+  useEffect(() => {
+    if (!focusId || focusHandled.current || isLoading || view !== "table" || focusIndex < 0) return;
+    focusHandled.current = true;
+    // A beat for the URL sync on mount to settle before measuring.
+    const scroll = window.setTimeout(() => {
+      document
+        .querySelector(`[data-product-id="${CSS.escape(focusId)}"]`)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+      setHighlightId(focusId);
+    }, 150);
+    const fade = window.setTimeout(() => setHighlightId(null), 2600);
+    return () => {
+      window.clearTimeout(scroll);
+      window.clearTimeout(fade);
+    };
+  }, [focusId, focusIndex, isLoading, view]);
 
   const isMobile = useIsMobile();
   const { user } = useAuth();
@@ -178,13 +211,14 @@ const Results = () => {
               <ResultsCardList
                 results={visibleResults}
                 ranked={sortConfig.column === "avg_rating" && sortConfig.direction === "desc"}
+                highlightId={highlightId}
               />
             ) : (
               <ResultsRankedList
                 results={visibleResults}
                 sortConfig={sortConfig}
                 onSort={handleSort}
-               
+                highlightId={highlightId}
               />
             )
           ) : view === "charts" ? (

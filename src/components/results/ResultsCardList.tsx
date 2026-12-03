@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { backState } from "@/lib/backOrigin";
+import { cn } from "@/lib/utils";
 import { ScoreMark, getTier } from "@/components/story";
 import { BrandMark } from "@/components/story/BrandMark";
 import { ProductIdentity } from "@/components/story/ProductIdentity";
@@ -12,6 +13,8 @@ type ResultsCardListProps = {
    * number is true. See the note on the rank below.
    */
   ranked?: boolean;
+  /** A card to light up briefly: the milk a product page sent you to. */
+  highlightId?: string | null;
 };
 
 /**
@@ -19,7 +22,7 @@ type ResultsCardListProps = {
  * table. Each card leads with brand + product, then the score — the biggest
  * thing on the card — with its tier spelled out underneath.
  */
-export const ResultsCardList = ({ results, ranked = false }: ResultsCardListProps) => {
+export const ResultsCardList = ({ results, ranked = false, highlightId }: ResultsCardListProps) => {
   const back = backState(useLocation(), "All ratings");
 
   return (
@@ -27,7 +30,7 @@ export const ResultsCardList = ({ results, ranked = false }: ResultsCardListProp
     {results.map((r, i) => {
       const tier = getTier(r.avg_rating);
       return (
-        <li key={r.product_id}>
+        <li key={r.product_id} data-product-id={r.product_id}>
           {/* A real link, not a click handler. These rows are how a product
               page is found — by a person opening one in a new tab to compare,
               by someone sending a friend a carton, and by a search engine,
@@ -35,7 +38,10 @@ export const ResultsCardList = ({ results, ranked = false }: ResultsCardListProp
           <Link
             to={`/product/${r.product_id}`}
             state={back}
-            className="story-hairline flex w-full items-center gap-3.5 rounded-[1.25rem] bg-white p-4 text-left no-underline"
+            className={cn(
+              "story-hairline flex w-full items-center gap-3.5 rounded-[1.25rem] p-4 text-left no-underline transition-colors duration-700",
+              highlightId === r.product_id ? "bg-story-green/12" : "bg-white",
+            )}
           >
             {/* The rank appears only when the list is genuinely a ranking.
 

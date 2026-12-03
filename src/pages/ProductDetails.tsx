@@ -320,6 +320,9 @@ const VerdictCard = ({ story, ranks, className }: { story: ProductStory; ranks: 
             <li key={r.key}>
               <Link
                 to={r.href}
+                // The board opens scrolled to this milk, briefly lit, so "#8"
+                // is something you can see rather than take on trust.
+                state={{ focus: story.productId }}
                 className="group -mx-2 flex items-baseline gap-2.5 rounded-lg px-2 py-1 text-[0.875rem] text-story-ink-2 no-underline transition-colors hover:bg-story-cream-2"
               >
                 <span className="story-num w-11 shrink-0 text-[1.0625rem] font-bold text-story-ink">#{r.rank}</span>
