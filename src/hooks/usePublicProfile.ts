@@ -20,6 +20,12 @@ export type PublicProfile = {
   username: string;
   avatarUrl: string | null;
   ratings: PublicRating[];
+  /**
+   * True for a signed-out viewer. Who rated what is for members, so the
+   * ratings were never fetched — a `total` of 0 then means "not shown", not
+   * "none".
+   */
+  ratingsWithheld: boolean;
   total: number;
   average: number | null;
   best: PublicRating | null;
@@ -38,10 +44,14 @@ export type PublicProfile = {
  * `profiles_public` gives the identity; `get_all_milk_tests` is the same
  * public RPC the feed uses and is the only source that carries `user_id`
  * alongside a rating, so the ratings are filtered from it client-side.
+ *
+ * That RPC returns a null `user_id` to a signed-out request, so there is
+ * nothing to filter on: a signed-out viewer gets the identity only, marked
+ * `ratingsWithheld`, rather than a page that claims the person rated nothing.
  */
-export const usePublicProfile = (userId: string | undefined) =>
+export const usePublicProfile = (userId: string | undefined, signedIn: boolean) =>
   useQuery<PublicProfile | null>({
-    queryKey: ["public-profile", userId],
+    queryKey: ["public-profile", userId, signedIn],
     enabled: !!userId,
     queryFn: async () => {
       if (!userId) return null;
@@ -60,7 +70,7 @@ export const usePublicProfile = (userId: string | undefined) =>
       const PAGE = 200;
       const MAX_PAGES = 25;
       const rows: Awaited<ReturnType<typeof supabase.rpc<"get_all_milk_tests">>>["data"] = [];
-      for (let page = 0; page < MAX_PAGES; page += 1) {
+      for (let page = 0; signedIn && page < MAX_PAGES; page += 1) {
         const { data, error } = await supabase.rpc("get_all_milk_tests", {
           page_limit: PAGE,
           page_offset: page * PAGE,
@@ -114,6 +124,7 @@ export const usePublicProfile = (userId: string | undefined) =>
         username: (profileResult.data.username as string) || "Someone",
         avatarUrl: (profileResult.data.avatar_url as string) ?? null,
         ratings,
+        ratingsWithheld: !signedIn,
         total,
         average,
         best: byScore[0] ?? null,

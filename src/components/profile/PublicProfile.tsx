@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Loader } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { usePublicProfile, type PublicRating } from "@/hooks/usePublicProfile";
+import { useAuth } from "@/contexts/AuthContext";
 import { humanizeLabel } from "@/lib/labels";
 import { UserMark } from "@/components/story/UserMark";
 import {
@@ -85,7 +86,8 @@ const RatingRow = ({ rating }: { rating: PublicRating }) => {
  * the project: who they are, how hard they mark, and what they would buy again.
  */
 export const PublicProfile = ({ userId }: { userId: string }) => {
-  const { data, isLoading } = usePublicProfile(userId);
+  const { user } = useAuth();
+  const { data, isLoading } = usePublicProfile(userId, !!user);
   const [visible, setVisible] = useState(PAGE_SIZE);
 
   if (isLoading) {
@@ -140,7 +142,11 @@ export const PublicProfile = ({ userId }: { userId: string }) => {
     <StoryLayout>
       <Seo
         title={`${data.username} — ratings on Milk Me Not`}
-        description={`${data.username} has scored ${data.total} plant milk${data.total === 1 ? "" : "s"} on Milk Me Not.`}
+        description={
+          data.ratingsWithheld
+            ? `${data.username} rates plant milks on Milk Me Not.`
+            : `${data.username} has scored ${data.total} plant milk${data.total === 1 ? "" : "s"} on Milk Me Not.`
+        }
         path={`/profile/${data.id}`}
       />
 
@@ -180,6 +186,9 @@ export const PublicProfile = ({ userId }: { userId: string }) => {
           </div>
         </div>
 
+        {/* Four zeroes and dashes would read as "rated nothing" to a visitor
+            whose ratings were simply not sent. */}
+        {!data.ratingsWithheld && (
         <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-6 border-t border-story-ink/8 pt-8 sm:grid-cols-4">
           <div>
             <dd className="story-num text-[clamp(1.9rem,6vw,2.75rem)] leading-none text-story-ink">{data.total}</dd>
@@ -204,6 +213,7 @@ export const PublicProfile = ({ userId }: { userId: string }) => {
             <dt className="story-kicker mt-2 text-story-muted-2">Lowest given</dt>
           </div>
         </dl>
+        )}
       </Band>
 
       {/* ── How they mark ────────────────────────────────────────────── */}
@@ -259,10 +269,25 @@ export const PublicProfile = ({ userId }: { userId: string }) => {
         </div>
         <Kicker>The receipts</Kicker>
         <Display size="lg" className="mt-4">
-          {data.total > 0 ? `Every carton, most recent first` : "Nothing logged yet"}
+          {data.ratingsWithheld
+            ? "Their ratings are for members"
+            : data.total > 0
+              ? `Every carton, most recent first`
+              : "Nothing logged yet"}
         </Display>
 
-        {data.total === 0 ? (
+        {data.ratingsWithheld ? (
+          <>
+            <Lede className="mt-4 max-w-lg">
+              Scores and products are open to everyone; who rated what is for members. Sign in to see what{" "}
+              {data.username} has scored.
+            </Lede>
+            <StoryLinkButton to="/auth" className="mt-8">
+              Sign in
+              <ArrowRight />
+            </StoryLinkButton>
+          </>
+        ) : data.total === 0 ? (
           <Lede className="mt-4 max-w-lg">
             {data.username} has an account but has not scored anything yet. Somebody should go first.
           </Lede>

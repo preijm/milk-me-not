@@ -13,6 +13,9 @@ import { FeedPullQuote } from "@/components/feed/FeedPullQuote";
 import { FeedContent } from "@/components/feed/FeedContent";
 import { MilkTestResult } from "@/types/milk-test";
 
+/** What a signed-out reader sees where a member's name would be. */
+const MEMBER_BYLINE = "A member";
+
 const Feed = () => {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
@@ -37,7 +40,16 @@ const Feed = () => {
         return year !== 1970;
       });
 
-      return validData as MilkTestResult[];
+      const items = validData as MilkTestResult[];
+
+      // Who rated what is for members. A visitor still sees the carton, the
+      // score, the note and the photo — just not whose they are.
+      //
+      // `get_all_milk_tests` withholds this at the source: it returns null for
+      // `username` and `user_id` to a signed-out request. This puts a byline
+      // where the name would be, and is keyed on the session rather than on
+      // the value so it holds whether or not the names arrive.
+      return user ? items : items.map((item) => ({ ...item, username: MEMBER_BYLINE, user_id: null }));
     },
   });
 
