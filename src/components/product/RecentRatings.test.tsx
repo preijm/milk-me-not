@@ -55,7 +55,7 @@ describe("RecentRatings", () => {
     draw([rating()]);
     fireEvent.click(screen.getByRole("button", { name: /open the 9.5 rating/i }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("How they drank it")).toBeInTheDocument();
+    expect(within(dialog).getByText("Drank it")).toBeInTheDocument();
     expect(within(dialog).getByText("Albert Heijn")).toBeInTheDocument();
     expect(within(dialog).getByText("Netherlands")).toBeInTheDocument();
     expect(within(dialog).getByText("Fair price")).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe("RecentRatings", () => {
     fireEvent.click(screen.getByRole("button", { name: /open the 9.5 rating/i }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).queryByText("Bought at")).not.toBeInTheDocument();
-    expect(within(dialog).queryByText("Price for what you get")).not.toBeInTheDocument();
+    expect(within(dialog).queryByText("Price verdict")).not.toBeInTheDocument();
   });
 
   it("draws no tile for the built page's scores-only rows, which have no id", () => {

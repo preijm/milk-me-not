@@ -108,8 +108,12 @@ export const FeedItem = ({ item }: FeedItemProps) => {
         />
       </div>
 
+      {/* The note as plain italic serif, no box. A cream panel made it a third
+          kind of surface on a white card that is otherwise only hairlines, and
+          its tinted rounded corner read as a chat bubble. The mobile card has
+          always set the note bare; the two layouts now agree. */}
       {item.notes && (
-        <p className="story-serif rounded-xl bg-story-cream px-4 py-3 text-[0.9375rem] italic leading-relaxed text-story-ink-2">
+        <p className="story-serif px-1 text-[0.9375rem] italic leading-relaxed text-story-ink-2">
           &ldquo;{item.notes}&rdquo;
         </p>
       )}

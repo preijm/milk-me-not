@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { QuickRateSheet } from "@/components/story/QuickRateSheet";
@@ -25,7 +25,7 @@ import {
   StoryLinkButton,
   useRateCta,
 } from "@/components/story";
-import { useProductStory, type ProductStory } from "@/components/product/useProductStory";
+import { useProductStory, type ProductStory, type ShopCount } from "@/components/product/useProductStory";
 import { RecentRatings } from "@/components/product/RecentRatings";
 import { productRanks, type ProductRank } from "@/components/product/productRanks";
 import { useAggregatedResults } from "@/hooks/useAggregatedResults";
@@ -245,6 +245,18 @@ const ProductDetails = () => {
               <Lede className="mt-5 max-w-lg">Nobody has rated this one yet. Yours would be the first.</Lede>
             )}
 
+            {/* Where people found it, gathered from every rating that named a
+                shop. It was only ever inside each rating's dialog, one at a
+                time, so "where do I buy this?" had no answer on the page.
+                Worded as what raters did, not as a stockist list: three
+                ratings cannot say where it is not sold. Set like the brand
+                page's "Based in … Rated in …" line, shop names in bold. */}
+            {story.shops.length > 0 && (
+              <p className="mt-3 max-w-2xl text-[0.875rem] font-medium text-story-muted">
+                Bought at <ShopList shops={story.shops} />.
+              </p>
+            )}
+
             {/* Phones get the score directly under the name, full width —
                 this page's entire job is selling this one number. */}
             <VerdictCard story={story} ranks={ranks} className="mt-6 lg:hidden" />
@@ -294,6 +306,31 @@ const ProductDetails = () => {
         />
       )}
     </StoryLayout>
+  );
+};
+
+/** How many shop names to show before "and N more". */
+const SHOP_LIMIT = 3;
+
+/** "EDEKA", "EDEKA and Lidl", "EDEKA, Lidl and Rewe", "EDEKA, Lidl, Rewe and 2 more". */
+const ShopList = ({ shops }: { shops: ShopCount[] }) => {
+  const shown = shops.slice(0, SHOP_LIMIT);
+  const rest = shops.length - shown.length;
+  const items: React.ReactNode[] = shown.map((s) => (
+    <span key={s.name} className="font-bold text-story-ink" translate="no">
+      {s.name}
+    </span>
+  ));
+  if (rest > 0) items.push(<span key="__more">{rest} more</span>);
+  return (
+    <>
+      {items.map((item, i) => (
+        <Fragment key={i}>
+          {i > 0 && (i === items.length - 1 ? " and " : ", ")}
+          {item}
+        </Fragment>
+      ))}
+    </>
   );
 };
 

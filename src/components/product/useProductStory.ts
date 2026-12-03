@@ -17,6 +17,27 @@ import type { MilkTestResult } from "@/types/milk-test";
 
 export type PriceQualityBin = PriceQualityTier & { count: number };
 
+export type ShopCount = { name: string; count: number };
+
+/**
+ * The shops raters bought this carton at, most mentioned first (ties by name).
+ * Names are matched without regard to case or surrounding spaces, so "Edeka"
+ * and "EDEKA " are one shop; the spelling shown is the first one met. Rows
+ * arrive newest first, so that is the latest rater's spelling.
+ */
+export const topShops = (rows: MilkTestResult[]): ShopCount[] => {
+  const byKey = new Map<string, ShopCount>();
+  rows.forEach((r) => {
+    const name = r.shop_name?.trim() || r.shop?.trim();
+    if (!name) return;
+    const key = name.toLowerCase();
+    const hit = byKey.get(key);
+    if (hit) hit.count += 1;
+    else byKey.set(key, { name, count: 1 });
+  });
+  return Array.from(byKey.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+};
+
 export type ProductStory = {
   productId: string;
   brandName: string;
@@ -28,6 +49,8 @@ export type ProductStory = {
   avgScore: number | null;
   tier: ScoreTier;
   topPriceQuality: PriceQualityBin | null;
+  /** Where raters bought it, most often first. */
+  shops: ShopCount[];
   ratings: MilkTestResult[];
   notes: MilkTestResult[];
   isAuthed: boolean;
@@ -97,6 +120,7 @@ export const useProductStory = (productId: string | undefined) => {
       avgScore,
       tier: getTier(avgScore),
       topPriceQuality,
+      shops: topShops(rows),
       ratings: rows,
       notes,
       isAuthed: !!user,
