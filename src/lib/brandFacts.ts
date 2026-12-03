@@ -156,6 +156,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   bjorg: { owner: { name: "Ecotone", kind: "group" }, origin: "FR", website: { url: "https://www.bjorg.fr", checked: "2026-12-03" } },
   zonnatura: { owner: { name: "Ecotone", kind: "group" }, origin: "NL" },
   alnatura: { owner: { name: "Alnatura", kind: "group" }, origin: "DE", website: { url: "https://www.alnatura.de", checked: "2026-12-03" } },
+  "fazer-aito": { owner: { name: "Fazer", kind: "group" }, origin: "FI" },
 
   // provamel.com redirected to Alpro's organic range ("Alpro Bio") when this
   // was checked. That reads like a rebrand inside Danone rather than a brand
@@ -174,6 +175,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   natumi: { owner: { name: "Natumi", kind: "independent" }, origin: "DE", website: { url: "https://www.natumi.com", checked: "2026-12-03" } },
   joya: { owner: { name: "Joya", kind: "independent" }, origin: "AT", website: { url: "https://www.joya.info", checked: "2026-12-03" } },
   sproud: { owner: { name: "Sproud", kind: "independent" }, origin: "SE", website: { url: "https://www.besproud.com", checked: "2026-12-03" } },
+  scotti: { owner: { name: "Riso Scotti", kind: "independent" }, origin: "IT" },
   // The one that came closest to a third entry in the gone list, and is not
   // one: the company went into administration in June 2025 and the brand
   // itself was bought out of it. The name survived its owner.

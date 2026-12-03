@@ -13,9 +13,9 @@ enough ratings to be expected to have it, how many do.
 
 | | Brands | Ratings | Target | At target |
 | --- | ---: | ---: | --- | ---: |
-| Logo | 50% | 82% | 3+ ratings | 24 / 30 |
-| Owner | 46% | 77% | 2+ ratings | 33 / 53 |
-| Based in | 46% | 77% | 2+ ratings | 33 / 53 |
+| Logo | 53% | 83% | 3+ ratings | 24 / 30 |
+| Owner | 49% | 78% | 2+ ratings | 34 / 53 |
+| Based in | 49% | 78% | 2+ ratings | 34 / 53 |
 | Website | 17% | 55% | 2+ ratings | 10 / 39 |
 | Status checked | 4% | 3% | 3+ ratings | 3 / 32 |
 
@@ -73,7 +73,7 @@ Most-rated first. A brand is listed when it has enough ratings for a field and l
 | 2 | Owies | owner, origin, website |
 | 2 | Pinù | owner, origin, website |
 | 2 | Provamel | website |
-| 2 | Scotti | owner, origin, website |
+| 2 | Scotti | website |
 | 2 | Tiptoh | owner, origin, website |
 | 2 | V-Love | owner, origin, website |
 
