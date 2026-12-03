@@ -10,6 +10,7 @@ import {
   Display,
   Kicker,
   Lede,
+  PlantMark,
   ScoreMark,
   StoryLayout,
 } from "@/components/story";
@@ -248,48 +249,75 @@ const BrandDetail = () => {
           {products.length === 1 ? "One product, rated" : `${products.length} products, rated`}
         </Display>
 
-        <ul className="story-hairline mt-5 flex sm:mt-8 flex-col rounded-[1.25rem] bg-white px-4 sm:px-6">
-          {products.map((p) => {
-            const row = (
-              <>
-                {/* The same identity block the scoreboard uses, badges and all.
-                    This list showed the product name and nothing else, and a
-                    product's name is its plant base — so Alpro's page read
-                    "Not Milk, Not Milk, Not Milk, Soya, Soya, Soya". The
-                    flavour and property badges are what tell them apart. */}
-                <span className="min-w-0 flex-1">
-                  <ProductIdentity
-                    brand={brand}
-                    product={p.product}
-                    properties={p.properties}
-                    flavors={p.flavors}
-                    isBarista={p.isBarista}
+        {/* Laid out like the scoreboard and the brand index beside it: column
+            heads, a mark on every row, the ratings in their own column and the
+            score with its tier word. It was a bare list of names and numbers
+            and read as unfinished next to them. The mark is the plant, not the
+            logo — every row here is the same brand. */}
+        <div className="story-hairline mt-5 rounded-[1.25rem] bg-white px-4 pb-1 pt-2 sm:mt-8 sm:px-6 sm:pt-5 lg:px-8">
+          <div className="hidden items-center gap-4 border-b-2 border-story-ink/10 pb-3 md:flex">
+            <span className="w-12 shrink-0" aria-hidden />
+            <span className="story-kicker flex-1 text-story-muted-2">Product</span>
+            <span className="story-kicker w-24 shrink-0 text-right text-story-muted-2">Ratings</span>
+            <span className="story-kicker w-36 shrink-0 text-right text-story-muted-2">Score</span>
+            <span className="w-[18px] shrink-0" aria-hidden />
+          </div>
+
+          <ul className="flex flex-col">
+            {products.map((p) => {
+              const ratingsLabel = `${p.n} rating${p.n === 1 ? "" : "s"}`;
+              const row = (
+                <>
+                  <PlantMark product={p.product} className="h-12 w-12" />
+                  {/* The same identity block the scoreboard uses, badges and
+                      all: a product's name is its plant base, so the flavour
+                      and property badges are what tell two Alpro "Soya"
+                      cartons apart. */}
+                  <span className="min-w-0 flex-1">
+                    <ProductIdentity
+                      brand={brand}
+                      product={p.product}
+                      properties={p.properties}
+                      flavors={p.flavors}
+                      isBarista={p.isBarista}
+                      size="lg"
+                      showMark={false}
+                      showBrand={false}
+                      badgesBelow
+                    />
+                    {/* On a phone the ratings column folds under the name. */}
+                    <span className="mt-1 block text-[0.75rem] font-medium text-story-muted-2 md:hidden">
+                      {ratingsLabel}
+                    </span>
+                  </span>
+                  <span className="hidden w-24 shrink-0 text-right font-sans text-[0.9375rem] font-bold text-story-muted md:block">
+                    {p.n}
+                  </span>
+                  <ScoreMark
+                    score={p.avg}
                     size="md"
-                    showMark={false}
-                    showBrand={false}
-                    badgesBelow
-                    meta={`${p.n} rating${p.n === 1 ? "" : "s"}`}
+                    className="shrink-0 flex-row items-baseline justify-end gap-2.5 md:w-36"
                   />
-                </span>
-                <ScoreMark score={p.avg} size="sm" showTier={false} className="shrink-0" />
-              </>
-            );
-            return (
-              <li key={p.productId ?? p.product} className="border-t border-story-ink/8 first:border-t-0">
-                {p.productId ? (
-                  <Link
-                    to={`/product/${p.productId}`}
-                    className="story-linked-product flex items-center gap-4 py-4 no-underline"
-                  >
-                    {row}
-                  </Link>
-                ) : (
-                  <div className="flex items-center gap-4 py-4">{row}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                  <ArrowRight className="hidden shrink-0 text-story-muted-2 transition-transform group-hover:translate-x-0.5 group-hover:text-story-ink md:block" />
+                </>
+              );
+              return (
+                <li key={p.productId ?? p.product} className="border-b border-story-ink/8 last:border-b-0">
+                  {p.productId ? (
+                    <Link
+                      to={`/product/${p.productId}`}
+                      className="story-linked-product group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden sm:py-5"
+                    >
+                      {row}
+                    </Link>
+                  ) : (
+                    <div className="flex items-center gap-4 py-4 sm:py-5">{row}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
         {gone && (
           <p className="mt-6 max-w-2xl text-[0.875rem] font-medium text-story-muted">
