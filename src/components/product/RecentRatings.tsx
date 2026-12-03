@@ -8,16 +8,18 @@
  *
  * A tile is the glance — the photo, so you can see it was the same carton, the
  * score and one line of the note. The dialog is the rest: who, how they drank
- * it, where they bought it, the price call when they gave one, and the likes
- * and comments the feed card carries.
+ * it, where they bought it and in which country, the price call when they gave
+ * one, and the likes and comments the feed card carries.
+ *
+ * The first tile is the reader's own: "Rate it yourself". It took the place of
+ * the hero's button, so the page asks once, beside the ratings it would join.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatDistanceToNowStrict, format } from "date-fns";
 import { humanizeLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { pictureUrl, thumbnailPath } from "@/lib/imageCompression";
-import { ArrowRight, ScoreMark, StoryButton, StoryDialog, getTier } from "@/components/story";
-import { FeedImage } from "@/components/feed/FeedImage";
+import { ArrowRight, MilkDrop, ScoreMark, StoryButton, StoryDialog } from "@/components/story";
 import { FeedHeader } from "@/components/feed/FeedHeader";
 import { FeedEngagement } from "@/components/feed/FeedEngagement";
 import { FeedComments } from "@/components/feed/FeedComments";
@@ -25,8 +27,8 @@ import { useFeedItemState } from "@/components/feed/useFeedItemState";
 import { resolvePriceQuality } from "./useProductStory";
 import type { MilkTestResult } from "@/types/milk-test";
 
-/** Two rows of four on a laptop; the rest wait behind "Show all". */
-export const TILE_LIMIT = 8;
+/** With the rate tile, two rows of five on a laptop; the rest wait behind "Show all". */
+export const TILE_LIMIT = 9;
 
 /** What the byline says when the name is withheld — the feed's words. */
 const HIDDEN_NAME = "Milk Me Not member";
@@ -65,19 +67,17 @@ const TilePhoto = ({ test }: { test: MilkTestResult }) => {
   const path = test.picture_path;
   const [src, setSrc] = useState(path ? pictureUrl(thumbnailPath(path)) : null);
   const [failed, setFailed] = useState(false);
-  const tier = getTier(test.rating);
 
   if (!path || !src || failed) {
-    // No photo: the score fills the frame, in its tier's tint, so the grid
-    // stays a grid and the number is still the first thing you read.
+    // The feed's own "no photo" frame. It used to be the score in its tier's
+    // tint, which put the same number in the tile twice.
     return (
-      <span
-        className="flex aspect-square w-full items-center justify-center"
-        style={{ backgroundColor: tier.light }}
-        aria-hidden
-      >
-        <span className="story-num text-[2.25rem] font-bold" style={{ color: tier.ink }}>
-          {test.rating.toFixed(1)}
+      <span className="relative flex aspect-square w-full items-center justify-center bg-story-cream-2" aria-hidden>
+        <span className="text-story-ink/8">
+          <MilkDrop size={72} variant="solid" />
+        </span>
+        <span className="absolute bottom-2.5 text-[0.625rem] font-bold uppercase tracking-widest text-story-muted-2">
+          No photo
         </span>
       </span>
     );
@@ -137,6 +137,58 @@ const RatingTile = ({ test, onOpen }: { test: MilkTestResult; onOpen: () => void
   );
 };
 
+/** The reader's own tile: rate this carton, or change the rating they gave it. */
+const RateTile = ({ onRate }: { onRate: () => void }) => (
+  <li className="min-w-0">
+    <button
+      type="button"
+      onClick={onRate}
+      className="group flex h-full min-h-[12rem] w-full flex-col items-center justify-center gap-3 rounded-2xl border-[1.5px] border-dashed border-story-green/50 bg-story-green-wash/40 p-4 text-center transition-colors hover:border-story-green hover:bg-story-green-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-story-green focus-visible:ring-offset-2"
+    >
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-story-green text-white shadow-[0_8px_20px_-8px_rgba(0,184,92,0.7)]">
+        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </span>
+      <span className="font-display text-[1.0625rem] font-bold leading-tight text-story-ink">Rate it yourself</span>
+      <span className="text-[0.75rem] font-medium text-story-muted-2">Takes a minute</span>
+    </button>
+  </li>
+);
+
+/**
+ * The photo at reading size. Shows the thumbnail the tile already loaded,
+ * then the original once it has arrived. Not a button: the dialog already is
+ * the enlarged view, and a second tap into a photo-only view was one too many.
+ */
+const DialogPhoto = ({ path, alt }: { path: string; alt: string }) => {
+  const thumb = pictureUrl(thumbnailPath(path));
+  const full = pictureUrl(path);
+  const [src, setSrc] = useState(thumb);
+
+  // Remounted per rating (the detail is keyed on it), so `src` never carries
+  // one rating's photo into another's.
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => setSrc(full);
+    img.src = full;
+    return () => {
+      img.onload = null;
+    };
+  }, [thumb, full]);
+
+  return (
+    <div className="flex items-center justify-center overflow-hidden rounded-xl bg-story-cream-2">
+      <img
+        src={src}
+        alt={alt}
+        className="max-h-[min(45vh,26rem)] w-auto max-w-full object-contain"
+        onError={() => src !== full && setSrc(full)}
+      />
+    </div>
+  );
+};
+
 const Fact = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <>
     <dt className="text-story-muted">{label}</dt>
@@ -168,21 +220,13 @@ const RatingDetail = ({ test }: { test: MilkTestResult }) => {
   const note = test.notes?.trim();
   const pq = resolvePriceQuality(test.price_quality_ratio);
   const shop = test.shop_name?.trim() || test.shop?.trim();
-  const country = countryName(test.shop_country_code ?? test.country_code);
-  const boughtAt = [shop, country].filter(Boolean).join(", ");
+  const country = countryName(test.country_code ?? test.shop_country_code);
 
   return (
     <div className="flex flex-col gap-5">
-      {test.picture_path && (
-        <FeedImage
-          picturePath={test.picture_path}
-          brandName={test.brand_name ?? "Unknown brand"}
-          productName={test.product_name ?? "Unknown product"}
-          className="rounded-xl"
-        />
-      )}
-
-      <div className="flex items-center justify-between gap-4 pr-8">
+      {/* Byline first, photo after: with the photo on top, the dialog's close
+          button sat on the picture. */}
+      <div className="flex items-center justify-between gap-4 pr-10">
         <FeedHeader
           username={nameOf(test)}
           createdAt={date ? test.created_at : new Date().toISOString()}
@@ -192,25 +236,26 @@ const RatingDetail = ({ test }: { test: MilkTestResult }) => {
         <ScoreMark score={test.rating} size="lg" className="shrink-0 justify-end" />
       </div>
 
+      {test.picture_path && (
+        <DialogPhoto
+          path={test.picture_path}
+          alt={`${test.brand_name ?? ""} ${test.product_name ?? ""}`.trim()}
+        />
+      )}
+
       {note && (
-        <p className="story-serif rounded-xl bg-story-cream px-4 py-3 text-[0.9375rem] italic leading-relaxed text-story-ink-2">
+        <p className="story-serif rounded-xl bg-white px-4 py-3 text-[0.9375rem] italic leading-relaxed text-story-ink-2">
           &ldquo;{note}&rdquo;
         </p>
       )}
 
+      {/* Plain facts, one kind of text. The shop is where it was bought; the
+          country is the rating's own, which is all most ratings carry. */}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[0.875rem]">
         {test.drink_preference && <Fact label="How they drank it">{humanizeLabel(test.drink_preference)}</Fact>}
-        {boughtAt && <Fact label="Bought at">{boughtAt}</Fact>}
-        {pq && (
-          <Fact label="Price for what you get">
-            <span
-              className="rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-[0.06em]"
-              style={{ backgroundColor: pq.light, color: pq.ink }}
-            >
-              {pq.label}
-            </span>
-          </Fact>
-        )}
+        {shop && <Fact label="Bought at">{shop}</Fact>}
+        {country && <Fact label="Country">{country}</Fact>}
+        {pq && <Fact label="Price for what you get">{pq.label}</Fact>}
         {date && <Fact label="Rated on">{format(date, "d MMMM yyyy")}</Fact>}
       </dl>
 
@@ -243,10 +288,12 @@ export const RecentRatings = ({
   ratings,
   isAuthed,
   onJoin,
+  onRate,
 }: {
   ratings: MilkTestResult[];
   isAuthed: boolean;
   onJoin: () => void;
+  onRate: () => void;
 }) => {
   const [openId, setOpenId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -259,7 +306,8 @@ export const RecentRatings = ({
 
   return (
     <div>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <RateTile onRate={onRate} />
         {shown.map((test) => (
           <RatingTile key={test.id} test={test} onOpen={() => setOpenId(test.id)} />
         ))}
@@ -272,10 +320,12 @@ export const RecentRatings = ({
       )}
 
       {!isAuthed && (
-        <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border-[1.5px] border-dashed border-story-ink/15 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex w-full flex-col items-start gap-4 rounded-2xl bg-story-cream-2 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <p className="font-bold text-story-ink">See who rated it, and like or comment</p>
-            <p className="mt-0.5 text-[0.875rem] text-story-muted">A free account, the same one the feed uses.</p>
+            <p className="font-display text-[1.125rem] font-bold text-story-ink">Join the community</p>
+            <p className="mt-0.5 text-[0.9375rem] text-story-muted">
+              See who rated it, like and comment, and add your own. Free, and the same account the feed uses.
+            </p>
           </div>
           <StoryButton onClick={onJoin} size="md" className="w-full shrink-0 sm:w-auto">
             Join free

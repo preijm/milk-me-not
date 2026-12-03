@@ -41,7 +41,7 @@ const rating = (over: Partial<MilkTestResult> = {}): MilkTestResult => ({
 const draw = (ratings: MilkTestResult[], isAuthed = true, onJoin = vi.fn()) =>
   render(
     <MemoryRouter>
-      <RecentRatings ratings={ratings} isAuthed={isAuthed} onJoin={onJoin} />
+      <RecentRatings ratings={ratings} isAuthed={isAuthed} onJoin={onJoin} onRate={vi.fn()} />
     </MemoryRouter>,
   );
 
@@ -70,13 +70,14 @@ describe("RecentRatings", () => {
     expect(screen.getAllByRole("button", { name: /join free/i })).toHaveLength(1);
   });
 
-  it("opens the rating's details: how it was drunk, where it was bought, the price call", async () => {
+  it("opens the rating's details: how it was drunk, the shop, the country, the price call", async () => {
     draw([rating()]);
     fireEvent.click(screen.getByRole("button", { name: /open the 9.5 rating/i }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("How they drank it")).toBeInTheDocument();
-    expect(within(dialog).getByText("Albert Heijn, Netherlands")).toBeInTheDocument();
-    expect(within(dialog).getByText(/fair price/i)).toBeInTheDocument();
+    expect(within(dialog).getByText("Albert Heijn")).toBeInTheDocument();
+    expect(within(dialog).getByText("Netherlands")).toBeInTheDocument();
+    expect(within(dialog).getByText("Fair price")).toBeInTheDocument();
   });
 
   it("leaves out facts the rater did not give", async () => {
@@ -90,6 +91,25 @@ describe("RecentRatings", () => {
   it("draws no tile for the built page's scores-only rows, which have no id", () => {
     draw([rating({ id: "" }), rating({ id: "r2", rating: 8.1 })]);
     expect(screen.getAllByRole("button", { name: /open the/i })).toHaveLength(1);
+  });
+
+  it("offers the reader a tile of their own, first", () => {
+    const onRate = vi.fn();
+    render(
+      <MemoryRouter>
+        <RecentRatings ratings={[rating()]} isAuthed onJoin={vi.fn()} onRate={onRate} />
+      </MemoryRouter>,
+    );
+    const tiles = screen.getAllByRole("listitem");
+    expect(within(tiles[0]).getByText("Rate it yourself")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /rate it yourself/i }));
+    expect(onRate).toHaveBeenCalled();
+  });
+
+  it("does not repeat the score in a tile with no photo", () => {
+    draw([rating({ picture_path: null })]);
+    const tile = screen.getByRole("button", { name: /open the 9.5 rating/i });
+    expect(within(tile).getAllByText("9.5")).toHaveLength(1);
   });
 
   it(`shows ${TILE_LIMIT} tiles, then the rest on request`, async () => {
