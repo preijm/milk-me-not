@@ -28,7 +28,7 @@ interface FAQSectionProps {
  */
 export const FAQSection = ({ title, items }: FAQSectionProps) => {
   return (
-    <div className="story-hairline story-lift mx-auto w-full max-w-4xl rounded-[1.25rem] bg-white p-5 sm:p-8">
+    <div className="story-hairline story-lift w-full max-w-4xl rounded-[1.25rem] bg-white p-5 sm:p-8">
       <h2 className="sr-only">{title}</h2>
 
       <Accordion type="single" collapsible className="w-full">
