@@ -127,7 +127,6 @@ const FAQ = () => {
       {/* ── The scale ────────────────────────────────────────────────── */}
       <Band ground="amber" size="lg">
         <SectionHead
-          kicker="The scale"
           title="Zero to ten, five words, no math"
           lede="Every rating lands on this line. Read the number, read the word underneath it — that's the entire system, in full view."
         />
@@ -262,7 +261,7 @@ const FAQ = () => {
       {/* Paper, not cream-2: the pledge above and the footer below are both on
           the cream-2 feature ground, and three in a row read as one slab. */}
       <Band ground="paper" size="lg">
-        <SectionHead kicker="Still stuck?" title="Everything else, answered" />
+        <SectionHead title="Everything else, answered" />
         <div className="mt-10">
           <FAQSection title="Practical questions" items={supportItems} />
         </div>

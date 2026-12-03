@@ -202,8 +202,7 @@ const MobileApp = () => {
       {/* ── Plain facts ──────────────────────────────────────────────── */}
       <Band ground="amber" size="lg">
         <div className="max-w-2xl">
-          <Kicker>Good to know</Kicker>
-          <Display size="lg" className="mt-4 text-story-ink">
+          <Display size="lg" className="text-story-ink">
             It's the website, in its own window.
           </Display>
           <Lede className="mt-4">

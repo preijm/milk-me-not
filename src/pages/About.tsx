@@ -185,8 +185,7 @@ const About = () => {
       {/* ── The cartons ──────────────────────────────────────────────── */}
       <Band ground="cream" size="lg" width="full" innerClassName="">
         <div className="mx-auto w-full max-w-304 px-5 sm:px-8 lg:px-10">
-          <Kicker>The evidence</Kicker>
-          <Display size="lg" className="mt-4 max-w-2xl">
+          <Display size="lg" className="max-w-2xl">
             Some of the cartons that got us here
           </Display>
           <Lede className="mt-4 max-w-xl">
