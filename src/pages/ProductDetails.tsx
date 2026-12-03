@@ -199,7 +199,7 @@ const ProductDetails = () => {
                 radius="rounded-xl"
               />
               <p
-                className="min-w-0 text-[0.9375rem] font-bold uppercase tracking-[0.08em] text-story-ink-2 group-hover:underline"
+                className="min-w-0 text-[1.0625rem] font-bold uppercase tracking-[0.08em] text-story-ink-2 group-hover:underline"
                 translate="no"
               >
                 {story.brandName}
@@ -210,7 +210,11 @@ const ProductDetails = () => {
               {story.productName}
             </Display>
 
-            {chips.length > 0 && (
+            {/* What the carton is (barista, flavour, fat) and, after it, what
+                most raters said about the price. The rating count used to sit
+                here too; it is the ratings section's heading now, beside the
+                ratings it counts. */}
+            {(chips.length > 0 || story.topPriceQuality) && (
               <ul className="mt-4 flex flex-wrap gap-2">
                 {chips.map((c) => (
                   <li
@@ -226,28 +230,19 @@ const ProductDetails = () => {
                     {c.label}
                   </li>
                 ))}
-              </ul>
-            )}
-
-            {story.count === 0 ? (
-              <Lede className="mt-5 max-w-lg">Nobody has rated this one yet. Yours would be the first.</Lede>
-            ) : (
-              // How many people rated it and what most said about the price,
-              // beside the name: the product's own facts, where the card on
-              // the right is the verdict alone.
-              <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9375rem] text-story-ink-2">
-                <span className="font-bold text-story-ink">
-                  {story.count} {story.count === 1 ? "rating" : "ratings"}
-                </span>
                 {story.topPriceQuality && (
-                  <span
-                    className="rounded-full px-3 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em]"
+                  <li
+                    className="flex items-center rounded-full px-3 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em]"
                     style={{ backgroundColor: story.topPriceQuality.light, color: story.topPriceQuality.ink }}
                   >
                     {story.topPriceQuality.label}
-                  </span>
+                  </li>
                 )}
-              </p>
+              </ul>
+            )}
+
+            {story.count === 0 && (
+              <Lede className="mt-5 max-w-lg">Nobody has rated this one yet. Yours would be the first.</Lede>
             )}
 
             {/* Phones get the score directly under the name, full width —
@@ -276,7 +271,7 @@ const ProductDetails = () => {
           rated is the one in your hand. The detail is one tap away. */}
       <Band ground="paper" size="md" className="pt-6 sm:pt-8 lg:pt-10">
         <SectionHead
-          title={story.count > 0 ? "Recent ratings" : "No ratings yet"}
+          title={story.count > 0 ? `${story.count} ${story.count === 1 ? "rating" : "ratings"}` : "No ratings yet"}
           size="md"
           lede={
             story.count > 0

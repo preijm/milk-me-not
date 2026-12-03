@@ -18,24 +18,23 @@ interface FeedContentProps {
 const PAGE_SIZE = 9;
 
 /**
- * Where a visitor's feed ends: the latest nine, fading out, then this.
+ * Where a visitor's feed ends: the latest nine, then this.
  *
  * Signed out, the feed is a sample — the newest nine cards — and the rest of
- * the stream and the comments are what joining gets you. The panel says that in the site's own light card and green button,
- * with the real size of what is behind it; the fade above it shows the
- * stream carries on rather than stopping.
+ * the stream and the comments are what joining gets you. The panel says that
+ * in the site's own light card and green button, with the real size of what
+ * is behind it.
  */
 const JoinPanel = ({ shown }: { shown: number }) => {
   const { data } = useStoryHome();
   const total = data?.totalRatings;
   return (
     <div className="relative">
-      {/* The stream does not end here; it fades into the panel. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-40 h-40 bg-linear-to-b from-story-paper/0 to-story-paper"
-      />
-      <StoryCard className="story-lift relative mt-2 grid gap-7 p-6 sm:p-9 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+      {/* No fade into the panel any more. The cards above end at different
+          heights, so a fade across the full width caught only the tallest
+          column and left it half-washed-out. Clear space reads as "the sample
+          ends here" without that. */}
+      <StoryCard className="story-lift relative mt-10 grid gap-7 p-6 sm:p-9 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
         <div>
           <Kicker>Members see the rest</Kicker>
           <Display as="h2" size="md" className="mt-3 text-story-ink">

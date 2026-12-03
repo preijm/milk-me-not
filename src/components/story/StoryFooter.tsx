@@ -99,9 +99,12 @@ export const StoryFooter = ({
 
   return (
     <footer className="relative overflow-hidden bg-story-feature text-story-feature-ink">
+      {/* Phones and tablets: the drop peeks in from the corner. From `lg` it
+          sits whole near the right edge, level with the pitch, as the sprig's
+          counterweight on the left. Half off the corner it read as cropped. */}
       {pitch && (
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 text-story-green opacity-[0.16]">
-          <MilkDrop size={340} />
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 text-story-green opacity-[0.16] lg:right-[4%] lg:top-16">
+          <MilkDrop size={320} />
         </div>
       )}
       <div aria-hidden className="pointer-events-none absolute -left-10 bottom-10 text-story-green-dark opacity-[0.07]">
