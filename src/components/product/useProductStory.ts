@@ -1,11 +1,10 @@
 /**
  * Everything the public product page needs, derived from real rows.
  *
- * `useProductTests` already does the honest thing at the data layer: signed-out
- * visitors get anonymised rows (no note text, no username, no photo), signed-in
- * visitors get the full community record. This hook just shapes whatever comes
- * back into the numbers the page draws — average, named tier, a five-tier
- * histogram and a price-to-quality breakdown — so nothing on the page is
+ * `useProductTests` does the honest thing at the data layer: every reader gets
+ * the same ratings the feed shows, and a signed-out one gets them without
+ * names. This hook just shapes them into what the page draws — the average,
+ * its named tier and the most common price call — so nothing on the page is
  * invented.
  */
 import { useMemo } from "react";
@@ -13,10 +12,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useProductDetails } from "@/hooks/useProductDetails";
 import { useProductTests } from "@/hooks/useProductTests";
 import { useProductTestCount } from "@/hooks/useProductTestCount";
-import { getPriceQuality, getTier, SCORE_TIERS, type ScoreTier, type PriceQualityTier } from "@/components/story";
+import { getPriceQuality, getTier, type ScoreTier, type PriceQualityTier } from "@/components/story";
 import type { MilkTestResult } from "@/types/milk-test";
 
-export type TierBin = { tier: ScoreTier; count: number };
 export type PriceQualityBin = PriceQualityTier & { count: number };
 
 export type ProductStory = {
@@ -29,9 +27,6 @@ export type ProductStory = {
   count: number;
   avgScore: number | null;
   tier: ScoreTier;
-  histogram: TierBin[];
-  histogramMax: number;
-  priceQuality: PriceQualityBin[];
   topPriceQuality: PriceQualityBin | null;
   ratings: MilkTestResult[];
   notes: MilkTestResult[];
@@ -74,12 +69,6 @@ export const useProductStory = (productId: string | undefined) => {
     const scored = rows.filter((r): r is MilkTestResult & { rating: number } => typeof r.rating === "number");
     const avgScore = scored.length ? scored.reduce((sum, r) => sum + r.rating, 0) / scored.length : null;
 
-    const histogram: TierBin[] = SCORE_TIERS.map((tier) => ({
-      tier,
-      count: scored.filter((r) => r.rating >= tier.min && r.rating < tier.max).length,
-    }));
-    const histogramMax = Math.max(1, ...histogram.map((b) => b.count));
-
     const pqCounts = new Map<string, number>();
     rows.forEach((r) => {
       const tier = resolvePriceQuality(r.price_quality_ratio);
@@ -107,9 +96,6 @@ export const useProductStory = (productId: string | undefined) => {
       count: realCount ?? scored.length,
       avgScore,
       tier: getTier(avgScore),
-      histogram,
-      histogramMax,
-      priceQuality,
       topPriceQuality,
       ratings: rows,
       notes,

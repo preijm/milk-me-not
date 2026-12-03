@@ -25,17 +25,11 @@ import {
   StoryLinkButton,
   useRateCta,
 } from "@/components/story";
-import { useProductStory, type ProductStory, type PriceQualityBin } from "@/components/product/useProductStory";
-import { ScoreDistribution } from "@/components/product/ScoreDistribution";
-import { RatingsFeed } from "@/components/product/RatingsFeed";
+import { useProductStory, type ProductStory } from "@/components/product/useProductStory";
+import { RecentRatings } from "@/components/product/RecentRatings";
+import { BoardNeighbours } from "@/components/product/BoardNeighbours";
 
 const BackToRatings = () => <BackLink to="/results">All ratings</BackLink>;
-
-/**
- * Below this many ratings the tier histogram and the price breakdown are left
- * out: they would be a few single bars repeating the list right under them.
- */
-const SPREAD_MIN = 5;
 
 const ProductDetails = () => {
   const { productId } = useParams<{ productId: string }>();
@@ -249,52 +243,47 @@ const ProductDetails = () => {
       <PageEdge into="paper" />
 
       {/* ── The ratings ──────────────────────────────────────────────── */}
-      {/* One band, where there used to be two: the spread ("Where the votes
-          actually landed") and the list ("Every rating, unfiltered"). With two
-          ratings a five-tier histogram and a price breakdown are two bars and
-          two ones — a large panel restating the list beneath it. So the spread
-          appears only once there are enough ratings for a shape, and below
-          that the list speaks for itself; each row carries its own price call,
-          and the verdict card above carries the most common one. */}
+      {/* Photo tiles, newest first, with the board beside them.
+
+          This band used to hold a tier histogram and a price breakdown from
+          five ratings up, then a list for members and a "members only" box for
+          everyone else. Most cartons have two or three ratings, so most
+          visitors saw only the box — while the feed showed that same visitor
+          every note and photo with the name blurred. The tiles follow the
+          feed's rule, and a photo is how you check that the carton someone
+          rated is the one in your hand. The detail is one tap away. */}
       <Band ground="paper" size="md" className="pt-6 sm:pt-8 lg:pt-10">
-        <SectionHead
-          title={story.count > 0 ? "Every rating, unfiltered" : "No ratings yet"}
-          size="md"
-          lede={
-            story.count === 0
-              ? undefined
-              : story.isAuthed
-                ? "Real scores from real tests, each one from somebody who drank it."
-                : "The score above is open to everyone. The ratings behind it are for members."
-          }
-        />
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
+          <div className="min-w-0">
+            <SectionHead
+              title={story.count > 0 ? "Recent ratings" : "No ratings yet"}
+              size="md"
+              lede={story.count > 0 ? "Tap one to see who rated it, how they drank it and where they bought it." : undefined}
+            />
 
-        {story.count >= SPREAD_MIN && (
-          <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-8">
-            <StoryCard className="p-5 sm:p-7">
-              <p className="story-kicker mb-5 text-story-muted-2">Where the votes landed</p>
-              <ScoreDistribution bins={story.histogram} max={story.histogramMax} />
-            </StoryCard>
-
-            <PriceQualityPanel bins={story.priceQuality} top={story.topPriceQuality} />
+            {story.count > 0 ? (
+              <div className="mt-6">
+                <RecentRatings ratings={story.ratings} isAuthed={story.isAuthed} onJoin={cta.go} />
+              </div>
+            ) : (
+              <StoryCard className="mt-6 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+                <p className="max-w-md text-[0.9375rem] text-story-muted">
+                  No scores yet for {story.brandName} {story.productName}.
+                </p>
+                <StoryButton onClick={onRateClick} size="md" className="shrink-0">
+                  Be the first to rate it
+                  <ArrowRight />
+                </StoryButton>
+              </StoryCard>
+            )}
           </div>
-        )}
 
-        {story.count > 0 ? (
-          <StoryCard className="mt-6 p-5 sm:p-7">
-            <RatingsFeed ratings={story.ratings} isAuthed={story.isAuthed} onSignIn={cta.go} />
-          </StoryCard>
-        ) : (
-          <StoryCard className="mt-6 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-            <p className="max-w-md text-[0.9375rem] text-story-muted">
-              No scores yet for {story.brandName} {story.productName}.
-            </p>
-            <StoryButton onClick={onRateClick} size="md" className="shrink-0">
-              Be the first to rate it
-              <ArrowRight />
-            </StoryButton>
-          </StoryCard>
-        )}
+          {productId && (
+            <aside className="lg:sticky lg:top-24 lg:self-start">
+              <BoardNeighbours productId={productId} isBarista={story.isBarista} />
+            </aside>
+          )}
+        </div>
       </Band>
 
       {productId && (
@@ -338,36 +327,6 @@ const VerdictCard = ({ story, className }: { story: ProductStory; className?: st
         </span>
       )}
     </div>
-  </StoryCard>
-);
-
-/** Price-to-quality, tracked separately from taste — a fair-priced Gem reads
-    differently from an overpriced one, even at the same score. */
-const PriceQualityPanel = ({ bins, top }: { bins: PriceQualityBin[]; top: PriceQualityBin | null }) => (
-  <StoryCard className="flex flex-col p-5 sm:p-7">
-    <p className="story-kicker text-story-muted-2">Price vs. quality</p>
-    {top ? (
-      <>
-        <p className="story-serif mt-4 text-[1.5rem] font-bold" style={{ color: top.ink }}>
-          {top.label}
-        </p>
-        <p className="mt-1 text-[0.875rem] text-story-muted">
-          The most common call from people who priced this one.
-        </p>
-        <ul className="mt-6 flex flex-col gap-2.5">
-          {bins.map((b) => (
-            <li key={b.key} className="flex items-center justify-between gap-3 text-[0.875rem]">
-              <span className="font-medium" style={{ color: b.ink }}>
-                {b.label}
-              </span>
-              <span className="story-num text-story-muted-2">{b.count}</span>
-            </li>
-          ))}
-        </ul>
-      </>
-    ) : (
-      <p className="mt-4 text-[0.9375rem] text-story-muted">Nobody has rated the price on this one yet.</p>
-    )}
   </StoryCard>
 );
 

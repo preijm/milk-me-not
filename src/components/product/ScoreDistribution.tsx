@@ -5,8 +5,11 @@
  * rest of the site uses, sized by how many real ratings actually landed in
  * each one — so a 6.8 built from a pile of "Good" votes reads differently
  * from a 6.8 split between a crowd of "Gem"s and a crowd of "Poor"s.
+ *
+ * Drawn on the scoreboard's charts. The product page carried it too, from five
+ * ratings up, until its ratings became photo tiles.
  */
-import type { TierBin } from "./useProductStory";
+import type { TierBin } from "@/components/results/chartData";
 
 export const ScoreDistribution = ({ bins, max }: { bins: TierBin[]; max: number }) => (
   <ol className="flex flex-col gap-2.5">

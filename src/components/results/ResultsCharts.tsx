@@ -15,9 +15,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "@/components/story";
 import { ResultsPanel } from "./ResultsPanel";
 import { useRatingFacts } from "@/hooks/useRatingFacts";
-// The product page already draws a tier histogram exactly like this one, and it
-// is the same chart of the same five tiers — so it is borrowed rather than
-// grown a second time.
+// The same five tiers the rest of the site names, drawn by the shared chart.
 import { ScoreDistribution } from "@/components/product/ScoreDistribution";
 import { brandRanges, tierBins, priceQualityBins, withPriceVerdict, MIN_RATINGS_PER_BRAND } from "./chartData";
 import { BrandRangeChart } from "./BrandRangeChart";

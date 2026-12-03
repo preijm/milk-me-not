@@ -173,3 +173,7 @@ export const toFullSizeJpeg = (file: File, name: string): Promise<File> =>
 /** The copy every feed card loads. */
 export const toThumbnail = (file: File, name: string): Promise<File> =>
   renderJpeg(file, name, THUMB_OPTIONS);
+
+/** The public address of a photo in the `milk-pictures` bucket. */
+export const pictureUrl = (path: string) =>
+  `https://jtabjndnietpewvknjrm.supabase.co/storage/v1/object/public/milk-pictures/${encodeURIComponent(path)}`;
