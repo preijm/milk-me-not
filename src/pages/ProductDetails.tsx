@@ -28,7 +28,7 @@ import {
 import { useProductStory, type ProductStory } from "@/components/product/useProductStory";
 import { RecentRatings } from "@/components/product/RecentRatings";
 import { productRanks, type ProductRank } from "@/components/product/productRanks";
-import { usageSummary } from "@/components/product/usageSummary";
+import { topShops } from "@/components/product/topShops";
 import { useAggregatedResults } from "@/hooks/useAggregatedResults";
 
 const BackToRatings = () => <BackLink to="/results">All ratings</BackLink>;
@@ -246,7 +246,7 @@ const ProductDetails = () => {
               <Lede className="mt-5 max-w-lg">Nobody has rated this one yet. Yours would be the first.</Lede>
             )}
 
-            <UsageLine story={story} />
+            <ShopLine story={story} />
 
             {/* Phones get the score directly under the name, full width —
                 this page's entire job is selling this one number. */}
@@ -301,37 +301,24 @@ const ProductDetails = () => {
 };
 
 /**
- * How people drink it and where they found it, from the ratings already on
- * the page: what someone holding the carton wants to know after the score.
- * Says only what the ratings say, so a milk nobody tagged shows nothing.
+ * Where people found it, from the ratings already on the page: what someone
+ * looking for the carton wants to know after the score. How they drank it is
+ * left out: 370 of the first 375 ratings say "cold", the form's default, so
+ * it would read "Mostly drunk cold" on nearly every milk.
  */
-const UsageLine = ({ story }: { story: ProductStory }) => {
-  const { drink, shops } = useMemo(() => usageSummary(story.ratings), [story.ratings]);
-  if (!drink && shops.length === 0) return null;
+const ShopLine = ({ story }: { story: ProductStory }) => {
+  const shops = useMemo(() => topShops(story.ratings), [story.ratings]);
+  if (shops.length === 0) return null;
   return (
-    <ul className="mt-6 flex flex-col gap-1.5 text-[1rem] leading-snug text-story-ink-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
-      {drink && (
-        <li>
-          Mostly drunk <strong className="font-bold text-story-ink">{drink}</strong>
-        </li>
-      )}
-      {drink && shops.length > 0 && (
-        <li aria-hidden className="max-sm:hidden text-story-muted-2">
-          ·
-        </li>
-      )}
-      {shops.length > 0 && (
-        <li>
-          Usually bought at{" "}
-          {shops.map((shop, i) => (
-            <span key={shop}>
-              {i > 0 && " and "}
-              <strong className="font-bold text-story-ink">{shop}</strong>
-            </span>
-          ))}
-        </li>
-      )}
-    </ul>
+    <p className="mt-6 text-[1rem] leading-snug text-story-ink-2">
+      Usually bought at{" "}
+      {shops.map((shop, i) => (
+        <span key={shop}>
+          {i > 0 && " and "}
+          <strong className="font-bold text-story-ink">{shop}</strong>
+        </span>
+      ))}
+    </p>
   );
 };
 
