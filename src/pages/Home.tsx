@@ -191,7 +191,7 @@ const Home = () => {
           lede={
             data?.ratingsThisWeek
               ? `${data.ratingsThisWeek} new rating${data.ratingsThisWeek === 1 ? "" : "s"} landed in the last seven days.`
-              : "Ranked by score, with at least two people in agreement."
+              : "Ranked by score, the best first."
           }
           trailing={
             <Link

@@ -122,16 +122,17 @@ describe("useAggregatedResults", () => {
       expect(data.map((d) => d.product_id)).toEqual(["low", "mid", "high"]);
     });
 
-    // The homepage already required two ratings to name a winner; the board
-    // did not, so one person's 10.0 led it and the two pages disagreed.
-    it("ranks what two people agree on above a lone higher score", async () => {
+    // Every rated product holds a place, as on the product page; a tie on
+    // score goes to the product more people rated.
+    it("ranks a lone higher score first, and breaks a tie on how many rated it", async () => {
       const data = await aggregate([
         fact({ product_id: "lone-ten", rating: 10 }),
+        fact({ product_id: "lone-nine", rating: 9 }),
         fact({ product_id: "agreed", rating: 9 }),
         fact({ product_id: "agreed", rating: 9 }),
         fact({ product_id: "lone-five", rating: 5 }),
       ]);
-      expect(data.map((d) => d.product_id)).toEqual(["agreed", "lone-ten", "lone-five"]);
+      expect(data.map((d) => d.product_id)).toEqual(["lone-ten", "agreed", "lone-nine", "lone-five"]);
     });
 
     it("leaves every other sort exactly as asked, single ratings included", async () => {
