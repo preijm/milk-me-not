@@ -233,7 +233,7 @@ const RatingDetail = ({ test }: { test: MilkTestResult }) => {
     <div className="flex flex-col gap-5">
       {/* Byline first, photo after: with the photo on top, the dialog's close
           button sat on the picture. */}
-      <div className="flex items-center justify-between gap-4 pr-10">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pr-10">
         {test.nameHidden ? (
           <HiddenByline date={date} />
         ) : (
@@ -329,6 +329,9 @@ export const RecentRatings = ({
         title={open ? `A ${open.rating.toFixed(1)} for ${open.brand_name ?? ""} ${open.product_name ?? ""}` : "A rating"}
         hideHeader
         size="md"
+        // A 10.0 is a pixel wider than the room beside a name; a stray
+        // sideways scrollbar is worse than a clipped pixel of shadow.
+        className="overflow-x-hidden"
       >
         {open && <RatingDetail key={open.id} test={open} />}
       </StoryDialog>
