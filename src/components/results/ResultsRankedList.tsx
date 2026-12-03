@@ -9,6 +9,8 @@ type ResultsRankedListProps = {
   results: AggregatedResult[];
   sortConfig: SortConfig;
   onSort: (column: string) => void;
+  /** A row to light up briefly: the milk a product page sent you to. */
+  highlightId?: string | null;
 };
 
 const HEADERS: { column: string; label: string; className: string }[] = [
@@ -21,7 +23,7 @@ const HEADERS: { column: string; label: string; className: string }[] = [
  * The desktop ranking: a dense, edge-to-edge list where the score is the
  * biggest thing on the row and its tier is legible without hovering.
  */
-export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRankedListProps) => {
+export const ResultsRankedList = ({ results, sortConfig, onSort, highlightId }: ResultsRankedListProps) => {
   const back = backState(useLocation(), "All ratings");
 
   // In a card, like the charts and the map beside it and the brand table: the
@@ -50,7 +52,14 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
       {results.map((r, i) => {
         const position = i + 1;
         return (
-          <li key={r.product_id} className="border-b border-story-ink/8 last:border-b-0">
+          <li
+            key={r.product_id}
+            data-product-id={r.product_id}
+            className={cn(
+              "rounded-xl border-b border-story-ink/8 transition-colors duration-700 last:border-b-0",
+              highlightId === r.product_id && "bg-story-green/12",
+            )}
+          >
             {/* A real link, so a row can be opened in a tab, copied, shared
                 and crawled. The sort headers above stay buttons: they change
                 this page rather than going anywhere. */}
