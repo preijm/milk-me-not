@@ -9,6 +9,8 @@ import { useAuthFlow } from "@/hooks/useAuthFlow";
 import { useAuth } from "@/contexts/AuthContext";
 import { useStoryHome, type HomeStory } from "@/components/home/useStoryHome";
 import { peekPendingRating } from "@/lib/pendingRating";
+import { useRecentPhotoRatings } from "@/hooks/useRecentPhotoRatings";
+import { RatingTile } from "@/components/product/RatingTile";
 import logoImg from "@/assets/logo-96.png";
 import { Display, DropList, Kicker, MilkDrop, StoryHeader } from "@/components/story";
 
@@ -62,6 +64,7 @@ const Auth = () => {
     navState?.mode ? navState.mode !== "signup" : !toRate,
   );
   const { data } = useStoryHome();
+  const { data: recent = [] } = useRecentPhotoRatings();
 
   // Someone who scanned a shelf QR has a product waiting on the other side of
   // this form. Saying so is the difference between a detour and a step.
@@ -173,6 +176,20 @@ const Auth = () => {
                 <br />
                 <span className="text-story-green">{heading.accent}</span>
               </Display>
+
+              {/* Three real ratings, photo first: what the reader is joining,
+                  shown rather than described, in the space the headline left
+                  empty beside the form. Each opens its product. */}
+              {recent.length > 0 && !shouldShowEmailPending && !isPasswordReset && (
+                <div className="mt-8 max-w-136">
+                  <p className="story-kicker text-story-muted-2">Rated lately</p>
+                  <ul className="mt-3 grid grid-cols-3 gap-3">
+                    {recent.map((r) => (
+                      <RatingTile key={r.id} test={r} to={`/product/${r.product_id}`} />
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {pending?.label && (
                 <p className="mt-5 inline-flex items-center gap-2.5 rounded-full bg-story-green-wash px-4 py-2 text-[0.875rem] font-bold text-story-green-dark">
