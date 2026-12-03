@@ -39,7 +39,18 @@ const BrandRangeRow = ({ row }: { row: BrandRange }) => {
           <span className="block truncate text-[0.8125rem] font-bold leading-tight text-story-ink sm:text-sm">
             {row.brand}
           </span>
-          <span className="block text-[0.6875rem] font-medium text-story-muted-2">{row.n} ratings</span>
+          {/* The span sits here, in plain text, on every row. It used to be a
+              dark pill that appeared over the bar on hover — which covered
+              the thing it described, and told a phone nothing at all. The
+              label column is too narrow for it on a phone, where the table
+              under "Show the numbers" still carries it. */}
+          <span className="block whitespace-nowrap text-[0.6875rem] font-medium text-story-muted-2">
+            {row.n} ratings
+            <span className="hidden tabular-nums sm:inline">
+              {" "}
+              · {row.min.toFixed(1)}–{row.max.toFixed(1)}
+            </span>
+          </span>
         </span>
       </span>
 
@@ -60,15 +71,6 @@ const BrandRangeRow = ({ row }: { row: BrandRange }) => {
           className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-story-green ring-2 ring-white"
           style={{ left: `${pct(row.avg)}%` }}
         />
-
-        {/* The exact span, on hover. The table below carries it without hovering. */}
-        <span
-          aria-hidden
-          className="story-num pointer-events-none absolute -top-0.5 hidden -translate-x-1/2 whitespace-nowrap rounded-full bg-story-ink px-2 py-0.5 text-[0.625rem] text-white opacity-0 transition-opacity group-hover:opacity-100 sm:block"
-          style={{ left: `${left + width / 2}%` }}
-        >
-          {row.min.toFixed(1)}–{row.max.toFixed(1)}
-        </span>
       </span>
 
       <span className={`${VALUE_COL} story-num text-[0.9375rem] tabular-nums text-story-ink sm:text-[1.0625rem]`}>
