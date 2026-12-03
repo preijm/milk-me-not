@@ -1,5 +1,5 @@
 /**
- * Initials for a brand with no logo. "Oddly Good" is OG, "Provamel" is PR.
+ * Initials for a brand with no logo. "Oddly Good" is OG, "Voelkel" is VO.
  *
  * Capitalised words win, so "Take it Veggie" is TV rather than TI — the
  * connector is not part of how anyone says the name.
