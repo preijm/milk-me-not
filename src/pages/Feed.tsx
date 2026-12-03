@@ -9,7 +9,6 @@ import { useHighlightScroll } from "@/hooks/useHighlightScroll";
 import { Band, SectionHead, StoryLayout } from "@/components/story";
 import { cn } from "@/lib/utils";
 import { FeedHero } from "@/components/feed/FeedHero";
-import { FeedPullQuote } from "@/components/feed/FeedPullQuote";
 import { FeedContent } from "@/components/feed/FeedContent";
 import { MilkTestResult } from "@/types/milk-test";
 
@@ -75,13 +74,10 @@ const Feed = () => {
 
       <FeedHero items={feedItems} isLoading={isLoading} isAuthenticated={!!user} />
 
-      {/* Desktop only for a member. It is real content rather than pitch — one
-          verdict set at editorial scale — but it is also 310px showing an item
-          that appears again in the stream a moment later, and on a phone that
-          is the last thing between someone and the feed they opened. */}
-      {!isLoading && feedItems.length > 0 && (
-        <FeedPullQuote items={feedItems} className={user ? "hidden lg:block" : undefined} />
-      )}
+      {/* There was a "Verdict of the moment" band here: one review set at
+          editorial scale. It was 500px showing a card that appears again in
+          the stream a moment later, and it pushed the feed itself off the
+          first screen, so it went. */}
 
       {/* One ground the whole way down for a member on a phone.
           The compact head sits on cream and this band was paper, so a hard
