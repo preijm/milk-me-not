@@ -11,6 +11,10 @@ vi.mock("./FeedMobileStream", () => ({
   FeedMobileStream: ({ items }: { items: MilkTestResult[] }) => <div data-testid="grid">{items.length} cards</div>,
 }));
 
+vi.mock("@/components/home/useStoryHome", () => ({
+  useStoryHome: () => ({ data: { totalRatings: 374 } }),
+}));
+
 const { FeedContent } = await import("./FeedContent");
 
 const items = (n: number) =>
@@ -26,8 +30,9 @@ const draw = (n: number, isAuthenticated: boolean) =>
 describe("FeedContent", () => {
   it("ends a visitor's feed on the invitation to join, not on 'show more'", () => {
     draw(9, false);
-    expect(screen.getByText(/the rest is for members/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /create an account/i })).toHaveAttribute("href", "/auth");
+    expect(screen.getByText(/that was 9 of 374 ratings/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /join free/i })).toHaveAttribute("href", "/auth");
+    expect(screen.getByRole("link", { name: /log in/i })).toHaveAttribute("href", "/auth");
     expect(screen.queryByRole("button", { name: /show \d+ more/i })).not.toBeInTheDocument();
   });
 
@@ -35,6 +40,6 @@ describe("FeedContent", () => {
     draw(20, true);
     expect(screen.getByText("9 cards")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /show 9 more/i })).toBeInTheDocument();
-    expect(screen.queryByText(/the rest is for members/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/members see the rest/i)).not.toBeInTheDocument();
   });
 });
