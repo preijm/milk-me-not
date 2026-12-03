@@ -21,7 +21,7 @@ anything that isn't a letter or number turned into a hyphen:
 
 Accents and Nordic letters are folded (`ö` → `o`, `ø` → `o`, `æ` → `ae`),
 `+` becomes `plus`, `&` becomes `and`. If a brand is spelled two ways in the
-data, add an entry to `ALIASES` in `src/lib/brandLogo.ts` rather than
+data, add an entry to `LOGO_ALIASES` in `src/lib/brandNames.ts` rather than
 duplicating the file.
 
 `.svg`, `.png`, `.webp`, `.jpg` and `.avif` all work. SVG is best where you
@@ -190,7 +190,9 @@ deliberate design, not a broken state — so there is no need to chase all 71.
 Adding a file for a brand with two ratings costs a download on every build and
 buys almost nothing; check the brand's rating count before hunting for its logo.
 
-The board is the place to check that, not this list, which goes stale. The
+The board is the place to check that, not this list, which goes stale.
+`npm run brands:audit` does exactly that and prints the gap ranked by ratings,
+alongside missing home countries, websites and stale status checks. The
 site's own `get_aggregated_milk_tests` RPC is readable with the publishable key, so
 counting ratings per brand and running each name through `getBrandLogo` gives
 the real gap in a few seconds — and resolving through `getBrandLogo` rather

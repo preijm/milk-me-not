@@ -18,7 +18,7 @@
  * no migration, no `reviewed` gate on a typo, and every change visible in a
  * diff next to the source it came from.
  */
-import { brandSlug } from "./brandLogo";
+import { brandSlug } from "./brandNames";
 
 /**
  * Three things get called a "brand" on this board, and they fail in three
@@ -26,7 +26,7 @@ import { brandSlug } from "./brandLogo";
  *
  * - `own-label` — a supermarket's own line. Buyable in one chain, and it
  *   rarely dies; it gets renamed. It wears the retailer's mark, which is what
- *   the ALIASES in `brandLogo.ts` already encode.
+ *   the LOGO_ALIASES in `brandNames.ts` already encode.
  * - `group` — one brand in a large portfolio. It disappears by portfolio
  *   decision, market by market. Wunda left the UK eighteen months before the
  *   Netherlands.
@@ -63,6 +63,22 @@ export type BrandFacts = {
    * the name. Flattening that into a state would lose the half that matters.
    */
   note?: string;
+  /**
+   * Where the company is based, ISO-3166 alpha-2. One answer per brand, which
+   * is why it is the home and not the market: Alpro is sold in dozens of
+   * countries but is Belgian in exactly one. Where a brand is *sold* is not
+   * curated at all — the brand page reads it off the ratings, which is both
+   * free and never stale. For an own-label, the chain's home.
+   */
+  origin?: string;
+  /**
+   * The brand's own site. Dated like `status`, because a domain outlives the
+   * company behind it: DUG's became a for-sale page, and a lapsed domain can
+   * be bought by anyone. Only linked while the brand is not discontinued.
+   * Confirm the domain from a source before adding it — two plausible guesses
+   * (sproud.com, berief.de) were both wrong.
+   */
+  website?: { url: string; checked: string };
 };
 
 /**
@@ -73,6 +89,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   // ── Gone, and this is why the file exists ────────────────────────────
   wunda: {
     owner: { name: "Nestlé", kind: "group" },
+    origin: "CH",
     status: {
       state: "discontinued",
       markets: ["GB", "NL"],
@@ -83,6 +100,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   },
   dug: {
     owner: { name: "Veg of Lund", kind: "independent" },
+    origin: "SE",
     status: {
       // dug.se is a parked for-sale page and the parent's certificate no
       // longer matches its own domain.
@@ -99,6 +117,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   // wrong for nearly every reader here.
   "arla-jord": {
     owner: { name: "Arla Foods", kind: "group" },
+    origin: "DK",
     status: {
       state: "listed",
       checked: "2026-08-30",
@@ -110,41 +129,50 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   // ── Supermarket own-labels ───────────────────────────────────────────
   // The chain is the useful half here: it is the difference between "rated 8.1"
   // and "rated 8.1, and only Lidl sells it".
-  vemondo: { owner: { name: "Lidl", kind: "own-label", chain: "Lidl" } },
-  "my-vay": { owner: { name: "Aldi", kind: "own-label", chain: "Aldi" } },
-  biobio: { owner: { name: "Netto Marken-Discount", kind: "own-label", chain: "Netto" } },
-  "take-it-veggie": { owner: { name: "Kaufland", kind: "own-label", chain: "Kaufland" } },
-  "ah-terra": { owner: { name: "Albert Heijn", kind: "own-label", chain: "Albert Heijn" } },
-  jumbo: { owner: { name: "Jumbo", kind: "own-label", chain: "Jumbo" } },
-  picnic: { owner: { name: "Picnic", kind: "own-label", chain: "Picnic" } },
-  "edeka-bio-my-veggie": { owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" } },
-  "rewe-bio": { owner: { name: "REWE", kind: "own-label", chain: "REWE" } },
-  "bio-plus": { owner: { name: "Superunie", kind: "own-label" } },
-  dmbio: { owner: { name: "dm-drogerie markt", kind: "own-label", chain: "dm" } },
+  vemondo: { owner: { name: "Lidl", kind: "own-label", chain: "Lidl" }, origin: "DE" },
+  "my-vay": { owner: { name: "Aldi", kind: "own-label", chain: "Aldi" }, origin: "DE" },
+  biobio: { owner: { name: "Netto Marken-Discount", kind: "own-label", chain: "Netto" }, origin: "DE" },
+  "take-it-veggie": { owner: { name: "Kaufland", kind: "own-label", chain: "Kaufland" }, origin: "DE" },
+  "ah-terra": { owner: { name: "Albert Heijn", kind: "own-label", chain: "Albert Heijn" }, origin: "NL" },
+  jumbo: { owner: { name: "Jumbo", kind: "own-label", chain: "Jumbo" }, origin: "NL" },
+  picnic: { owner: { name: "Picnic", kind: "own-label", chain: "Picnic" }, origin: "NL" },
+  "edeka-bio-my-veggie": { owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" }, origin: "DE" },
+  "rewe-bio": { owner: { name: "REWE", kind: "own-label", chain: "REWE" }, origin: "DE" },
+  "bio-plus": { owner: { name: "Superunie", kind: "own-label" }, origin: "NL" },
+  dmbio: { owner: { name: "dm-drogerie markt", kind: "own-label", chain: "dm" }, origin: "DE" },
   // Looked like a dead startup — vehappy.eu does not resolve — and is nothing
   // of the sort: an EDEKA group line sold through Netto, so it never had a
   // site of its own. A domain that does not answer is not evidence.
-  vehappy: { owner: { name: "EDEKA", kind: "own-label", chain: "Netto" } },
+  vehappy: { owner: { name: "EDEKA", kind: "own-label", chain: "Netto" }, origin: "DE" },
 
   // ── Brands inside a larger portfolio ─────────────────────────────────
-  alpro: { owner: { name: "Danone", kind: "group" } },
-  "friesche-vlag": { owner: { name: "FrieslandCampina", kind: "group" } },
-  campina: { owner: { name: "FrieslandCampina", kind: "group" } },
-  "oddly-good": { owner: { name: "Valio", kind: "group" } },
-  sojasun: { owner: { name: "Triballat Noyal", kind: "group" } },
-  elovena: { owner: { name: "Raisio", kind: "group" } },
-  bjorg: { owner: { name: "Ecotone", kind: "group" } },
-  zonnatura: { owner: { name: "Ecotone", kind: "group" } },
-  alnatura: { owner: { name: "Alnatura", kind: "group" } },
+  alpro: { owner: { name: "Danone", kind: "group" }, origin: "BE", website: { url: "https://www.alpro.com", checked: "2026-12-03" } },
+  "friesche-vlag": { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL" },
+  campina: { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL" },
+  "oddly-good": { owner: { name: "Valio", kind: "group" }, origin: "FI", website: { url: "https://www.oddlygood.com", checked: "2026-12-03" } },
+  sojasun: { owner: { name: "Triballat Noyal", kind: "group" }, origin: "FR" },
+  elovena: { owner: { name: "Raisio", kind: "group" }, origin: "FI" },
+  bjorg: { owner: { name: "Ecotone", kind: "group" }, origin: "FR", website: { url: "https://www.bjorg.fr", checked: "2026-12-03" } },
+  zonnatura: { owner: { name: "Ecotone", kind: "group" }, origin: "NL" },
+  alnatura: { owner: { name: "Alnatura", kind: "group" }, origin: "DE", website: { url: "https://www.alnatura.de", checked: "2026-12-03" } },
+
+  // provamel.com redirected to Alpro's organic range ("Alpro Bio") when this
+  // was checked. That reads like a rebrand inside Danone rather than a brand
+  // that stopped, so it is a note and not a status until a source says which.
+  provamel: {
+    owner: { name: "Danone", kind: "group" },
+    origin: "BE",
+    note: "Provamel's own site now sends visitors to Alpro's organic range (checked 3 December 2026), so the brand appears to have been folded into Alpro.",
+  },
 
   // ── Their own companies ──────────────────────────────────────────────
-  oatly: { owner: { name: "Oatly Group", kind: "independent" } },
-  vly: { owner: { name: "vly foods", kind: "independent" } },
-  berief: { owner: { name: "Berief Food", kind: "independent" } },
-  "rude-health": { owner: { name: "Rude Health", kind: "independent" } },
-  natumi: { owner: { name: "Natumi", kind: "independent" } },
-  joya: { owner: { name: "Joya", kind: "independent" } },
-  sproud: { owner: { name: "Sproud", kind: "independent" } },
+  oatly: { owner: { name: "Oatly Group", kind: "independent" }, origin: "SE", website: { url: "https://www.oatly.com", checked: "2026-12-03" } },
+  vly: { owner: { name: "vly foods", kind: "independent" }, origin: "DE" },
+  berief: { owner: { name: "Berief Food", kind: "independent" }, origin: "DE", website: { url: "https://www.berief-food.de", checked: "2026-12-03" } },
+  "rude-health": { owner: { name: "Rude Health", kind: "independent" }, origin: "GB", website: { url: "https://www.rudehealth.com", checked: "2026-12-03" } },
+  natumi: { owner: { name: "Natumi", kind: "independent" }, origin: "DE", website: { url: "https://www.natumi.com", checked: "2026-12-03" } },
+  joya: { owner: { name: "Joya", kind: "independent" }, origin: "AT", website: { url: "https://www.joya.info", checked: "2026-12-03" } },
+  sproud: { owner: { name: "Sproud", kind: "independent" }, origin: "SE", website: { url: "https://www.besproud.com", checked: "2026-12-03" } },
   // The one that came closest to a third entry in the gone list, and is not
   // one: the company went into administration in June 2025 and the brand
   // itself was bought out of it. The name survived its owner.
@@ -153,6 +181,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   // so the key here has to be the catalogue's own spelling.
   "mighty-drinks": {
     owner: { name: "The Mighty Kitchen", kind: "independent" },
+    origin: "GB",
     note: "Mighty Drinks went into administration in June 2025; the brand and its recipes were bought by The Mighty Kitchen. Whether it is back on a shelf here has not been checked.",
   },
 };
@@ -160,7 +189,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
 /**
  * What we hold on a brand, by the name the board spells it with.
  *
- * Deliberately does **not** go through `brandLogo`'s ALIASES. Those exist to
+ * Deliberately does **not** go through the logo aliases (`LOGO_ALIASES`). Those exist to
  * borrow a retailer's *artwork* — Vemondo wears Lidl's mark — and ownership
  * must not ride along with them: Lidl being alive says nothing about whether
  * Vemondo still exists. Every alias here is written out on its own line above,
@@ -180,3 +209,6 @@ export const brandState = (brandName: string | null | undefined): BrandState =>
 
 /** How many brands we have recorded anything about — for the index's own copy. */
 export const brandFactCount = (): number => Object.keys(BRAND_FACTS).length;
+
+/** Every recorded brand, by slug — for `scripts/brand-audit.ts`, not the page. */
+export const allBrandFacts = (): Readonly<Record<string, BrandFacts>> => BRAND_FACTS;

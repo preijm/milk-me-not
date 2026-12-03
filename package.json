@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "types:gen": "bunx tsx scripts/gen-db-types.ts",
+    "brands:audit": "bunx tsx scripts/brand-audit.ts",
     "preview": "vite preview",
     "prepare": "husky",
     "predev": "bunx tsx scripts/generate-sitemap.ts",

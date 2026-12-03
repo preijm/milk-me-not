@@ -17,7 +17,7 @@ import {
 import { ProductIdentity } from "@/components/story/ProductIdentity";
 import { ProductSortHeader, ProductSortSheet } from "@/components/brand/ProductSortControls";
 import { productSortQuery, readProductSort, sortProducts, type ProductSort } from "@/components/brand/brandProductSort";
-import { findBrandName, productsForBrand } from "@/components/brand/brandSummary";
+import { countriesForBrand, findBrandName, productsForBrand } from "@/components/brand/brandSummary";
 import { RATING_FACTS_KEY, fetchRatingFacts } from "@/hooks/useRatingFacts";
 import { backState } from "@/lib/backOrigin";
 import { brandFacts, brandState } from "@/lib/brandFacts";
@@ -63,6 +63,25 @@ const readableMarkets = (codes: string[]) => {
   });
 };
 
+/** Country names that read wrong without "the" in a sentence. */
+const WITH_ARTICLE = new Set(["NL", "GB", "US", "CZ", "PH"]);
+
+/** ["NL", "DE", "BE"] → "the Netherlands, Germany and Belgium". */
+const countryList = (codes: string[]) => {
+  const named = readableMarkets(codes).map((name, i) => (WITH_ARTICLE.has(codes[i]) ? `the ${name}` : name));
+  if (named.length <= 1) return named.join("");
+  return `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}`;
+};
+
+/** "https://www.oatly.com/" → "oatly.com" — what a reader recognises. */
+const siteLabel = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+};
+
 /**
  * One maker, everything the board has from them, and whether you can still buy
  * any of it.
@@ -80,6 +99,7 @@ const BrandDetail = () => {
 
   const brand = useMemo(() => findBrandName(facts, slug, brandSlug), [facts, slug]);
   const products = useMemo(() => (brand ? productsForBrand(facts, brand) : []), [facts, brand]);
+  const ratedIn = useMemo(() => (brand ? countriesForBrand(facts, brand) : []), [facts, brand]);
 
   // In the query string, like the brand index, so a sorted page is a link. The
   // router state goes along or the back link would forget where you came from.
@@ -137,6 +157,8 @@ const BrandDetail = () => {
 
   const owner = info?.owner;
   const gone = state === "discontinued";
+  const origin = info?.origin;
+  const website = gone ? undefined : info?.website;
 
   return (
     <StoryLayout>
@@ -228,6 +250,30 @@ const BrandDetail = () => {
               <> — sold at {owner.chain}, and nowhere else.</>
             ) : (
               <> — {owner.name}.</>
+            )}
+          </p>
+        )}
+
+        {/* Two different countries, on purpose. Where the company is based is
+            one curated answer; where it has been rated comes off the ratings
+            and is the one a reader can act on. The link is withheld once a
+            brand is gone: its domain is the first thing to lapse, and a lapsed
+            domain can be bought by anyone. */}
+        {(origin || ratedIn.length > 0 || website) && (
+          <p
+            className={`max-w-2xl text-[0.875rem] font-medium text-story-muted ${owner ? "mt-2" : "mt-3 sm:mt-6"}`}
+          >
+            {origin && <>Based in {countryList([origin])}. </>}
+            {ratedIn.length > 0 && <>Rated in {countryList(ratedIn)}. </>}
+            {website && (
+              <a
+                href={website.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-story-green-dark underline-offset-2 hover:underline"
+              >
+                {siteLabel(website.url)} ↗
+              </a>
             )}
           </p>
         )}
