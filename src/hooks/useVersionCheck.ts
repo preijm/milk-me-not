@@ -33,12 +33,13 @@ export interface VersionCheckResult {
   /** The build this tab is running, and what the edge is serving now. */
   buildId: string;
   deployedBuildId: string | null;
+  /** The edge is serving a different build from the one this tab runs. */
+  buildIsStale: boolean;
   hasUpdate: boolean;
   /**
    * A newer *published* release, as opposed to merely a newer build.
    *
-   * The two are different things and the banner has to say the right one. The
-   * `app_versions` row is not necessarily newer than what is running — it is
+   * The two are different things. The `app_versions` row is not necessarily newer than what is running — it is
    * simply the most recent row there is — so its version number is only worth
    * printing when it actually beats the running one.
    */
@@ -117,7 +118,7 @@ export function useVersionCheck(): VersionCheckResult {
 
       const id = await fetchDeployedBuildId(controller.signal);
       // A failed check leaves the last known answer alone rather than
-      // retracting an update the reader has already been offered.
+      // forgetting an update already found.
       if (id) setDeployedBuildId(id);
     };
 
@@ -165,21 +166,22 @@ export function useVersionCheck(): VersionCheckResult {
   const buildIsStale = isStaleBuild(BUILD_ID, deployedBuildId);
   const hasUpdate = buildIsStale || publishedIsNewer;
 
+  const isMajor = latestVersion
+    ? publishedIsNewer && (isMajorUpdate(APP_VERSION, latestVersion.version) || latestVersion.is_major)
+    : false;
+
   /**
-   * What a dismissal is remembered against.
-   *
-   * A published version where there is one, so "remind me tomorrow" survives
-   * across builds of the same release; otherwise the deployed build id, which
-   * is the only name this update has. Dismissing then lasts until the next
-   * deploy, which is the right lifetime for "there is a newer bundle".
+   * Only a major release says anything. A merely newer build is picked up
+   * silently on the next page change (ReloadOnNavigation), so there is nothing
+   * to ask of the reader.
    */
-  const noticeKey = publishedIsNewer && latestVersion ? latestVersion.version : deployedBuildId;
+  const noticeKey = isMajor && latestVersion ? latestVersion.version : null;
 
   const showUpdateNotice = useMemo(
-    () => Boolean(hasUpdate && noticeKey && shouldShowVersion(noticeKey)),
+    () => Boolean(noticeKey && shouldShowVersion(noticeKey)),
     // `dismissals` is the render trigger for a localStorage write.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasUpdate, noticeKey, dismissals],
+    [noticeKey, dismissals],
   );
 
   const dismissUpdate = useCallback(
@@ -191,10 +193,6 @@ export function useVersionCheck(): VersionCheckResult {
     [noticeKey],
   );
 
-  const isMajor = latestVersion
-    ? publishedIsNewer && (isMajorUpdate(APP_VERSION, latestVersion.version) || latestVersion.is_major)
-    : false;
-
   return {
     isLoading,
     error,
@@ -202,6 +200,7 @@ export function useVersionCheck(): VersionCheckResult {
     currentVersion: APP_VERSION,
     buildId: BUILD_ID,
     deployedBuildId,
+    buildIsStale,
     hasUpdate,
     publishedIsNewer,
     isMajor,

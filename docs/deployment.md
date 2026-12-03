@@ -1,4 +1,4 @@
-# Deployment and the update banner
+# Deployment and how open tabs update
 
 _Moved out of CLAUDE.md on 2026-11-24 so it is read only when needed._
 
@@ -34,23 +34,28 @@ keeps its bundle for as long as it stays open. Cache headers cannot help:
 The build stamps a `BUILD_ID` — the commit sha in CI, a timestamp locally —
 into the bundle *and* into `dist/version.json`, from the one constant in
 `vite.config.ts`. `useVersionCheck` fetches that file at load, when the tab
-returns to the foreground (throttled to 5 minutes) and every 30 minutes, and
-shows `UpdateBanner` when it differs. Nothing has to be remembered at release
-time, which is the whole point.
+returns to the foreground (throttled to 5 minutes) and every 30 minutes;
+when it differs, `ReloadOnNavigation` does a full page load on the next link
+click to another page. Nothing has to be remembered at release time, which is
+the whole point.
+
+There used to be a banner asking for a refresh; the owner dropped it on
+2026-12-03 because it appeared after every deploy. The reload only follows a
+link click: not Back/Forward, not the app's own redirects (their toast would be
+lost), and not when leaving a page with a form. It tries once per deployed
+build per tab, so it cannot loop. `UpdateModal` still shows for a major release.
 
 Two things that look redundant and are not:
 
 - **The fetch treats anything unexpected as "no answer".** The assets Worker
   serves `index.html` with a 200 for any path it cannot find, so a deploy
   missing this file answers with HTML rather than a 404. Reading that as a new
-  version would put the banner in front of every reader forever.
+  version would reload every reader's tab for nothing.
 - **`app_versions` and `APP_VERSION` still exist, and no longer decide this.**
   That table carries release notes. It held one row,
-  `1.0.0` from January, while the site deployed dozens of times — and because
-  `APP_VERSION` is also `1.0.0`, `isNewerVersion` was permanently false and the
-  banner could not fire at all. It is fine for that row to be stale now; the
-  banner only prints a version number when the row genuinely beats the running
-  one.
+  `1.0.0` from January, while the site deployed dozens of times, so comparing
+  against it never detected anything. It is fine for that row to be stale; it
+  only feeds the major-release modal.
 
 
 

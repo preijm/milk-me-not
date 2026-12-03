@@ -24,8 +24,8 @@ export const BUILD_ID: string =
  * Null rather than a guess, in every failing case. The Worker serves the SPA
  * fallback for anything it cannot find, so a deploy that somehow lacks this
  * file answers with `index.html` and a 200 — parsed as JSON that fails, or as
- * JSON of the wrong shape. Treating either as "a new version" would put an
- * update banner in front of every reader on every check, forever.
+ * JSON of the wrong shape. Treating either as "a new version" would
+ * reload every reader for nothing.
  *
  * `cache: no-store` and a query string because the point is to defeat exactly
  * the caching this exists to detect.
