@@ -2,6 +2,8 @@ import { createRoot } from 'react-dom/client'
 import { HelmetProvider } from 'react-helmet-async'
 import App from './App.tsx'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
+import { captureBuiltProduct, hasBuiltProduct } from './lib/builtProduct'
+import { preloadProductPage } from './lib/productPage'
 import { startErrorReporting } from './lib/errorReporting'
 import { registerServiceWorker } from './lib/registerServiceWorker'
 import { recoverFromStaleDeploys } from './lib/staleDeploy'
@@ -29,7 +31,7 @@ recoverFromStaleDeploys();
 // Makes the site installable from a phone's browser. Caches nothing.
 registerServiceWorker();
 
-createRoot(document.getElementById("root")!).render(
+const mount = () => createRoot(document.getElementById("root")!).render(
   // Outside every provider on purpose. The crash this exists for came from
   // inside one of them, and a boundary within the tree would have gone down
   // with it.
@@ -39,3 +41,10 @@ createRoot(document.getElementById("root")!).render(
     </HelmetProvider>
   </ErrorBoundary>
 );
+
+// A product's file carries its data. Take it, and have the page's code ready
+// too, so the first thing drawn is the finished page. Not a top-level await:
+// the page's chunk may import this one, and each would wait for the other.
+captureBuiltProduct(document);
+if (hasBuiltProduct()) void preloadProductPage().then(mount);
+else mount();

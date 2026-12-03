@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from "fs";
 import { dirname, resolve } from "path";
 import { supabase } from "../src/integrations/supabase/client";
 import { buildSitemap, type RatingRow } from "../src/lib/sitemap";
-import { productHeads, type ProductRatingRow } from "../src/lib/productSeo";
+import { productHeads, type ProductFacts, type ProductRatingRow } from "../src/lib/productSeo";
 import { PRODUCT_HEADS_FILE } from "../src/lib/staticSeo";
 
 const TIMEOUT_MS = 10_000;
@@ -44,6 +44,27 @@ async function fetchRatings(): Promise<(RatingRow & ProductRatingRow)[] | null> 
   }
 }
 
+/**
+ * The same view the product page reads, not the names on the ratings: the two
+ * spell properties differently ("no_sugar" and "Unsweetened"), and a page drawn
+ * from one and then the other would change its labels in front of the reader.
+ * Null for "no answer": the files then carry a head and no data.
+ */
+async function fetchFacts(): Promise<ProductFacts[] | null> {
+  try {
+    const { data, error } = await supabase
+      .from("product_search_view")
+      .select("id,brand_name,product_name,is_barista,property_names,flavor_names")
+      .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+    if (error) throw new Error(error.message);
+    return data as ProductFacts[];
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    console.warn(`::warning::product heads: could not read products (${reason}); writing heads without data`);
+    return null;
+  }
+}
+
 const rows = await fetchRatings();
 const xml = buildSitemap(rows);
 writeFileSync(resolve("public/sitemap.xml"), xml);
@@ -55,7 +76,7 @@ console.log(`sitemap.xml written (${count} entries, ${rows ? `${rows.length} rat
 // reads this after the bundle is written and stamps each into
 // dist/product/<id>.html. Always written — `{}` when the fetch failed — so a
 // file left over from an earlier run can never ship stale heads.
-const heads = productHeads(rows);
+const heads = productHeads(rows, await fetchFacts());
 const headsPath = resolve(PRODUCT_HEADS_FILE);
 mkdirSync(dirname(headsPath), { recursive: true });
 writeFileSync(headsPath, JSON.stringify(heads));

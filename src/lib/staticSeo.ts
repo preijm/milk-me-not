@@ -84,7 +84,7 @@ const escapeAttr = (s: string) =>
 export function htmlForRoute(
   shell: string,
   path: string,
-  { title, description }: { title: string; description: string },
+  { title, description, data }: { title: string; description: string; data?: unknown },
 ): string {
   const t = escapeAttr(title);
   const d = escapeAttr(description);
@@ -108,8 +108,19 @@ export function htmlForRoute(
 
   const titleTag = /<title>[^<]*<\/title>/;
   if (!titleTag.test(withTags)) throw new Error("index.html has no <title>");
-  return withTags.replace(
+  const withHead = withTags.replace(
     titleTag,
     () => `<title>${t}</title>\n    <link rel="canonical" href="${url}" />`,
+  );
+  if (!data) return withHead;
+
+  // Not a program: the browser keeps the text and runs nothing. `<` is escaped
+  // so that no name can close the element early.
+  const root = '<div id="root">';
+  if (!withHead.includes(root)) throw new Error("index.html has no root");
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return withHead.replace(
+    root,
+    () => `<script type="application/json" id="built-product">${json}</script>\n    ${root}`,
   );
 }

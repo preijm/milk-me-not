@@ -14,6 +14,7 @@ import { InstallBanner } from "@/components/install/InstallBanner";
 import { LaunchScreenDone } from "@/components/install/LaunchScreenDone";
 const Home = lazy(() => import("./pages/Home"));
 import { Loader } from "lucide-react";
+import { loadProductPage } from "@/lib/productPage";
 
 // Lazy-loaded routes for code splitting
 const Results = lazy(() => import("./pages/Results"));
@@ -23,7 +24,7 @@ const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Account = lazy(() => import("./pages/Account"));
-const ProductDetails = lazy(() => import("./pages/ProductDetails"));
+const ProductDetails = lazy(loadProductPage);
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Feed = lazy(() => import("./pages/Feed"));
 const MobileApp = lazy(() => import("./pages/MobileApp"));

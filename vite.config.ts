@@ -74,7 +74,7 @@ const routeHeads = () => ({
     // of the home page's. A product added since the last deploy has no file
     // and gets index.html, as every product did before this.
     const headsFile = path.resolve(PRODUCT_HEADS_FILE);
-    const heads: Record<string, { title: string; description: string }> = existsSync(headsFile)
+    const heads: Record<string, { title: string; description: string; data?: unknown }> = existsSync(headsFile)
       ? JSON.parse(readFileSync(headsFile, "utf8"))
       : {};
     const ids = Object.keys(heads);

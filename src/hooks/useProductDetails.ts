@@ -1,5 +1,9 @@
+import type { Tables } from "@/integrations/supabase/types";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { builtProductFor } from "@/lib/builtProduct";
+
+type ProductRow = Tables<"product_search_view">;
 
 export const useProductDetails = (productId: string | undefined) => {
   return useQuery({
@@ -29,6 +33,9 @@ export const useProductDetails = (productId: string | undefined) => {
       console.log("Product details fetched:", product);
       return product;
     },
-    enabled: !!productId
+    enabled: !!productId,
+    // The row as the build saw it. Dated 0, so the query above still runs.
+    initialData: () => builtProductFor(productId)?.product as ProductRow | undefined,
+    initialDataUpdatedAt: 0,
   });
 };
