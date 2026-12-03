@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ScoreMark } from "@/components/story";
+import { ArrowRight, ScoreMark, StoryCard } from "@/components/story";
 import { ProductIdentity } from "@/components/story/ProductIdentity";
 import { cn } from "@/lib/utils";
 import { isRanked, isRankingSort, type AggregatedResult, type SortConfig } from "@/hooks/useAggregatedResults";
@@ -27,8 +27,11 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
   const ranking = isRankingSort(sortConfig);
   const firstUnranked = ranking ? results.findIndex((r) => !isRanked(r)) : -1;
 
+  // In a card, like the charts and the map beside it and the brand table: the
+  // table was the one view on this page that sat on the bare ground, so
+  // switching tabs jumped between framed and unframed.
   return (
-  <div>
+  <StoryCard className="px-6 pb-1 pt-6 lg:px-8">
     <div className="flex items-center gap-4 border-b-2 border-story-ink/10 pb-3">
       <span className="w-10 shrink-0" aria-hidden />
       <span className="w-14 shrink-0" aria-hidden />
@@ -50,7 +53,7 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
       {results.map((r, i) => {
         const position = !ranking ? i + 1 : isRanked(r) ? i + 1 : null;
         return (
-          <li key={r.product_id} className="border-b border-story-ink/8">
+          <li key={r.product_id} className="border-b border-story-ink/8 last:border-b-0">
             {i === firstUnranked && <UnrankedDivider className="border-b border-story-ink/8 py-4" />}
             {/* A real link, so a row can be opened in a tab, copied, shared
                 and crawled. The sort headers above stay buttons: they change
@@ -91,6 +94,6 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
         );
       })}
     </ol>
-  </div>
+  </StoryCard>
   );
 };
