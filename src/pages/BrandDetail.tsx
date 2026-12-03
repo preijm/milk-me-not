@@ -21,7 +21,7 @@ import {
 import { ProductIdentity } from "@/components/story/ProductIdentity";
 import { ProductSortHeader, ProductSortSheet } from "@/components/brand/ProductSortControls";
 import { productSortQuery, readProductSort, sortProducts, type ProductSort } from "@/components/brand/brandProductSort";
-import { brandSummaries, countriesForBrand, findBrandName, productsForBrand } from "@/components/brand/brandSummary";
+import { brandSummaries, findBrandName, productsForBrand } from "@/components/brand/brandSummary";
 import { brandRanks, type BrandRank } from "@/components/brand/brandRanks";
 import { RATING_FACTS_KEY, fetchRatingFacts } from "@/hooks/useRatingFacts";
 import { backState } from "@/lib/backOrigin";
@@ -94,7 +94,6 @@ const BrandDetail = () => {
 
   const brand = useMemo(() => findBrandName(facts, slug, brandSlug), [facts, slug]);
   const products = useMemo(() => (brand ? productsForBrand(facts, brand) : []), [facts, brand]);
-  const ratedIn = useMemo(() => (brand ? countriesForBrand(facts, brand) : []), [facts, brand]);
   const ranks = useMemo(() => (brand ? brandRanks(brandSummaries(facts), brand) : []), [facts, brand]);
 
   // In the query string, like the brand index, so a sorted page is a link. The
@@ -175,7 +174,6 @@ const BrandDetail = () => {
     });
   }
   if (origin) details.push({ label: "Based in", value: readableMarkets([origin])[0] });
-  if (ratedIn.length > 0) details.push({ label: "Rated in", value: readableMarkets(ratedIn).join(", ") });
   // Silence for unchecked, as before: under Alpro, "nobody has checked" read
   // as a broken page rather than an honest gap.
   if (state === "listed") {
@@ -194,7 +192,7 @@ const BrandDetail = () => {
           rel="noopener noreferrer"
           className="font-bold text-story-green-dark underline-offset-2 hover:underline"
         >
-          {siteLabel(website.url)} ↗
+          See more on {siteLabel(website.url)} ↗
         </a>
       ),
     });
@@ -270,10 +268,10 @@ const BrandDetail = () => {
             )}
 
             {/* The details, as a list a reader can scan down: who owns it,
-                where the company is, where people here have drunk it, and its
-                site. Two different countries on purpose — the home is one
-                curated answer, the rated-in comes off the ratings and is the
-                one a reader can act on. The link is withheld once a brand is
+                where the company is, and its site. There is deliberately no
+                "Rated in": the country on a rating is where the rater lives,
+                not where the carton is sold, so it read as availability it
+                does not show. The link is withheld once a brand is
                 gone: its domain is the first thing to lapse, and a lapsed
                 domain can be bought by anyone. Rows with nothing to say are
                 left out rather than shown as "unknown". */}

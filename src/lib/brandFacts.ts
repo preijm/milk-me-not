@@ -67,8 +67,8 @@ export type BrandFacts = {
    * Where the company is based, ISO-3166 alpha-2. One answer per brand, which
    * is why it is the home and not the market: Alpro is sold in dozens of
    * countries but is Belgian in exactly one. Where a brand is *sold* is not
-   * curated at all — the brand page reads it off the ratings, which is both
-   * free and never stale. For an own-label, the chain's home.
+   * recorded: the ratings cannot say it either, since a rating's country is
+   * where the rater lives. For an own-label, the chain's home.
    */
   origin?: string;
   /**

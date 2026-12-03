@@ -109,7 +109,7 @@ console.log(`- Home country: ${share((r) => !!r.origin)}`);
 console.log(`- Website (or own-label, which has none): ${share((r) => !!r.website || facts[r.slug]?.owner?.kind === "own-label")}`);
 console.log(`- Status checked: ${share((r) => r.state !== "unchecked")}\n`);
 
-console.log("| ratings | brand | rated in | logo | owner | origin | website | status | oldest check |");
+console.log("| ratings | brand | raters in | logo | owner | origin | website | status | oldest check |");
 console.log("| ---: | --- | --- | :-: | :-: | :-: | --- | --- | ---: |");
 for (const r of rows) {
   const stale = r.staleDays === null ? "—" : `${r.staleDays}d${r.staleDays > STALE_AFTER_DAYS ? " ⚠" : ""}`;
