@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { MIN_RATINGS_TO_RANK } from "@/hooks/useAggregatedResults";
 
 export type LeaderboardEntry = {
   productId: string;
@@ -99,19 +98,16 @@ export const useStoryHome = () =>
         baseCounts[entry.base] = (baseCounts[entry.base] ?? 0) + 1;
       });
 
-      // Rank by score, but require corroboration so a lone 10.0 cannot top the
-      // board ahead of a product a dozen people agree on.
-      const leaderboard = scored
-        .filter((e) => e.ratings >= MIN_RATINGS_TO_RANK)
-        .sort((a, b) => b.score - a.score || b.ratings - a.ratings)
-        .slice(0, 6);
+      // The scoreboard's order: best score first, a tie to the product more
+      // people rated. Every rated product counts, as on the board.
+      const leaderboard = [...scored].sort((a, b) => b.score - a.score || b.ratings - a.ratings).slice(0, 6);
 
       return {
         totalRatings,
         brands: brandNames.size,
         products: byProduct.size,
         ratingsThisWeek: recentResult.count ?? 0,
-        leaderboard: leaderboard.length > 0 ? leaderboard : scored.sort((a, b) => b.score - a.score).slice(0, 6),
+        leaderboard,
         baseCounts,
       };
     },

@@ -20,16 +20,6 @@ export type AggregatedResult = {
   most_recent_date: string;
 };
 
-/**
- * How many people have to agree before a product holds a position.
- *
- * One person's 10.0 used to lead the scoreboard while the homepage, which
- * already required two ratings, named a different winner. Both read this now.
- */
-export const MIN_RATINGS_TO_RANK = 2;
-
-export const isRanked = (result: Pick<AggregatedResult, "count">) => result.count >= MIN_RATINGS_TO_RANK;
-
 /** The one sort that is a ranking: best score first. */
 export const isRankingSort = ({ column, direction }: SortConfig) =>
   column === "avg_rating" && direction === "desc";
@@ -75,8 +65,11 @@ const sortProducts = (results: AggregatedResult[], { column, direction }: SortCo
         return (a.brand_name || "").localeCompare(b.brand_name || "");
       case "product_name":
         return (a.product_name || "").localeCompare(b.product_name || "");
+      // A tie on score goes to the product more people rated. The product
+      // page's ranks (`productRanks`) order the same way, so a milk holds the
+      // same place on the board, the homepage and its own page.
       case "avg_rating":
-        return a.avg_rating - b.avg_rating;
+        return a.avg_rating - b.avg_rating || a.count - b.count;
       case "count":
         return a.count - b.count;
       case "created_at":
@@ -87,13 +80,11 @@ const sortProducts = (results: AggregatedResult[], { column, direction }: SortCo
     }
   };
 
-  const sorted = [...results].sort((a, b) => (direction === "asc" ? compare(a, b) : -compare(a, b)));
-
-  // The ranking leads with products two or more people have rated; the ones
-  // rated once follow in the same score order, unranked. Every other sort is
-  // just an ordering and stays as asked.
-  if (!isRankingSort({ column, direction })) return sorted;
-  return [...sorted.filter(isRanked), ...sorted.filter((r) => !isRanked(r))];
+  // Every rated product holds a place. There used to be a two-rating minimum,
+  // which the product page did not apply, so one milk could be #1 on the
+  // board and #7 on its own page. The product page warns when a place rests
+  // on a single rating instead.
+  return [...results].sort((a, b) => (direction === "asc" ? compare(a, b) : -compare(a, b)));
 };
 
 /**
