@@ -204,15 +204,14 @@ const Home = () => {
           }
         />
 
-        <ol className="mt-10 flex flex-col">
+        <ol className="-mx-3 mt-10 flex flex-col">
           {(isLoading ? Array.from({ length: 5 }) : leaderboard.slice(0, 5)).map((raw, i) => {
             const entry = raw as (typeof leaderboard)[number] | undefined;
-            const tier = getTier(entry?.score);
             return (
               <li key={entry?.productId ?? i} className="border-t border-story-ink/8 last:border-b">
                 <Link
                   to={entry ? `/product/${entry.productId}` : "/results"}
-                  className="group flex items-center gap-4 py-5 no-underline sm:gap-6 sm:py-6"
+                  className="group flex items-center gap-4 rounded-xl px-3 py-5 no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden sm:gap-6 sm:py-6"
                 >
                   <span className="story-num w-7 shrink-0 text-[1.5rem] leading-none text-story-muted-2 sm:w-10 sm:text-[2rem]">
                     {i + 1}
@@ -227,15 +226,15 @@ const Home = () => {
                     <span className="block truncate font-sans text-[0.9375rem] sm:text-base">
                       <span className="font-medium text-story-muted">{entry?.brand ?? "Loading"}</span>
                       <span className="mx-1.5 text-story-muted-2">·</span>
-                      <span className="font-bold text-story-ink group-hover:underline">{entry?.product ?? "…"}</span>
+                      <span className="font-bold text-story-ink">{entry?.product ?? "…"}</span>
                     </span>
                     <span className="mt-1 block text-[0.8125rem] font-medium text-story-muted-2">
-                      {entry ? `${entry.ratings} rating${entry.ratings === 1 ? "" : "s"} · ${tier.blurb}` : "—"}
+                      {entry ? `${entry.ratings} rating${entry.ratings === 1 ? "" : "s"}` : "—"}
                     </span>
                   </span>
 
                   <ScoreMark score={entry?.score} size="md" className="shrink-0 flex-col items-end gap-0 sm:flex-row sm:items-baseline sm:gap-2.5" />
-                  <ArrowRight className="hidden shrink-0 text-story-muted-2 sm:block" />
+                  <ArrowRight className="hidden shrink-0 text-story-muted-2 transition-transform group-hover:translate-x-0.5 group-hover:text-story-ink sm:block" />
                 </Link>
               </li>
             );

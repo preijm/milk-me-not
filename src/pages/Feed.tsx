@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobileOrTablet } from "@/hooks/use-mobile";
 import { useHighlightScroll } from "@/hooks/useHighlightScroll";
-import { Band, SectionHead, StoryLayout } from "@/components/story";
+import { Band, StoryLayout } from "@/components/story";
 import { cn } from "@/lib/utils";
 import { FeedHero } from "@/components/feed/FeedHero";
 import { FeedContent } from "@/components/feed/FeedContent";
@@ -97,27 +97,14 @@ const Feed = () => {
       <Band
         ground="paper"
         size={user ? "sm" : "lg"}
-        className={cn(user && "bg-story-cream lg:bg-story-paper")}
+        className={cn(user ? "bg-story-cream lg:bg-story-paper" : "pt-8 sm:pt-10 lg:pt-12")}
       >
-        {/* Signposting for a first-time reader; 148px of it for a member who
-            opened the feed to read the feed. The compact page head above has
-            already said what this is. */}
-        {!user && (
-          <SectionHead
-            title="Every carton, in the order it was opened"
-            lede={isMobileOrTablet ? undefined : "No filters, no curation — this is what the community is actually drinking, right now."}
-            size="md"
-          />
-        )}
-
-        <div className={user ? "" : "mt-8"}>
-          <FeedContent
-            items={feedItems}
-            isLoading={isLoading}
-            isAuthenticated={!!user}
-            variant={isMobileOrTablet ? "mobile" : "desktop"}
-          />
-        </div>
+        <FeedContent
+          items={feedItems}
+          isLoading={isLoading}
+          isAuthenticated={!!user}
+          variant={isMobileOrTablet ? "mobile" : "desktop"}
+        />
       </Band>
     </StoryLayout>
   );

@@ -118,7 +118,32 @@ test.describe("brand pages", () => {
     expect(errors).toEqual([]);
   });
 
-  test("a sorted view can be arrived at by link", async ({ page }) => {
+  test("the back link returns through a sorted brand to the filtered index", async ({ page }) => {
+    const errors = collectPageErrors(page);
+    await stubBackend(page, fixtures);
+
+    await page.goto("/brands?kind=group");
+    await page.locator("a[href='/brand/alpro']").click();
+    await expect(page.locator("a[href^='/product/']").first()).toHaveAttribute("href", "/product/a2");
+
+    await page.getByRole("button", { name: "Highest score" }).click();
+    await page.getByRole("button", { name: "Most rated" }).click();
+    await expect(page).toHaveURL(/sortColumn=count&sortDir=desc$/);
+    await expect(page.locator("a[href^='/product/']").first()).toHaveAttribute("href", "/product/a1");
+
+    // Pressing a sort must not forget where the page was opened from.
+    await expect(page.getByRole("link", { name: "All brands" })).toHaveAttribute("href", "/brands?kind=group");
+
+    await page.locator("a[href='/product/a1']").click();
+    await expect(page).toHaveURL(/\/product\/a1$/);
+    await page.goBack();
+    await page.getByRole("link", { name: "All brands" }).click();
+    await expect(page).toHaveURL(/\/brands\?kind=group$/);
+
+    expect(errors).toEqual([]);
+  });
+
+  test("a sorted view can be arrived at by link",async ({ page }) => {
     const errors = collectPageErrors(page);
     await stubBackend(page, fixtures);
 

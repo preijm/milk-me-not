@@ -57,6 +57,18 @@ export const inferPlantBase = (text: string | null | undefined): PlantBase => {
 };
 
 /**
+ * Every plant a product name spells out, in the order it names them, for a
+ * mark that shows a blend. Whole words only, so "Peach" is not a pea.
+ */
+export const plantBasesIn = (text: string | null | undefined): PlantBase[] => {
+  const haystack = (text ?? "").toLowerCase();
+  return PLANT_BASES.map((base) => ({ base, at: haystack.search(new RegExp(`\\b${base.key}[as]?\\b`)) }))
+    .filter(({ at }) => at >= 0)
+    .sort((a, b) => a.at - b.at)
+    .map(({ base }) => base);
+};
+
+/**
  * Whether a product is made from the given plant, for filtering.
  *
  * `inferPlantBase` picks one base per product, which is right for a mark and

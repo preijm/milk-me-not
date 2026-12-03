@@ -1,6 +1,7 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ScoreMark, StoryCard } from "@/components/story";
 import { ProductIdentity } from "@/components/story/ProductIdentity";
+import { backState } from "@/lib/backOrigin";
 import { cn } from "@/lib/utils";
 import { isRanked, isRankingSort, type AggregatedResult, type SortConfig } from "@/hooks/useAggregatedResults";
 import { UnrankedDivider } from "./UnrankedDivider";
@@ -24,6 +25,7 @@ const HEADERS: { column: string; label: string; className: string }[] = [
 export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRankedListProps) => {
   // A position is only true under the ranking sort, and only for a product
   // more than one person has rated. See MIN_RATINGS_TO_RANK.
+  const back = backState(useLocation(), "All ratings");
   const ranking = isRankingSort(sortConfig);
   const firstUnranked = ranking ? results.findIndex((r) => !isRanked(r)) : -1;
 
@@ -32,7 +34,7 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
   // switching tabs jumped between framed and unframed.
   return (
   <StoryCard className="px-6 pb-1 pt-6 lg:px-8">
-    <div className="flex items-center gap-4 border-b-2 border-story-ink/10 pb-3">
+    <div className="-mx-3 mb-1 flex items-center gap-4 border-b-2 border-story-ink/10 px-3 pb-3">
       <span className="w-10 shrink-0" aria-hidden />
       <span className="w-14 shrink-0" aria-hidden />
       {HEADERS.map((h) => (
@@ -49,22 +51,23 @@ export const ResultsRankedList = ({ results, sortConfig, onSort }: ResultsRanked
       <span className="w-[18px] shrink-0" aria-hidden />
     </div>
 
-    <ol className="flex flex-col">
+    <ol className="-mx-3 flex flex-col">
       {results.map((r, i) => {
         const position = !ranking ? i + 1 : isRanked(r) ? i + 1 : null;
         return (
           <li key={r.product_id} className="border-b border-story-ink/8 last:border-b-0">
-            {i === firstUnranked && <UnrankedDivider className="border-b border-story-ink/8 py-4" />}
+            {i === firstUnranked && <UnrankedDivider className="border-b border-story-ink/8 px-3 py-4" />}
             {/* A real link, so a row can be opened in a tab, copied, shared
                 and crawled. The sort headers above stay buttons: they change
                 this page rather than going anywhere. */}
             <Link
               to={`/product/${r.product_id}`}
+              state={back}
               // The same hover the feed and brand rows use: a soft tint and the
               // arrow nudging right. No underline on the name as well — the
-              // tint already says the row is a link. The negative margin lets the tint reach almost
-              // to the card's edge while the content stays where it was.
-              className="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-5 text-left no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden"
+              // tint already says the row is a link. The negative margin on the list and
+              // the header lets the tint and every line run equally wide.
+              className="group flex items-center gap-4 rounded-xl px-3 py-5 text-left no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden"
             >
               <span className="story-num w-10 shrink-0 text-[1.35rem] leading-none text-story-muted-2">
                 {position ?? <span aria-label="Not ranked yet">–</span>}
