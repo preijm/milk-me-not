@@ -27,7 +27,7 @@ export const ResultsSortList = ({ sortConfig, onSelect, categories = SORT_CATEGO
                 key={`${option.column}-${option.direction}`}
                 type="button"
                 onClick={() => onSelect(option.column, option.direction)}
-                aria-label={option.short}
+                aria-label={option.label}
                 aria-pressed={active}
                 className={cn(
                   "flex-1 whitespace-nowrap rounded-full px-2.5 py-2 text-center text-[0.75rem] font-bold transition-colors",
