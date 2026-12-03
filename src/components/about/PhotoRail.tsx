@@ -46,8 +46,8 @@ export const PhotoRail = ({
     // some zoom levels, which would leave an arrow showing at a dead end.
     const max = el.scrollWidth - el.clientWidth;
     const stops = stopsOf(el);
-    // The rail rests at 40, not 0: with `scroll-padding: auto` the first snap
-    // point is the first photo's own offset, which includes the rail's 40px
+    // The rail rests at its padding, not 0: with `scroll-padding: auto` the first snap
+    // point is the first photo's own offset, which includes the rail's own
     // padding. Comparing against 0 meant `atStart` was never true, so the left
     // arrow and its fade never went away — an arrow pointing at nothing.
     const home = stops.length ? stops[0] : 0;
@@ -118,13 +118,13 @@ export const PhotoRail = ({
 
   return (
     <div className={cn("relative", className)}>
-      <ul ref={rail} className="story-rail flex gap-4 px-5 pb-2 sm:px-8 lg:px-10">
+      <ul ref={rail} className="story-rail flex gap-4 px-5 pb-6 pt-2 sm:px-2">
         {photos.map((photo) => (
           <li key={photo.src} className="shrink-0">
             <button
               type="button"
               onClick={() => onZoom(photo.src)}
-              className="story-lift block w-40 overflow-hidden rounded-2xl bg-white p-2 transition-transform duration-200 hover:-translate-y-1 sm:w-52"
+              className="story-lift block w-40 overflow-hidden rounded-2xl bg-white p-2 transition-transform duration-200 hover:-translate-y-1 sm:w-48"
             >
               <img
                 src={photo.src}
@@ -142,14 +142,14 @@ export const PhotoRail = ({
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-y-0 left-0 w-16 bg-linear-to-r from-story-cream to-transparent transition-opacity sm:w-24",
+          "pointer-events-none absolute inset-y-0 -left-px w-16 bg-linear-to-r from-story-cream to-transparent transition-opacity sm:w-24",
           atStart && "opacity-0",
         )}
       />
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-y-0 right-0 w-16 bg-linear-to-l from-story-cream to-transparent transition-opacity sm:w-24",
+          "pointer-events-none absolute inset-y-0 -right-px w-16 bg-linear-to-l from-story-cream to-transparent transition-opacity sm:w-24",
           atEnd && "opacity-0",
         )}
       />

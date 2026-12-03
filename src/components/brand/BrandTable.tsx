@@ -88,7 +88,7 @@ export const BrandSortHeader = ({
 export const BrandTable = ({ rows }: { rows: BrandSummary[] }) => {
   const back = backState(useLocation(), "All brands");
   return (
-  <ul className="flex flex-col sm:-mx-3">
+  <ul className="story-rows flex flex-col sm:-mx-3">
     {rows.map((row) => {
       const owner = brandFacts(row.brand)?.owner;
       const state = brandState(row.brand);

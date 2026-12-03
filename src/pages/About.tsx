@@ -193,8 +193,12 @@ const About = () => {
           </Lede>
         </div>
 
-        {/* Full-bleed rail — the pictures run off the edge on purpose. */}
-        <PhotoRail photos={CARTONS} onZoom={setZoomed} className="mt-10" />
+        {/* As wide as the page content from sm up, so a wide screen shows five and
+            a bit: full-bleed, it showed nearly all of them and nothing said
+            there were more. A phone keeps the full-bleed swipe. */}
+        <div className="mx-auto mt-8 w-full max-w-304 sm:px-8 lg:px-10">
+          <PhotoRail photos={CARTONS} onZoom={setZoomed} className="sm:-mx-2" />
+        </div>
       </Band>
 
       <ImageModal isOpen={!!zoomed} onClose={() => setZoomed(null)} imageUrl={zoomed || ""} />
