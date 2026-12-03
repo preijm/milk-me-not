@@ -25,6 +25,11 @@ const OVERRIDES: Record<string, string> = {
   lactose_free: "Lactose free",
   low_sugar: "Low sugar",
   calcium: "Added calcium",
+  // Fat content. The keys spell the number out because a key cannot hold a
+  // dot or a percent sign; read aloud, "One point five percent" is not what
+  // the carton says.
+  one_point_five_percent: "1.5%",
+  three_point_five_percent: "3.5%",
 };
 
 /**
