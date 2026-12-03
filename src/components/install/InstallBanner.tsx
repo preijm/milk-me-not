@@ -5,8 +5,7 @@ import { useInstallPrompt } from "@/hooks/useInstallPrompt";
 /**
  * Offers a phone visitor to put Milk Me Not on their home screen.
  *
- * Built the same way as `UpdateBanner`, and for the same reasons: it sits in
- * normal page flow above the header (a fixed strip would fight the phone's
+ * It sits in normal page flow above the header (a fixed strip would fight the phone's
  * fixed tab bar at the bottom, or the sticky header at the top), and it sits
  * on the feature ground (`--story-feature`, cream a shade down) like the
  * footer. It used to be a solid `story-green-dark` strip; the owner dropped the

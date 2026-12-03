@@ -172,7 +172,7 @@ npm run types:gen
 | [Pipeline overview](https://claude.ai/artifact/TfdN6vrUXVtTKSt5hBvhG1) (plain-language claude.ai artifact; update it too) | checks, owned paths, watchers, deploy, the manual database push |
 | [docs/merging-and-protection.md](docs/merging-and-protection.md) | auto-merge, owned paths, rulesets |
 | [docs/lockfile.md](docs/lockfile.md) | the lockfile job or its GitHub App |
-| [docs/deployment.md](docs/deployment.md) | Cloudflare deploy, `version.json`, the update banner |
+| [docs/deployment.md](docs/deployment.md) | Cloudflare deploy, `version.json`, how open tabs update |
 | [docs/seo-and-sitemap.md](docs/seo-and-sitemap.md) | `routeHeads`, `STATIC_SEO`, the sitemap script |
 | [docs/analytics.md](docs/analytics.md) | Counterscale, the history patch in `index.html` |
 | [docs/error-handling.md](docs/error-handling.md) | `ErrorBoundary`, error reporting |
