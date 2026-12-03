@@ -10,6 +10,9 @@ export type LeaderboardEntry = {
   base: string;
 };
 
+/** One month on the growth chart: how many products had been rated by its end. */
+export type GrowthPoint = { month: string; total: number };
+
 export type HomeStory = {
   totalRatings: number;
   brands: number;
@@ -18,6 +21,41 @@ export type HomeStory = {
   leaderboard: LeaderboardEntry[];
   /** How many products carry at least one rating in each base. */
   baseCounts: Record<string, number>;
+  /**
+   * Products on the shelf at the end of each month, from the month of the first
+   * rating to the current one. A product joins in the month of its first rating.
+   */
+  growth: GrowthPoint[];
+};
+
+const monthKey = (iso: string) => iso.slice(0, 7);
+
+/** Running total of products by the month each was first rated, gaps filled. */
+export const buildGrowth = (firstSeen: Iterable<string>, now = new Date()): GrowthPoint[] => {
+  const perMonth = new Map<string, number>();
+  for (const iso of firstSeen) perMonth.set(monthKey(iso), (perMonth.get(monthKey(iso)) ?? 0) + 1);
+  if (perMonth.size === 0) return [];
+
+  const first = [...perMonth.keys()].sort()[0];
+  let year = Number(first.slice(0, 4));
+  let month = Number(first.slice(5, 7));
+  const end = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+
+  const points: GrowthPoint[] = [];
+  let total = 0;
+  for (;;) {
+    const key = `${year}-${String(month).padStart(2, "0")}`;
+    if (key > end && points.length > 0) break;
+    total += perMonth.get(key) ?? 0;
+    points.push({ month: key, total });
+    if (key >= end) break;
+    month += 1;
+    if (month === 13) {
+      month = 1;
+      year += 1;
+    }
+  }
+  return points;
 };
 
 const BASE_WORDS = ["oat", "almond", "soy", "coconut", "rice", "hazelnut", "pea", "cashew"];
@@ -57,6 +95,8 @@ export const useStoryHome = () =>
 
       const brandNames = new Set<string>();
       let totalRatings = 0;
+      // Earliest rating per product: when it first went on the shelf.
+      const firstSeen = new Map<string, string>();
 
       // Aggregate the raw ratings into a per-product average, same shape the
       // results page uses, then keep the well-supported top of the table.
@@ -69,6 +109,8 @@ export const useStoryHome = () =>
         // The same two tests the scoreboard applies to a row.
         if (!row.product_id || typeof row.rating !== "number" || Number.isNaN(row.rating)) return;
         totalRatings += 1;
+        const seen = firstSeen.get(row.product_id);
+        if (row.created_at && (!seen || row.created_at < seen)) firstSeen.set(row.product_id, row.created_at);
         if (row.brand_name) brandNames.add(row.brand_name);
         const entry = byProduct.get(row.product_id) ?? {
           brand: row.brand_name || "Unknown brand",
@@ -109,6 +151,7 @@ export const useStoryHome = () =>
         ratingsThisWeek: recentResult.count ?? 0,
         leaderboard,
         baseCounts,
+        growth: buildGrowth(firstSeen.values()),
       };
     },
     staleTime: 5 * 60 * 1000,
