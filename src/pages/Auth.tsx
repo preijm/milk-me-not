@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import AuthForm from "@/components/auth/AuthForm";
 import ResetPasswordDialog from "@/components/auth/ResetPasswordDialog";
@@ -270,14 +270,6 @@ const Auth = () => {
                 onEmailPending={setEmailPending}
               />
             )}
-
-            <p className="mt-6 border-t border-story-ink/8 pt-5 text-center text-[0.75rem] leading-relaxed text-story-muted-2">
-              Plant milk, no spam — promise. Read{" "}
-              <Link to="/faq" className="font-bold text-story-muted underline-offset-2 hover:underline">
-                how ratings work
-              </Link>{" "}
-              first if you like.
-            </p>
           </div>
           </div>
           {/* ── The proof ─────────────────────────────────────────────── */}

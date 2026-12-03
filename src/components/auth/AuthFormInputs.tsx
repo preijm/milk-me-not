@@ -82,7 +82,10 @@ const AuthFormInputs = ({
       </Field>
     )}
 
-    <Field label="Email" error={emailError}>
+    {/* The page's only "no spam" promise, placed where the address is asked
+        for. True as written: the email is never public (Privacy) and nothing
+        here sends mail beyond sign-in links. */}
+    <Field label="Email" hint={isLogin ? undefined : "Never shown, no newsletters"} error={emailError}>
       <Input
         type="email"
         autoComplete="email"
