@@ -1,16 +1,18 @@
 import { cn } from "@/lib/utils";
-import { SORT_CATEGORIES } from "./sortOptions";
+import { SORT_CATEGORIES, type SortCategory } from "./sortOptions";
 import type { SortConfig } from "@/hooks/useAggregatedResults";
 
 type ResultsSortListProps = {
   sortConfig: SortConfig;
   onSelect: (column: string, direction: "asc" | "desc") => void;
+  /** Which sorts to offer. Defaults to all of them. */
+  categories?: SortCategory[];
 };
 
 /** The sort menu body, shared between the desktop popover and the mobile sheet. */
-export const ResultsSortList = ({ sortConfig, onSelect }: ResultsSortListProps) => (
+export const ResultsSortList = ({ sortConfig, onSelect, categories = SORT_CATEGORIES }: ResultsSortListProps) => (
   <div className="flex flex-col">
-    {SORT_CATEGORIES.map((category) => (
+    {categories.map((category) => (
       <div
         key={category.label}
         className="flex items-center gap-3 border-t border-story-ink/6 py-3 first:border-t-0 first:pt-0"

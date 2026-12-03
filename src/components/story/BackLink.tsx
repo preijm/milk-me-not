@@ -1,22 +1,30 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { readBack } from "@/lib/backOrigin";
 import { ArrowRight } from "./primitives";
 
 /**
  * The way back up from a detail page to the list it came from.
  *
- * A bordered pill, so it reads as a button. It was a line of small grey text
- * above the title on a brand page and on a product page — the site's owner
- * described it as hidden, and on a page whose only other route out is the
- * main menu, the way back should not need finding.
+ * A round arrow with the destination beside it. It was small grey text, which
+ * read as hidden, and then a white bordered pill, which competed with the
+ * title. `to` and the label are the fallback for someone who arrived by a
+ * direct link; anyone who came from a list here goes back to that list with
+ * its filters (see lib/backOrigin).
  */
-export const BackLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
-  <Link
-    to={to}
-    className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-story-ink/12 bg-white py-2 pl-3.5 pr-4 text-[0.875rem] font-bold text-story-ink no-underline transition-colors hover:bg-story-cream-2"
-  >
-    <ArrowRight className="rotate-180" />
-    {children}
-  </Link>
-);
+export const BackLink = ({ to, children }: { to: string; children: React.ReactNode }) => {
+  const origin = readBack(useLocation().state);
+  return (
+    <Link
+      to={origin?.to ?? to}
+      state={origin?.back ? { back: origin.back } : undefined}
+      className="group inline-flex min-h-11 items-center gap-2.5 rounded-full pr-2 text-[0.875rem] font-bold text-story-ink-2 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-story-green-dark"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-story-cream-2 transition-colors group-hover:bg-story-green group-hover:text-white">
+        <ArrowRight className="rotate-180" />
+      </span>
+      {origin?.label ?? children}
+    </Link>
+  );
+};
 
 export default BackLink;

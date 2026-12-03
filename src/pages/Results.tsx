@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePagedCount } from "@/hooks/usePagedCount";
-import { Band, SectionHead, StoryButton, StoryLayout } from "@/components/story";
+import { Band, StoryButton, StoryLayout } from "@/components/story";
 import { ResultsViewSwitcher } from "@/components/results/ResultsViewSwitcher";
 import { ResultsCharts } from "@/components/results/ResultsCharts";
 import { ResultsHero } from "@/components/results/ResultsHero";
@@ -143,32 +143,27 @@ const Results = () => {
         className={cn(
           user && "bg-story-cream lg:bg-story-paper",
           user && isMobile && "pt-2",
-          // A visitor's phone: the hero above already ends in its own padding,
+          // Everywhere else the hero above already ends in its own padding,
           // and the two together were 96px between the legend and the tabs.
-          !user && "pt-8 sm:pt-10 lg:pt-12",
+          !(user && isMobile) && "pt-8 sm:pt-10 lg:pt-12",
         )}
       >
-        {/* "Browse everything / Sort it your way" introduces a switcher and a
-            sort control that say the same thing themselves. A first-time reader
-            gets the signpost; a member on a phone gets the controls. */}
-        {!isMobile && (
-          <SectionHead
-            title={<>Sort it your way</>}
-            size="md"
-            trailing={!isMobile && <ResultsViewSwitcher view={view} onViewChange={setView} />}
-          />
-        )}
-
-        {/* On a phone the switcher gets its own full-width row — beside the
-            heading it would either wrap or squeeze the title — and `fill`
+        {/* On a phone the switcher gets its own full-width row, and `fill`
             spreads the three tabs across it rather than leaving white after
             "Map". */}
         {isMobile && !user && (
           <ResultsViewSwitcher view={view} onViewChange={setView} fill />
         )}
 
-        <div className={isMobile && user ? "" : isMobile ? "mt-4" : "mt-7"}>
-          {isMobile ? <ResultsToolbarMobile {...toolbarProps} /> : <ResultsToolbarDesktop {...toolbarProps} />}
+        <div className={isMobile && !user ? "mt-4" : ""}>
+          {isMobile ? (
+            <ResultsToolbarMobile {...toolbarProps} />
+          ) : (
+            <ResultsToolbarDesktop
+              {...toolbarProps}
+              trailing={<ResultsViewSwitcher view={view} onViewChange={setView} className="ml-auto" />}
+            />
+          )}
         </div>
 
         <div className={isMobile ? "mt-5" : "mt-8"}>

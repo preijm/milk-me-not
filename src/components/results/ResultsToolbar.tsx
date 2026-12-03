@@ -30,6 +30,9 @@ type ToolbarProps = {
   showSort?: boolean;
 };
 
+/** The desktop row has room at its end, where the view switcher sits. */
+type DesktopToolbarProps = ToolbarProps & { trailing?: React.ReactNode };
+
 const activeFilterCount = (filters: FilterOptions) =>
   filters.plants.length +
   (filters.barista ? 1 : 0) +
@@ -72,7 +75,8 @@ export const ResultsToolbarDesktop = ({
   totalCount,
   countNoun = "products",
   showSort = true,
-}: ToolbarProps) => {
+  trailing,
+}: DesktopToolbarProps) => {
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const filterCount = activeFilterCount(filters);
@@ -80,7 +84,7 @@ export const ResultsToolbarDesktop = ({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <SearchField searchTerm={searchTerm} setSearchTerm={setSearchTerm} className="max-w-md flex-1" />
+        <SearchField searchTerm={searchTerm} setSearchTerm={setSearchTerm} className="min-w-0 max-w-md flex-1" />
 
         <Popover open={sortOpen && showSort} onOpenChange={setSortOpen}>
           <PopoverTrigger asChild>
@@ -97,7 +101,7 @@ export const ResultsToolbarDesktop = ({
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-100 rounded-2xl border-story-ink/10 p-4">
-            <div className="mb-1 flex items-center justify-between">
+            <div className="mb-3 flex items-center justify-between">
               <p className="story-kicker text-story-muted-2">Sort by</p>
               <button type="button" onClick={onClearSort} className="text-[0.75rem] font-bold text-story-green-dark hover:underline">
                 Reset
@@ -137,6 +141,8 @@ export const ResultsToolbarDesktop = ({
             <ResultsFilterPanel filters={filters} onFiltersChange={onFiltersChange} showMyResults={showMyResults} />
           </PopoverContent>
         </Popover>
+
+        {trailing}
       </div>
 
       <p className="text-[0.8125rem] font-medium text-story-muted-2">

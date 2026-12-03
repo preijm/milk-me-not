@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { backState } from "@/lib/backOrigin";
 import { ScoreMark, getTier } from "@/components/story";
 import { BrandMark } from "@/components/story/BrandMark";
 import { ProductIdentity } from "@/components/story/ProductIdentity";
@@ -20,6 +21,7 @@ type ResultsCardListProps = {
  * thing on the card — with its tier spelled out underneath.
  */
 export const ResultsCardList = ({ results, ranked = false }: ResultsCardListProps) => {
+  const back = backState(useLocation(), "All ratings");
   const firstUnranked = ranked ? results.findIndex((r) => !isRanked(r)) : -1;
 
   return (
@@ -35,6 +37,7 @@ export const ResultsCardList = ({ results, ranked = false }: ResultsCardListProp
               which cannot follow an onClick at all. */}
           <Link
             to={`/product/${r.product_id}`}
+            state={back}
             className="story-hairline flex w-full items-center gap-3.5 rounded-[1.25rem] bg-white p-4 text-left no-underline"
           >
             {/* The rank appears only when the list is genuinely a ranking.

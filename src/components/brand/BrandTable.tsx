@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { BrandMark } from "@/components/story";
+import { backState } from "@/lib/backOrigin";
 import { cn } from "@/lib/utils";
 import { brandFacts, brandState, type BrandOwner } from "@/lib/brandFacts";
 import { brandSlug } from "@/lib/brandLogo";
@@ -59,7 +60,7 @@ export const BrandSortHeader = ({
   sort: BrandSort;
   onSort: (key: BrandSortKey) => void;
 }) => (
-  <div className="hidden items-center gap-4 border-b-2 border-story-ink/10 pb-3 md:flex">
+  <div className="-mx-3 mb-1 hidden items-center gap-4 border-b-2 border-story-ink/10 px-3 pb-3 md:flex">
     <span className="w-10 shrink-0" aria-hidden />
     {COLUMNS.map((c) => (
       <button
@@ -84,8 +85,10 @@ export const BrandSortHeader = ({
   </div>
 );
 
-export const BrandTable = ({ rows }: { rows: BrandSummary[] }) => (
-  <ul className="flex flex-col">
+export const BrandTable = ({ rows }: { rows: BrandSummary[] }) => {
+  const back = backState(useLocation(), "All brands");
+  return (
+  <ul className="flex flex-col sm:-mx-3">
     {rows.map((row) => {
       const owner = brandFacts(row.brand)?.owner;
       const state = brandState(row.brand);
@@ -93,7 +96,8 @@ export const BrandTable = ({ rows }: { rows: BrandSummary[] }) => (
         <li key={row.brand} className="border-b border-story-ink/8">
           <Link
             to={`/brand/${brandSlug(row.brand)}`}
-            className="-mx-3 flex items-center gap-3 rounded-xl px-3 py-3.5 no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden md:gap-4"
+            state={back}
+            className="flex items-center gap-3 rounded-xl py-3.5 no-underline sm:px-3 transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden md:gap-4"
           >
             <BrandMark brand={row.brand} className="h-10 w-10 shrink-0 text-[0.6875rem]" radius="rounded-xl" />
 
@@ -127,7 +131,7 @@ export const BrandTable = ({ rows }: { rows: BrandSummary[] }) => (
           </Link>
 
           {/* The numbers a phone cannot fit into columns, said as a sentence. */}
-          <p className="-mt-2 pb-3 pl-13 text-[0.71rem] font-medium text-story-muted-2 md:hidden">
+          <p className="-mt-2 pb-3 pl-13 sm:px-3 sm:pl-16 text-[0.71rem] font-medium text-story-muted-2 md:hidden">
             {row.n} rating{row.n === 1 ? "" : "s"} · {row.products} product{row.products === 1 ? "" : "s"}
             {row.latest ? ` · last rated ${shortMonth(row.latest)}` : ""}
           </p>
@@ -135,4 +139,5 @@ export const BrandTable = ({ rows }: { rows: BrandSummary[] }) => (
       );
     })}
   </ul>
-);
+  );
+};

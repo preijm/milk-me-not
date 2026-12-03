@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Seo } from "@/components/Seo";
 import {
@@ -15,8 +15,11 @@ import {
   StoryLayout,
 } from "@/components/story";
 import { ProductIdentity } from "@/components/story/ProductIdentity";
+import { ProductSortHeader, ProductSortSheet } from "@/components/brand/ProductSortControls";
+import { productSortQuery, readProductSort, sortProducts, type ProductSort } from "@/components/brand/brandProductSort";
 import { findBrandName, productsForBrand } from "@/components/brand/brandSummary";
 import { RATING_FACTS_KEY, fetchRatingFacts } from "@/hooks/useRatingFacts";
+import { backState } from "@/lib/backOrigin";
 import { brandFacts, brandState } from "@/lib/brandFacts";
 import { brandSlug } from "@/lib/brandLogo";
 
@@ -77,6 +80,15 @@ const BrandDetail = () => {
 
   const brand = useMemo(() => findBrandName(facts, slug, brandSlug), [facts, slug]);
   const products = useMemo(() => (brand ? productsForBrand(facts, brand) : []), [facts, brand]);
+
+  // In the query string, like the brand index, so a sorted page is a link. The
+  // router state goes along or the back link would forget where you came from.
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sort = useMemo(() => readProductSort(searchParams), [searchParams]);
+  const rows = useMemo(() => sortProducts(products, sort), [products, sort]);
+  const setSort = (next: ProductSort) =>
+    setSearchParams(productSortQuery(next), { replace: true, state: location.state });
 
   const ratings = products.reduce((sum, p) => sum + p.n, 0);
   const average = ratings ? products.reduce((sum, p) => sum + p.avg * p.n, 0) / ratings : null;
@@ -244,9 +256,12 @@ const BrandDetail = () => {
       </Band>
 
       <Band ground="paper" size="lg" className="pt-8">
-        <Display as="h2" size="md">
-          {products.length === 1 ? "One product, rated" : `${products.length} products, rated`}
-        </Display>
+        <div className="flex items-center justify-between gap-3">
+          <Display as="h2" size="md">
+            {products.length === 1 ? "One product, rated" : `${products.length} products, rated`}
+          </Display>
+          {products.length > 1 && <ProductSortSheet sort={sort} onSort={setSort} />}
+        </div>
 
         {/* Laid out like the scoreboard and the brand index beside it: column
             heads, a mark on every row, the ratings in their own column and the
@@ -254,16 +269,10 @@ const BrandDetail = () => {
             and read as unfinished next to them. The mark is the plant, not the
             logo — every row here is the same brand. */}
         <div className="story-hairline mt-5 rounded-[1.25rem] bg-white px-4 pb-1 pt-2 sm:mt-8 sm:px-6 sm:pt-5 lg:px-8">
-          <div className="hidden items-center gap-4 border-b-2 border-story-ink/10 pb-3 md:flex">
-            <span className="w-12 shrink-0" aria-hidden />
-            <span className="story-kicker flex-1 text-story-muted-2">Product</span>
-            <span className="story-kicker w-24 shrink-0 text-right text-story-muted-2">Ratings</span>
-            <span className="story-kicker w-36 shrink-0 text-right text-story-muted-2">Score</span>
-            <span className="w-[18px] shrink-0" aria-hidden />
-          </div>
+          <ProductSortHeader sort={sort} onSort={setSort} />
 
-          <ul className="flex flex-col">
-            {products.map((p) => {
+          <ul className="flex flex-col sm:-mx-3">
+            {rows.map((p) => {
               const ratingsLabel = `${p.n} rating${p.n === 1 ? "" : "s"}`;
               const row = (
                 <>
@@ -305,12 +314,13 @@ const BrandDetail = () => {
                   {p.productId ? (
                     <Link
                       to={`/product/${p.productId}`}
-                      className="group -mx-3 flex items-center gap-4 rounded-xl px-3 py-4 no-underline transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden sm:py-5"
+                      state={backState(location, brand)}
+                      className="group flex items-center gap-4 rounded-xl py-4 no-underline sm:px-3 transition-colors hover:bg-story-cream-2 focus-visible:bg-story-cream-2 focus-visible:outline-hidden sm:py-5"
                     >
                       {row}
                     </Link>
                   ) : (
-                    <div className="flex items-center gap-4 py-4 sm:py-5">{row}</div>
+                    <div className="flex items-center gap-4 py-4 sm:px-3 sm:py-5">{row}</div>
                   )}
                 </li>
               );
