@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path to public, extensions;
 
-select plan(11);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000b001', 'rater-a@example.test'),
@@ -53,9 +53,14 @@ select is(
 );
 
 -- ── get_all_milk_tests: names are for members ──────────────────────────────
--- Only the paged overload is called here. The no-argument one cannot be called
--- from SQL at all: every argument of the paged one has a default, so a bare
--- get_all_milk_tests() is ambiguous. It is reachable through the API only.
+-- There is one function now. A no-argument overload used to sit beside the
+-- paged one and made a bare get_all_milk_tests() ambiguous, so neither could
+-- be called that way; it was dropped, and a bare call takes the defaults.
+select is(
+  (select count(*) from pg_proc
+    where pronamespace = 'public'::regnamespace and proname = 'get_all_milk_tests'),
+  1::bigint, 'only the paged get_all_milk_tests remains'
+);
 set local role anon;
 select is(
   (select count(*) from public.get_all_milk_tests(200, 0, '00000000-0000-4000-8000-00000000b030')),
@@ -70,6 +75,11 @@ select is(
   (select array_agg(notes order by notes)
      from public.get_all_milk_tests(200, 0, '00000000-0000-4000-8000-00000000b030')),
   array['first', 'second'], 'signed out: the other columns are untouched'
+);
+select is(
+  (select count(*) from public.get_all_milk_tests()
+    where user_id is not null or username is not null),
+  0::bigint, 'signed out: a bare call resolves, and withholds names too'
 );
 reset role;
 
@@ -92,8 +102,6 @@ reset role;
 -- The grants did not move.
 select ok(has_function_privilege('anon', 'public.get_aggregated_milk_tests()', 'execute'),
   'anon can still call get_aggregated_milk_tests');
-select ok(has_function_privilege('anon', 'public.get_all_milk_tests()', 'execute'),
-  'anon can still call get_all_milk_tests()');
 select ok(has_function_privilege('anon', 'public.get_all_milk_tests(integer, integer, uuid)', 'execute'),
   'anon can still call get_all_milk_tests(page_limit, page_offset, filter_product_id)');
 
