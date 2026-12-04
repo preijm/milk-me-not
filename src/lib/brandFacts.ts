@@ -118,6 +118,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   "arla-jord": {
     owner: { name: "Arla Foods", kind: "group" },
     origin: "DK",
+    website: { url: "https://www.arla.dk/produkter/arla-jord/mild-smooth-nordic-oat-drink-596085/", checked: "2026-12-04" },
     status: {
       state: "listed",
       checked: "2026-08-30",
@@ -141,6 +142,22 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   "rewe-bio": { owner: { name: "REWE", kind: "own-label", chain: "REWE" }, origin: "DE" },
   "bio-plus": { owner: { name: "Superunie", kind: "own-label" }, origin: "NL" },
   dmbio: { owner: { name: "dm-drogerie markt", kind: "own-label", chain: "dm" }, origin: "DE" },
+  // Superunie's shared brand, carried by the Dutch chains in that buying group.
+  melkan: { owner: { name: "Superunie", kind: "own-label" }, origin: "NL" },
+  enerbio: { owner: { name: "Rossmann", kind: "own-label", chain: "Rossmann" }, origin: "DE" },
+  "edeka-bio": { owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" }, origin: "DE" },
+  "edeka-herzstucke": { owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" }, origin: "DE" },
+  "rewe-beste-wahl": { owner: { name: "REWE", kind: "own-label", chain: "REWE" }, origin: "DE" },
+  "food-for-future": { owner: { name: "REWE Group", kind: "own-label", chain: "Penny" }, origin: "DE" },
+  "vega-vita": { owner: { name: "REWE International", kind: "own-label", chain: "Billa" }, origin: "AT" },
+  milsa: { owner: { name: "Aldi", kind: "own-label", chain: "Aldi" }, origin: "DE" },
+  "monoprix-bio": { owner: { name: "Monoprix", kind: "own-label", chain: "Monoprix" }, origin: "FR" },
+  "boni-selection": { owner: { name: "Colruyt Group", kind: "own-label", chain: "Colruyt" }, origin: "BE" },
+  "v-love": { owner: { name: "Migros", kind: "own-label", chain: "Migros" }, origin: "CH" },
+  karma: { owner: { name: "Coop", kind: "own-label", chain: "Coop" }, origin: "CH" },
+  // Coop's "Nice to Save Food" line, made from by-products.
+  nice: { owner: { name: "Coop", kind: "own-label", chain: "Coop" }, origin: "CH" },
+  "amo-essere-bio": { owner: { name: "Eurospin", kind: "own-label", chain: "Eurospin" }, origin: "IT" },
   // Looked like a dead startup — vehappy.eu does not resolve — and is nothing
   // of the sort: an EDEKA group line sold through Netto, so it never had a
   // site of its own. A domain that does not answer is not evidence.
@@ -148,15 +165,22 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
 
   // ── Brands inside a larger portfolio ─────────────────────────────────
   alpro: { owner: { name: "Danone", kind: "group" }, origin: "BE", website: { url: "https://www.alpro.com", checked: "2026-12-03" } },
-  "friesche-vlag": { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL" },
-  campina: { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL" },
+  "friesche-vlag": { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL", website: { url: "https://www.frieschevlag.nl", checked: "2026-12-04" } },
+  campina: { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL", website: { url: "https://www.campina.nl/plantaardig", checked: "2026-12-04" } },
   "oddly-good": { owner: { name: "Valio", kind: "group" }, origin: "FI", website: { url: "https://www.oddlygood.com", checked: "2026-12-03" } },
-  sojasun: { owner: { name: "Triballat Noyal", kind: "group" }, origin: "FR" },
-  elovena: { owner: { name: "Raisio", kind: "group" }, origin: "FI" },
+  // Triballat Noyal renamed itself Olga on 1 April 2022.
+  sojasun: { owner: { name: "Olga", kind: "group" }, origin: "FR", website: { url: "https://www.sojasun.com", checked: "2026-12-04" } },
+  elovena: { owner: { name: "Raisio", kind: "group" }, origin: "FI", website: { url: "https://elovena.fi", checked: "2026-12-04" } },
   bjorg: { owner: { name: "Ecotone", kind: "group" }, origin: "FR", website: { url: "https://www.bjorg.fr", checked: "2026-12-03" } },
-  zonnatura: { owner: { name: "Ecotone", kind: "group" }, origin: "NL" },
+  zonnatura: { owner: { name: "Ecotone", kind: "group" }, origin: "NL", website: { url: "https://zonnatura.nl", checked: "2026-12-04" } },
   alnatura: { owner: { name: "Alnatura", kind: "group" }, origin: "DE", website: { url: "https://www.alnatura.de", checked: "2026-12-03" } },
-  "fazer-aito": { owner: { name: "Fazer", kind: "group" }, origin: "FI" },
+  allos: { owner: { name: "Ecotone", kind: "group" }, origin: "DE", website: { url: "https://www.allos.de", checked: "2026-12-04" } },
+  // Bought by Wessanen in 2018; Wessanen is now Ecotone.
+  "abbot-kinney-s": { owner: { name: "Ecotone", kind: "group" }, origin: "NL", website: { url: "https://abbotkinneys.com", checked: "2026-12-04" } },
+  "boom-box": { owner: { name: "Atlantic Grupa", kind: "group" }, origin: "HR", website: { url: "https://boombox.eu", checked: "2026-12-04" } },
+  // Tymbark's range, so the link is its page on tymbark.com.
+  "just-plants": { owner: { name: "Maspex", kind: "group" }, origin: "PL", website: { url: "https://tymbark.com/produkty/just-plants/", checked: "2026-12-04" } },
+  "fazer-aito": { owner: { name: "Fazer", kind: "group" }, origin: "FI", website: { url: "https://www.fazer.fi", checked: "2026-12-04" } },
 
   // provamel.com redirected to Alpro's organic range ("Alpro Bio") when this
   // was checked. That reads like a rebrand inside Danone rather than a brand
@@ -169,13 +193,37 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
 
   // ── Their own companies ──────────────────────────────────────────────
   oatly: { owner: { name: "Oatly Group", kind: "independent" }, origin: "SE", website: { url: "https://www.oatly.com", checked: "2026-12-03" } },
-  vly: { owner: { name: "vly foods", kind: "independent" }, origin: "DE" },
+  vly: { owner: { name: "vly foods", kind: "independent" }, origin: "DE", website: { url: "https://www.vlyfoods.com", checked: "2026-12-04" } },
   berief: { owner: { name: "Berief Food", kind: "independent" }, origin: "DE", website: { url: "https://www.berief-food.de", checked: "2026-12-03" } },
   "rude-health": { owner: { name: "Rude Health", kind: "independent" }, origin: "GB", website: { url: "https://www.rudehealth.com", checked: "2026-12-03" } },
   natumi: { owner: { name: "Natumi", kind: "independent" }, origin: "DE", website: { url: "https://www.natumi.com", checked: "2026-12-03" } },
   joya: { owner: { name: "Joya", kind: "independent" }, origin: "AT", website: { url: "https://www.joya.info", checked: "2026-12-03" } },
   sproud: { owner: { name: "Sproud", kind: "independent" }, origin: "SE", website: { url: "https://www.besproud.com", checked: "2026-12-03" } },
-  scotti: { owner: { name: "Riso Scotti", kind: "independent" }, origin: "IT" },
+  scotti: { owner: { name: "Riso Scotti", kind: "independent" }, origin: "IT", website: { url: "https://www.risoscotti.com", checked: "2026-12-04" } },
+  // Spanish (Liquats Vegetals, the old YOSOY), not Dutch, despite where it is rated.
+  natrue: { owner: { name: "Liquats Vegetals", kind: "independent" }, origin: "ES", website: { url: "https://natruedrinks.com", checked: "2026-12-04" } },
+  "harvest-moon": { owner: { name: "Whollees", kind: "independent" }, origin: "DE", website: { url: "https://harvestmoon.de", checked: "2026-12-04" } },
+  "hofgut-storzeln": { owner: { name: "Hofgut Storzeln", kind: "independent" }, origin: "DE", website: { url: "https://www.hofgutstorzeln.de", checked: "2026-12-04" } },
+  "lazy-heroes": { owner: { name: "Lazy Heroes", kind: "independent" }, origin: "DE", website: { url: "https://www.lazy-heroes.com", checked: "2026-12-04" } },
+  // moelk.co, not moelk.de: that one is a press wholesaler in Osnabrück.
+  molk: { owner: { name: "Mølk", kind: "independent" }, origin: "DE", website: { url: "https://moelk.co", checked: "2026-12-04" } },
+  owies: { owner: { name: "Owies", kind: "independent" }, origin: "DE", website: { url: "https://owies.de", checked: "2026-12-04" } },
+  pinu: { owner: { name: "Pinù Foods", kind: "independent" }, origin: "DE", website: { url: "https://heypinu.com", checked: "2026-12-04" } },
+  tiptoh: {
+    owner: { name: "Tiptoh", kind: "independent" },
+    origin: "BE",
+    website: { url: "https://tiptoh.eu", checked: "2026-12-04" },
+    note: "Tiptoh ended its Delhaize listing in late 2024 and stopped its Original, Unsweetened and Chocolate pea drinks; only the Barista is still made, for cafés and its own shop (checked 4 December 2026).",
+  },
+  mamaschai: { owner: { name: "MamasChai", kind: "independent" }, origin: "NL", website: { url: "https://mamaschai.com", checked: "2026-12-04" } },
+  "minor-figures": { owner: { name: "Minor Figures", kind: "independent" }, origin: "GB", website: { url: "https://minorfigures.com", checked: "2026-12-04" } },
+  voelkel: { owner: { name: "Voelkel", kind: "independent" }, origin: "DE", website: { url: "https://voelkeljuice.de", checked: "2026-12-04" } },
+  "the-bridge-bio": { owner: { name: "The Bridge", kind: "independent" }, origin: "IT", website: { url: "https://thebridgebio.com", checked: "2026-12-04" } },
+  // Also The Bridge's, but no search result showed a ViaMia site of its own.
+  viamia: { owner: { name: "The Bridge", kind: "independent" }, origin: "IT" },
+  ahrenbruder: { owner: { name: "Ährenbrüder", kind: "independent" }, origin: "DE", website: { url: "https://www.aehrenbrueder.de", checked: "2026-12-04" } },
+  // A dairy farmer's own oat drink. bayernglueck.de is an unrelated restaurant.
+  bayerngluck: { owner: { name: "Bayernglück-Zott", kind: "independent" }, origin: "DE" },
   // The one that came closest to a third entry in the gone list, and is not
   // one: the company went into administration in June 2025 and the brand
   // itself was bought out of it. The name survived its owner.
@@ -185,6 +233,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   "mighty-drinks": {
     owner: { name: "The Mighty Kitchen", kind: "independent" },
     origin: "GB",
+    website: { url: "https://mightydrinks.com", checked: "2026-12-04" },
     note: "Mighty Drinks went into administration in June 2025; the brand and its recipes were bought by The Mighty Kitchen. Whether it is back on a shelf here has not been checked.",
   },
 };

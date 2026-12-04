@@ -10,8 +10,10 @@ describe("brand facts", () => {
     expect(brandFacts("BIO+")?.owner?.kind).toBe("own-label");
   });
 
+  // A made-up name: any real brand here gets facts sooner or later, as
+  // Hofgut Storzeln did.
   it("says nothing about a brand nobody has recorded", () => {
-    expect(brandFacts("Hofgut Storzeln")).toBeNull();
+    expect(brandFacts("Quillmoor")).toBeNull();
     expect(brandFacts("")).toBeNull();
     expect(brandFacts(null)).toBeNull();
   });
