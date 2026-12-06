@@ -44,7 +44,8 @@ npx supabase db reset  # LOCAL rebuild from migrations + seed.sql
 npx supabase stop
 npx supabase migration list --remote   # what is genuinely pending
 
-# DB types (needs `supabase login`; on Windows use npx.cmd or bunx)
+# DB types (needs `supabase login`; on Windows use npx.cmd or bunx). CI does
+# this too (db-types.yml) once a database issue is closed, and daily.
 npm run types:gen
 ```
 
