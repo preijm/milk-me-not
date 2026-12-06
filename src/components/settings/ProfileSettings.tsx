@@ -8,6 +8,10 @@ import { Save } from "lucide-react";
 
 export default function ProfileSettings() {
   const [username, setUsername] = useState("");
+  // What the database holds, so the button only wakes up once there is
+  // something to save — the same rule "Update password" already follows.
+  const [savedUsername, setSavedUsername] = useState("");
+  const [email, setEmail] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -21,6 +25,7 @@ export default function ProfileSettings() {
         return;
       }
       setUserId(user.id);
+      setEmail(user.email ?? null);
 
       const { data: profile } = await supabase
         .from('profiles')
@@ -30,6 +35,7 @@ export default function ProfileSettings() {
 
       if (profile) {
         setUsername(profile.username);
+        setSavedUsername(profile.username);
       }
     };
 
@@ -64,6 +70,7 @@ export default function ProfileSettings() {
         .eq('id', userId);
 
       if (error) throw error;
+      setSavedUsername(username);
 
       toast({
         title: "Success",
@@ -83,6 +90,11 @@ export default function ProfileSettings() {
 
   return (
     <div>
+      {email && (
+        <p className="mb-5 text-[0.8125rem] text-story-muted">
+          Signed in as <span className="font-bold text-story-ink-2">{email}</span>
+        </p>
+      )}
       <form onSubmit={handleUpdateProfile} className="space-y-6">
         <div>
           <label className="mb-1.5 block text-[0.8125rem] font-bold text-story-ink-2">
@@ -104,7 +116,7 @@ export default function ProfileSettings() {
           </p>
         </div>
 
-        <StoryButton type="submit" disabled={loading}>
+        <StoryButton type="submit" size="md" disabled={loading || username === savedUsername}>
           <Save className="w-4 h-4 mr-2" />
           {loading ? "Saving…" : "Save name"}
         </StoryButton>

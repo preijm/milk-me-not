@@ -46,28 +46,24 @@ export default function SecuritySettings() {
       setIsChangingPassword(false);
     }
   };
-  return <div className="pt-6">
-      <div className="space-y-8">
-        <form onSubmit={handleUpdatePassword} className="space-y-4">
+  return <form onSubmit={handleUpdatePassword} className="space-y-4">
             <div>
               <label className="mb-1.5 block text-[0.8125rem] font-bold text-story-ink-2">
-                New Password
+                New password
               </label>
               <Input type="password" placeholder="Enter new password" value={newPassword} onChange={e => setNewPassword(e.target.value)} required minLength={6} showPasswordToggle />
             </div>
             
             <div>
               <label className="mb-1.5 block text-[0.8125rem] font-bold text-story-ink-2">
-                Confirm New Password
+                Confirm new password
               </label>
               <Input type="password" placeholder="Confirm new password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={6} showPasswordToggle />
             </div>
             
-            <StoryButton type="submit" disabled={isChangingPassword || !newPassword || !confirmPassword}>
+            <StoryButton type="submit" size="md" disabled={isChangingPassword || !newPassword || !confirmPassword}>
               <Lock className="w-4 h-4 mr-2" />
               {isChangingPassword ? "Updating…" : "Update password"}
             </StoryButton>
-          </form>
-      </div>
-    </div>;
+          </form>;
 }
