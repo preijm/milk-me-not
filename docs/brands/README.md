@@ -13,7 +13,7 @@ enough ratings to be expected to have it, how many do.
 
 | | Brands | Ratings | Target | At target |
 | --- | ---: | ---: | --- | ---: |
-| Logo | 61% | 85% | 3+ ratings | 24 / 30 |
+| Logo | 63% | 85% | 3+ ratings | 24 / 30 |
 | Owner | 93% | 98% | 2+ ratings | 51 / 53 |
 | Based in | 93% | 98% | 2+ ratings | 51 / 53 |
 | Website | 82% | 95% | 2+ ratings | 31 / 34 |
