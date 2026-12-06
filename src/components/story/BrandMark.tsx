@@ -9,6 +9,11 @@ type BrandMarkProps = {
   className?: string;
   /** Rounding, so a dense row can differ from a card. */
   radius?: string;
+  /**
+   * Fetch the logo straight away instead of lazily. For a mark above the fold,
+   * where lazy loading only delays the one image someone is looking at.
+   */
+  priority?: boolean;
 };
 
 /**
@@ -27,8 +32,17 @@ type BrandMarkProps = {
  *
  * Add logos by dropping files into `src/assets/brand-logos/`.
  */
-export const BrandMark = ({ brand, className, radius = "rounded-2xl" }: BrandMarkProps) => {
-  const logo = getBrandLogo(brand);
+export const BrandMark = ({ brand, className, radius = "rounded-2xl", priority = false }: BrandMarkProps) => {
+  const name = (brand ?? "").trim();
+
+  // No brand yet means the row is still loading: every product has a brand.
+  // An empty tile holds the space. Falling through to initials put a "?" in
+  // the hero card for the moment before the board arrived.
+  if (!name) {
+    return <span aria-hidden className={cn("block shrink-0 bg-story-ink/6", radius, className)} />;
+  }
+
+  const logo = getBrandLogo(name);
 
   if (logo) {
     // A logo that brings its own coloured panel goes edge to edge, with no
@@ -39,7 +53,7 @@ export const BrandMark = ({ brand, className, radius = "rounded-2xl" }: BrandMar
     // works when it is exactly square, and most are not — Edeka's roundel is
     // taller than it is wide, so covering the tile pushed its wordmark out of
     // the bottom edge.
-    const fullBleed = isFullBleedLogo(brand);
+    const fullBleed = isFullBleedLogo(name);
     return (
       <span
         className={cn(
@@ -52,7 +66,8 @@ export const BrandMark = ({ brand, className, radius = "rounded-2xl" }: BrandMar
         <img
           src={logo}
           alt=""
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
           decoding="async"
           className="h-full w-full object-contain"
         />
@@ -60,7 +75,6 @@ export const BrandMark = ({ brand, className, radius = "rounded-2xl" }: BrandMar
     );
   }
 
-  const name = (brand ?? "").trim();
   const tone = markFor(name);
   return (
     <span
@@ -71,7 +85,7 @@ export const BrandMark = ({ brand, className, radius = "rounded-2xl" }: BrandMar
         tone.fg,
         className,
       )}
-      title={name || undefined}
+      title={name}
     >
       {brandInitials(name)}
     </span>
