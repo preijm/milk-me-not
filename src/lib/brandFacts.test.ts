@@ -30,14 +30,15 @@ describe("brand state", () => {
     expect(brandState("DUG")).toBe("discontinued");
   });
 
+  // Picked from the data rather than named: the monthly upkeep gives brands a
+  // status one by one, and a named brand (this test used Alpro) blocks it.
   it("does not claim a brand is listed just because we know who owns it", () => {
-    // Alpro has an owner and no status. That is not a clean bill of health.
-    expect(brandFacts("Alpro")?.owner?.name).toBe("Danone");
-    expect(brandState("Alpro")).toBe("unchecked");
+    const ownedUnchecked = Object.entries(allBrandFacts()).filter(([, f]) => f.owner && !f.status);
+    for (const [slug] of ownedUnchecked) expect(brandState(slug)).toBe("unchecked");
   });
 
   it("treats an unrecorded brand as unchecked, not as fine", () => {
-    expect(brandState("Harvest Moon")).toBe("unchecked");
+    expect(brandState("Quillmoor")).toBe("unchecked");
     expect(brandState(null)).toBe("unchecked");
   });
 

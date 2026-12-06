@@ -194,7 +194,12 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   // ── Their own companies ──────────────────────────────────────────────
   oatly: { owner: { name: "Oatly Group", kind: "independent" }, origin: "SE", website: { url: "https://www.oatly.com", checked: "2026-12-03" } },
   vly: { owner: { name: "vly foods", kind: "independent" }, origin: "DE", website: { url: "https://www.vlyfoods.com", checked: "2026-12-04" } },
-  berief: { owner: { name: "Berief Food", kind: "independent" }, origin: "DE", website: { url: "https://www.berief-food.de", checked: "2026-12-03" } },
+  berief: {
+    owner: { name: "Unternehmensgruppe Theo Müller", kind: "group" },
+    origin: "DE",
+    website: { url: "https://www.berief-food.de", checked: "2026-12-03" },
+    note: "Bought by Unternehmensgruppe Theo Müller; the sale completed on 6 July 2026, and Berief runs on as its own business unit in Beckum (checked 6 December 2026).",
+  },
   "rude-health": { owner: { name: "Rude Health", kind: "independent" }, origin: "GB", website: { url: "https://www.rudehealth.com", checked: "2026-12-03" } },
   natumi: { owner: { name: "Natumi", kind: "independent" }, origin: "DE", website: { url: "https://www.natumi.com", checked: "2026-12-03" } },
   joya: { owner: { name: "Joya", kind: "independent" }, origin: "AT", website: { url: "https://www.joya.info", checked: "2026-12-03" } },
