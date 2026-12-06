@@ -383,7 +383,7 @@ const TopVerdictBar = ({
       to={entry ? `/product/${entry.productId}` : "/results"}
       className={`story-hairline flex items-center gap-4 rounded-[1.25rem] bg-white px-4 py-3.5 no-underline ${className ?? ""}`}
     >
-      <BrandMark brand={entry?.brand} className="h-11 w-11 text-[0.7rem]" radius="rounded-xl" />
+      <BrandMark brand={entry?.brand} className="h-11 w-11 text-[0.7rem]" radius="rounded-xl" priority />
       <span className="min-w-0 flex-1">
         <span className="story-kicker block text-story-muted-2">Top of the board</span>
         <span className="mt-1 block truncate text-[0.9375rem] font-bold text-story-ink">
@@ -395,7 +395,7 @@ const TopVerdictBar = ({
           {entry ? entry.score.toFixed(1) : "—"}
         </span>
         <span className="mt-1 text-[0.625rem] font-bold uppercase tracking-[0.14em]" style={{ color: tier.ink }}>
-          {tier.name}
+          {entry ? tier.name : "\u00a0"}
         </span>
       </span>
     </Link>
@@ -420,7 +420,7 @@ const TopVerdictCard = ({
       <p className="story-kicker text-story-muted-2">Top of the board</p>
 
       <div className="relative mt-6 flex items-start gap-5">
-        <BrandMark brand={entry?.brand} className="h-20 w-20 text-[1rem]" radius="rounded-3xl" />
+        <BrandMark brand={entry?.brand} className="h-20 w-20 text-[1rem]" radius="rounded-3xl" priority />
         <div className="min-w-0">
           <p className="text-sm font-medium text-story-muted">{loading ? "Loading" : entry?.brand}</p>
           <p className="story-serif mt-0.5 text-[1.6rem] font-bold leading-tight text-story-ink">
@@ -432,11 +432,13 @@ const TopVerdictCard = ({
       <div className="relative mt-7 flex items-end justify-between border-t border-story-ink/8 pt-6">
         <ScoreMark score={entry?.score} size="lg" showTier={false} />
         <div className="text-right">
+          {/* Nothing until the entry arrives: the tier of a missing score is
+              "Unrated", which flashed on the card while the board loaded. */}
           <p className="story-serif text-[1.25rem] font-bold italic" style={{ color: tier.ink }}>
-            {tier.name}
+            {entry ? tier.name : "\u00a0"}
           </p>
           <p className="mt-0.5 text-[0.8125rem] font-medium text-story-muted-2">
-            {entry ? `${entry.ratings} people agree` : "—"}
+            {entry ? `${entry.ratings} ${entry.ratings === 1 ? "person agrees" : "people agree"}` : "\u00a0"}
           </p>
         </div>
       </div>

@@ -47,4 +47,12 @@ describe("BrandMark initials", () => {
     expect(screen.queryByText("OAT")).not.toBeInTheDocument();
     expect(screen.getByText("QU")).toBeInTheDocument();
   });
+
+  // No brand means the entry has not loaded yet. The hero card showed a "?"
+  // there for the moment before the board arrived.
+  it("shows an empty tile, not a question mark, while the brand is unknown", () => {
+    const { container } = render(<BrandMark brand={undefined} />);
+    expect(screen.queryByText("?")).not.toBeInTheDocument();
+    expect(container.firstElementChild).toHaveAttribute("aria-hidden");
+  });
 });
