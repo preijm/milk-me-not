@@ -70,6 +70,11 @@ export const LOGO_ALIASES: Record<string, string> = {
   // vehappy is an EDEKA group line sold through Netto (see brandFacts), so
   // the mark on the shelf it is bought from is Netto's, as with BioBio.
   "vehappy": "netto",
+  // Swiss, Belgian and Italian retailers' own-labels carry the retailer's mark.
+  "karma": "coop",
+  "nice": "coop",
+  "boni-selection": "colruyt",
+  "amo-essere-bio": "eurospin",
   // "Take it Veggie" is Kaufland's; the cartons are branded K-take it veggie.
   "take-it-veggie": "kaufland",
 };

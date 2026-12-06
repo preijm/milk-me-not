@@ -13,7 +13,7 @@ enough ratings to be expected to have it, how many do.
 
 | | Brands | Ratings | Target | At target |
 | --- | ---: | ---: | --- | ---: |
-| Logo | 54% | 83% | 3+ ratings | 24 / 30 |
+| Logo | 61% | 85% | 3+ ratings | 24 / 30 |
 | Owner | 93% | 98% | 2+ ratings | 51 / 53 |
 | Based in | 93% | 98% | 2+ ratings | 51 / 53 |
 | Website | 82% | 95% | 2+ ratings | 31 / 34 |
@@ -71,3 +71,4 @@ Most-rated first. A brand is listed when it has enough ratings for a field and l
 - enerBiO: Rossmann marks are all ~7:1
 - Zonnatura: no logo file on its site
 - Monoprix Bio: mark is 7:1 and faint
+- V-Love: Migros mark is light orange, 153 against white
