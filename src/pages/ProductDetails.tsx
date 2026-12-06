@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { QuickRateSheet } from "@/components/story/QuickRateSheet";
@@ -27,6 +27,7 @@ import {
 } from "@/components/story";
 import { useProductStory, type ProductStory } from "@/components/product/useProductStory";
 import { RecentRatings } from "@/components/product/RecentRatings";
+import { WhereSpotted } from "@/components/product/WhereSpotted";
 import { productRanks, type ProductRank } from "@/components/product/productRanks";
 import { useAggregatedResults } from "@/hooks/useAggregatedResults";
 
@@ -245,17 +246,9 @@ const ProductDetails = () => {
               <Lede className="mt-5 max-w-lg">Nobody has rated this one yet. Yours would be the first.</Lede>
             )}
 
-            {/* Where people found it and drank it, gathered from the ratings.
-                A hint, not a stockist list: three ratings cannot say where it
-                is not sold, and a bare "Bought at EDEKA" read as "only at
-                EDEKA". Hence "so far". The country is the rating's own (where
-                the rater drank it), the same one its dialog shows. Set like
-                the brand page's details, names in bold. */}
-            {(story.shops.length > 0 || story.countries.length > 0) && (
-              <p className="mt-3 max-w-2xl text-[0.875rem] font-medium text-story-muted">
-                <WhereLine story={story} />
-              </p>
-            )}
+            {/* Where raters found it and drank it, "so far": a hint, not a
+                stockist list. See WhereSpotted. */}
+            <WhereSpotted shops={story.shops} countries={story.countries} productName={story.productName} />
 
             {/* Phones get the score directly under the name, full width —
                 this page's entire job is selling this one number. */}
@@ -306,59 +299,6 @@ const ProductDetails = () => {
         />
       )}
     </StoryLayout>
-  );
-};
-
-/** How many names to show before "and N more". */
-const NAME_LIMIT = 3;
-
-/** "EDEKA", "EDEKA and Lidl", "EDEKA, Lidl and Rewe", "EDEKA, Lidl, Rewe and 2 more". */
-const NameList = ({ names }: { names: string[] }) => {
-  const shown = names.slice(0, NAME_LIMIT);
-  const rest = names.length - shown.length;
-  const items: React.ReactNode[] = shown.map((name) => (
-    <span key={name} className="font-bold text-story-ink" translate="no">
-      {name}
-    </span>
-  ));
-  if (rest > 0) items.push(<span key="__more">{rest} more</span>);
-  return (
-    <>
-      {items.map((item, i) => (
-        <Fragment key={i}>
-          {i > 0 && (i === items.length - 1 ? " and " : ", ")}
-          {item}
-        </Fragment>
-      ))}
-    </>
-  );
-};
-
-/**
- * "Spotted so far at EDEKA and Lidl, and drunk in Germany."
- * "Spotted so far at EDEKA." / "Drunk so far in Germany and Austria."
- */
-const WhereLine = ({ story }: { story: Pick<ProductStory, "shops" | "countries"> }) => {
-  const shops = story.shops.map((s) => s.name);
-  const countries = story.countries.map((c) => c.name);
-  if (shops.length > 0 && countries.length > 0) {
-    return (
-      <>
-        Spotted so far at <NameList names={shops} />, and drunk in <NameList names={countries} />.
-      </>
-    );
-  }
-  if (shops.length > 0) {
-    return (
-      <>
-        Spotted so far at <NameList names={shops} />.
-      </>
-    );
-  }
-  return (
-    <>
-      Drunk so far in <NameList names={countries} />.
-    </>
   );
 };
 
