@@ -9,18 +9,22 @@ import CountrySettings from "@/components/settings/CountrySettings";
 import SecuritySettings from "@/components/settings/SecuritySettings";
 import NotificationSettings from "@/components/settings/NotificationSettings";
 import TwoFactorSettings from "@/components/settings/TwoFactorSettings";
+import DeleteAccountSettings from "@/components/settings/DeleteAccountSettings";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
+import { cn } from "@/lib/utils";
 
 const Section = ({
   title,
   hint,
   children,
+  className,
 }: {
   title: string;
   hint: string;
   children: React.ReactNode;
+  className?: string;
 }) => (
-  <section className="story-hairline rounded-2xl bg-white p-5 sm:p-6">
+  <section className={cn("story-hairline rounded-2xl bg-white p-5 sm:p-6", className)}>
     <h2 className="story-serif text-[1.05rem] font-bold text-story-ink">{title}</h2>
     <p className="mt-0.5 text-[0.8125rem] text-story-muted">{hint}</p>
     <div className="mt-5">{children}</div>
@@ -84,8 +88,14 @@ const Account = () => {
         {/* These used to live only in a mobile drawer and the public footer, so
             a signed-in reader on a phone reached help through a hamburger that
             existed for nothing else. This page is where someone already goes
-            looking for the occasional thing. */}
-        <Section title="Help and the project" hint="How the scores work, who we are, and how to reach us.">
+            looking for the occasional thing.
+            Phones only: from `lg` up the header and the member footer already
+            carry every one of these links, so here they were a third copy. */}
+        <Section
+          title="Help and the project"
+          hint="How the scores work, who we are, and how to reach us."
+          className="lg:hidden"
+        >
           <ul className="-my-2 divide-y divide-story-ink/7">
             {SECONDARY_LINKS.map((link) => (
               <li key={link.to}>
@@ -100,6 +110,14 @@ const Account = () => {
             ))}
           </ul>
         </Section>
+
+        {/* Admins are refused by delete_own_account(), so they are not offered
+            a button that can only fail. */}
+        {isAdmin === false && (
+          <Section title="Leave Milk Me Not" hint="Delete your account and everything you posted.">
+            <DeleteAccountSettings />
+          </Section>
+        )}
 
         <StoryButton tone="outline" onClick={handleLogout} className="w-full sm:w-auto">
           <LogOut className="mr-2 h-4 w-4" />

@@ -7,6 +7,7 @@ import { Save } from "lucide-react";
 import { CountrySelect } from "@/components/milk-test/CountrySelect";
 export default function CountrySettings() {
   const [defaultCountry, setDefaultCountry] = useState<string | null>(null);
+  const [savedCountry, setSavedCountry] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -30,6 +31,7 @@ export default function CountrySettings() {
       } = await supabase.from('profiles').select('default_country_code').eq('id', user.id).maybeSingle();
       if (profile) {
         setDefaultCountry(profile.default_country_code);
+        setSavedCountry(profile.default_country_code);
       }
     };
     getProfile();
@@ -45,6 +47,7 @@ export default function CountrySettings() {
         default_country_code: defaultCountry
       }).eq('id', userId);
       if (error) throw error;
+      setSavedCountry(defaultCountry);
       toast({
         title: "Success",
         description: "Country updated successfully."
@@ -60,26 +63,19 @@ export default function CountrySettings() {
       setLoading(false);
     }
   };
-  return <div className="pt-6">
-      <div className="space-y-6">
-        
-
-        <form onSubmit={handleUpdateCountry} className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-[0.8125rem] font-bold text-story-ink-2">
-              Country
-            </label>
-            <CountrySelect country={defaultCountry} setCountry={setDefaultCountry} />
-            <p className="mt-1.5 text-[0.75rem] text-story-muted-2">
-              This will be pre-selected when adding new milk tests
-            </p>
-          </div>
-          
-          <StoryButton type="submit" disabled={loading}>
-            <Save className="w-4 h-4 mr-2" />
-            {loading ? "Saving…" : "Save country"}
-          </StoryButton>
-        </form>
+  // The section heading already says what this is for, so no hint under the
+  // field repeats it.
+  return <form onSubmit={handleUpdateCountry} className="space-y-4">
+      <div>
+        <label className="mb-1.5 block text-[0.8125rem] font-bold text-story-ink-2">
+          Country
+        </label>
+        <CountrySelect country={defaultCountry} setCountry={setDefaultCountry} />
       </div>
-    </div>;
+
+      <StoryButton type="submit" size="md" disabled={loading || defaultCountry === savedCountry}>
+        <Save className="w-4 h-4 mr-2" />
+        {loading ? "Saving…" : "Save country"}
+      </StoryButton>
+    </form>;
 }

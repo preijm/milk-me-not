@@ -152,6 +152,21 @@ export const stubBackend = async (page: Page, fixtures: Fixtures = {}): Promise<
     return route.fulfill(json(isRpc ? [] : []));
   });
 
+  // Storage: an empty folder for every list, and every remove succeeds.
+  // Deleting an account empties the member's folders first, and that must
+  // never reach the real buckets.
+  await page.route("**/storage/v1/**", (route) => {
+    const request = route.request();
+    if (request.method() !== "GET") {
+      recorder.writes.push({
+        method: request.method(),
+        path: new URL(request.url()).pathname.replace("/storage/v1/", "storage/"),
+        body: request.postData(),
+      });
+    }
+    return route.fulfill(json([]));
+  });
+
   // Open Food Facts, so a scan never reaches a third party mid-test.
   await page.route("**/world.openfoodfacts.org/**", (route) => route.fulfill(json({ status: 0 })));
 
