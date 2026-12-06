@@ -62,6 +62,8 @@ const LOGO_RULED_OUT: Record<string, string> = {
   "monoprix-bio": "mark is 7:1 and faint",
   enerbio: "Rossmann marks are all ~7:1",
   "v-love": "Migros mark is light orange, 153 against white",
+  "boom-box": "wordmark is cream (#fffef1), invisible on the white tile",
+  tiptoh: "publishes only yellow (197 against white) and white logos",
 };
 
 const here = dirname(fileURLToPath(import.meta.url));
