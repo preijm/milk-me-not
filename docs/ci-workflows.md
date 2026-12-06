@@ -9,7 +9,7 @@ database push), update that page too: it is a claude.ai artifact, editable from
 any Claude session by passing its URL.
 
 ## Workflows (`.github/workflows/`)
-Eleven, not one:
+Twelve, not one:
 
 - **`ci.yml`** — three sequential stages, **Lint + Type Check → Test → Build**, on
   every PR and push to main. Uses Bun. Cancels in-progress runs on new push.
@@ -44,7 +44,7 @@ Eleven, not one:
   it later, and a push to main from `GITHUB_TOKEN` starts no workflows — so the
   built-in token could land a merge that never deploys.
 - **`alert-on-failure.yml`** — opens an issue when CI, Deploy, CodeQL,
-  Release, Health check, Database reminder or Backup heartbeat fails **on main**. GitHub sends run notifications
+  Release, Health check, Database reminder, Backup heartbeat or DB types fails **on main**. GitHub sends run notifications
   to whoever triggered the run, and auto-merge lands pull requests through
   the app, so a
   failed deploy emails `milkmenot-lockfile[bot]` and nobody else. An issue
@@ -164,5 +164,23 @@ Eleven, not one:
   main that touches that file, so editing it is what deploys it. It runs
   `delete-other-labels: true`: a label removed from the file is removed from
   the repository.
+- **`db-types.yml`** — regenerates `src/integrations/supabase/types.ts` from
+  production with the same `scripts/gen-db-types.ts` that `npm run types:gen`
+  runs, and opens `chore/db-types` if it moved, which merges itself once the
+  checks pass. Runs when a `database` reminder issue is closed (the moment a
+  migration has just been pushed), daily at 04:41 UTC, and on request.
+
+  It is the one workflow holding a production-reading credential:
+  **`SUPABASE_ACCESS_TOKEN`**, a Supabase personal access token (Supabase
+  dashboard → Account → Access Tokens). That token is account-wide, not scoped
+  to this project, so it lives only as a repository secret, is read by a single
+  step on main, and is never echoed. It was added on 2026-12-06 at the
+  maintainer's request; see the `database-reminder.yml` entry for why CI held
+  no such credential before. Revoke it in the Supabase dashboard to switch the
+  job off; without it the job warns and stops green.
+
+  The pull request goes out under the lockfile app's token, for the same
+  reason as `chore/lockfile-refresh` (`lockfile.md`): one from `GITHUB_TOKEN`
+  never starts the checks it needs.
 
 

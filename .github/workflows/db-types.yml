@@ -1,0 +1,145 @@
+# Keep src/integrations/supabase/types.ts in step with production.
+#
+# The types are generated from the live database, so they can only change
+# after a migration has been pushed, and pushing is a manual step on a laptop
+# (see database-reminder.yml). Regenerating them was a second manual step that
+# nobody needed to remember until a new function had to be called through a
+# cast — `delete_own_account` was the first.
+#
+# So this regenerates them and, if they moved, opens a pull request that
+# merges itself once the usual checks pass. It runs:
+#
+# - when a `database` reminder issue is closed, which is the moment someone
+#   has just pushed and confirmed `migration list --remote`;
+# - daily, in case an issue is closed before the push, or a change reaches
+#   production some other way (the dashboard);
+# - on request, from the Actions tab.
+#
+# It needs SUPABASE_ACCESS_TOKEN, a Supabase personal access token. That token
+# is account-wide, not limited to this project: it is used by one step, on
+# main only, and never printed. Without it the job says so and stops green,
+# like the lockfile job without its app — stale types are an inconvenience,
+# a red main every day is noise.
+#
+# The pull request is opened and pushed with the lockfile app's token, not
+# GITHUB_TOKEN, for the reason given at length in ci.yml: an event created by
+# GITHUB_TOKEN starts no workflows, so its pull request would wait for ever on
+# checks that never run. The same persist-credentials trap applies (#256).
+
+name: DB types
+
+on:
+  issues:
+    types: [closed]
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+# A closed issue and the daily run landing together would otherwise race on
+# the same branch.
+concurrency:
+  group: db-types
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate:
+    name: Regenerate DB types
+    # Every closed issue fires `issues: closed`; only a database reminder means
+    # the schema may have moved.
+    if: >-
+      github.event_name != 'issues' ||
+      contains(github.event.issue.labels.*.name, 'database')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      # Prints only "yes"/"no" by way of the output, never the values.
+      - name: Is everything configured?
+        id: config
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PRIVATE_KEY: ${{ secrets.LOCKFILE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            echo "supabase=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "supabase=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::DB types not regenerated: the SUPABASE_ACCESS_TOKEN secret is not set. See docs/ci-workflows.md."
+          fi
+          if [ -n "${{ vars.LOCKFILE_APP_ID }}" ] && [ -n "${PRIVATE_KEY:-}" ]; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The same script `npm run types:gen` runs on a laptop, so CI and a
+      # person produce the same file. It only writes types.ts once the CLI has
+      # succeeded and printed a Database type.
+      - name: Generate types from production
+        if: steps.config.outputs.supabase == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: bunx tsx scripts/gen-db-types.ts
+
+      - name: Did they move?
+        id: diff
+        if: steps.config.outputs.supabase == 'true'
+        run: |
+          if git diff --quiet -- src/integrations/supabase/types.ts; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Types already match production; nothing to do."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- src/integrations/supabase/types.ts
+          fi
+
+      - name: Mint a token that can trigger workflows
+        id: app_token
+        if: steps.diff.outputs.changed == 'true' && steps.config.outputs.app == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.LOCKFILE_APP_ID }}
+          private-key: ${{ secrets.LOCKFILE_APP_PRIVATE_KEY }}
+
+      - name: Open a pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::warning::The types moved, but no pull request was opened: the lockfile app (LOCKFILE_APP_ID / LOCKFILE_APP_PRIVATE_KEY) is not configured, and a pull request from GITHUB_TOKEN cannot start the checks it needs."
+            exit 0
+          fi
+
+          # Fixed and force-pushed, so repeated runs update one pull request.
+          BRANCH=chore/db-types
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add src/integrations/supabase/types.ts
+          git commit -m "chore: regenerate Supabase types from production"
+
+          git remote set-url origin \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin "$BRANCH"
+
+          if [ "$(gh pr list --head "$BRANCH" --state open --json number --jq 'length')" = "0" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore: regenerate Supabase types from production" \
+              --body "Regenerated by the DB types workflow with \`scripts/gen-db-types.ts\` against the live database. Opened by CI; nothing here is hand-written."
+          fi
+
+          gh pr merge "$BRANCH" --squash --auto --delete-branch
