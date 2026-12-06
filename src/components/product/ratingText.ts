@@ -14,3 +14,21 @@ export const validDate = (iso: string | null | undefined) => {
 };
 
 export const nameOf = (test: MilkTestResult) => (test.nameHidden ? HIDDEN_NAME : test.username || "Anonymous");
+
+const regionNames = (() => {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" });
+  } catch {
+    return null;
+  }
+})();
+
+/** "DE" → "Germany". Falls back to the code itself if the browser cannot name it. */
+export const countryName = (code: string | null | undefined) => {
+  if (!code) return null;
+  try {
+    return regionNames?.of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
+};

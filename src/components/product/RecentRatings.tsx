@@ -22,30 +22,12 @@ import { ArrowRight, ScoreMark, StoryButton, StoryDialog } from "@/components/st
 import { FeedHeader } from "@/components/feed/FeedHeader";
 import { UserRound } from "lucide-react";
 import { resolvePriceQuality } from "./useProductStory";
-import { HIDDEN_NAME, nameOf, validDate } from "./ratingText";
+import { HIDDEN_NAME, countryName, nameOf, validDate } from "./ratingText";
 import { RatingTile } from "./RatingTile";
 import type { MilkTestResult } from "@/types/milk-test";
 
 /** With the rate tile, two rows of five on a laptop; the rest wait behind "Show all". */
 export const TILE_LIMIT = 9;
-
-const regionNames = (() => {
-  try {
-    return new Intl.DisplayNames(["en"], { type: "region" });
-  } catch {
-    return null;
-  }
-})();
-
-const countryName = (code: string | null | undefined) => {
-  if (!code) return null;
-  try {
-    return regionNames?.of(code.toUpperCase()) ?? code;
-  } catch {
-    return code;
-  }
-};
-
 
 /** The reader's own tile: rate this carton, or change the rating they gave it. */
 const RateTile = ({ onRate }: { onRate: () => void }) => (

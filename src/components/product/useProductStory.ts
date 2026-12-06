@@ -14,6 +14,7 @@ import { useProductTests } from "@/hooks/useProductTests";
 import { useProductTestCount } from "@/hooks/useProductTestCount";
 import { getPriceQuality, getTier, type ScoreTier, type PriceQualityTier } from "@/components/story";
 import type { MilkTestResult } from "@/types/milk-test";
+import { countryName } from "./ratingText";
 
 export type PriceQualityBin = PriceQualityTier & { count: number };
 
@@ -38,6 +39,26 @@ export const topShops = (rows: MilkTestResult[]): ShopCount[] => {
   return Array.from(byKey.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 };
 
+export type CountryCount = { code: string; name: string; count: number };
+
+/**
+ * The countries this carton was rated in, most ratings first (ties by name).
+ * A rating's own country comes first and the shop's second, the same order
+ * the rating's dialog uses. It is where a rater drank it, not a list of
+ * markets: a handful of ratings cannot say where it is not sold.
+ */
+export const topCountries = (rows: MilkTestResult[]): CountryCount[] => {
+  const byCode = new Map<string, CountryCount>();
+  rows.forEach((r) => {
+    const code = (r.country_code ?? r.shop_country_code)?.trim().toUpperCase();
+    if (!code) return;
+    const hit = byCode.get(code);
+    if (hit) hit.count += 1;
+    else byCode.set(code, { code, name: countryName(code) ?? code, count: 1 });
+  });
+  return Array.from(byCode.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+};
+
 export type ProductStory = {
   productId: string;
   brandName: string;
@@ -51,6 +72,8 @@ export type ProductStory = {
   topPriceQuality: PriceQualityBin | null;
   /** Where raters bought it, most often first. */
   shops: ShopCount[];
+  /** Where raters drank it, most often first. */
+  countries: CountryCount[];
   ratings: MilkTestResult[];
   notes: MilkTestResult[];
   isAuthed: boolean;
@@ -121,6 +144,7 @@ export const useProductStory = (productId: string | undefined) => {
       tier: getTier(avgScore),
       topPriceQuality,
       shops: topShops(rows),
+      countries: topCountries(rows),
       ratings: rows,
       notes,
       isAuthed: !!user,
