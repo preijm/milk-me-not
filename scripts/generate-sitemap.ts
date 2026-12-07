@@ -8,9 +8,10 @@
 import { mkdirSync, writeFileSync } from "fs";
 import { dirname, resolve } from "path";
 import { supabase } from "../src/integrations/supabase/client";
-import { buildSitemap, type RatingRow } from "../src/lib/sitemap";
+import { brandEntries, buildSitemap, type RatingRow } from "../src/lib/sitemap";
+import { brandHeads, type BrandRatingRow } from "../src/lib/brandSeo";
 import { productHeads, type ProductFacts, type ProductRatingRow } from "../src/lib/productSeo";
-import { PRODUCT_HEADS_FILE } from "../src/lib/staticSeo";
+import { BRAND_HEADS_FILE, PRODUCT_HEADS_FILE } from "../src/lib/staticSeo";
 
 const TIMEOUT_MS = 10_000;
 
@@ -25,7 +26,7 @@ const TIMEOUT_MS = 10_000;
  * Returns null for "no answer", which is the signal to write the fixed routes
  * alone rather than to fail the build.
  */
-async function fetchRatings(): Promise<(RatingRow & ProductRatingRow)[] | null> {
+async function fetchRatings(): Promise<(RatingRow & ProductRatingRow & BrandRatingRow)[] | null> {
   try {
     const { data, error } = await supabase
       .rpc("get_aggregated_milk_tests")
@@ -33,7 +34,7 @@ async function fetchRatings(): Promise<(RatingRow & ProductRatingRow)[] | null> 
 
     if (error) throw new Error(error.message);
     if (!Array.isArray(data)) throw new Error("expected an array of ratings");
-    return data as (RatingRow & ProductRatingRow)[];
+    return data as (RatingRow & ProductRatingRow & BrandRatingRow)[];
   } catch (err) {
     // A warning rather than a failure, on purpose: a stale or short sitemap is
     // a smaller problem than a deploy that does not happen. GitHub surfaces
@@ -66,7 +67,16 @@ async function fetchFacts(): Promise<ProductFacts[] | null> {
 }
 
 const rows = await fetchRatings();
-const xml = buildSitemap(rows);
+
+// One head per rated brand, for brand/<slug>.html, and a sitemap entry each.
+// Always written, `{}` on a failed fetch, for the same reason as the products'.
+const brands = brandHeads(rows);
+const brandsPath = resolve(BRAND_HEADS_FILE);
+mkdirSync(dirname(brandsPath), { recursive: true });
+writeFileSync(brandsPath, JSON.stringify(brands));
+console.log(`brand heads written (${Object.keys(brands).length} brands)`);
+
+const xml = buildSitemap(rows, brandEntries(brands));
 writeFileSync(resolve("public/sitemap.xml"), xml);
 
 const count = xml.match(/<loc>/g)?.length ?? 0;
