@@ -46,4 +46,21 @@ describe("AuthForm", () => {
     expect(submitButton).toHaveTextContent(/log in and keep rating/i);
     expect(submitButton).toBeDisabled();
   });
+
+  // The form is noValidate, so the input's pattern attribute never ran here:
+  // sign-up was the third door "bad name!" could walk through.
+  it("refuses a sign-up username that breaks the rule, under the field", () => {
+    const { container } = render(
+      <AuthForm isLogin={false} onToggleMode={() => {}} onForgotPassword={() => {}} />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("oatsupremacist"), { target: { value: "bad name!" } });
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), { target: { value: "oat@example.com" } });
+    fireEvent.change(container.querySelector('input[type="password"]')!, { target: { value: "Passw0rd!" } });
+    fireEvent.submit(container.querySelector("form")!);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Only letters, numbers, underscores, and hyphens allowed",
+    );
+  });
 });

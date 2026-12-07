@@ -74,26 +74,55 @@ export const validatePassword = (password: string, isSignup: boolean = false): {
   return { isValid: true, message: "" };
 };
 
-export const validateUsername = (username: string): { 
+/**
+ * The username rule, in the shapes it is needed.
+ *
+ * The hyphen in USERNAME_PATTERN is escaped on purpose. Browsers compile an
+ * input's `pattern` attribute with the `v` flag, where a bare `-` inside a
+ * character class is a syntax error — and a pattern that fails to compile is
+ * silently ignored, so the unescaped version let "bad name!" through. The
+ * attribute is only a courtesy anyway: every place that writes a username
+ * calls validateUsername first.
+ */
+export const USERNAME_PATTERN = "^[a-zA-Z0-9_\\-]+$";
+const USERNAME_REGEX = /^[a-zA-Z0-9_-]+$/;
+export const USERNAME_RULES_HINT = "Only letters, numbers, underscores, and hyphens allowed";
+export const USERNAME_TAKEN_MESSAGE = "That username is taken. Try another.";
+
+export const validateUsername = (username: string): {
   isValid: boolean; 
   message: string; 
 } => {
   if (!username || typeof username !== 'string') {
     return { isValid: false, message: "Username is required" };
   }
-  
-  const sanitized = sanitizeInput(username);
-  
-  if (sanitized.length < 2) {
+
+  // Checked on the name exactly as typed: sanitizing first would quietly turn
+  // "bad<name" into "badname" and save something the member never chose.
+  if (!USERNAME_REGEX.test(username)) {
+    return { isValid: false, message: USERNAME_RULES_HINT };
+  }
+
+  if (username.length < 2) {
     return { isValid: false, message: "Username must be at least 2 characters" };
   }
-  
-  if (sanitized.length > 30) {
+
+  if (username.length > 30) {
     return { isValid: false, message: "Username must be less than 30 characters" };
   }
-  
+
   return { isValid: true, message: "" };
 };
+
+/**
+ * True when a profile save failed on `profiles_username_unique` (Postgres
+ * 23505, HTTP 409). The raw message names the constraint, which is no use to
+ * the member — show USERNAME_TAKEN_MESSAGE instead.
+ */
+export const isUsernameTakenError = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  (error as { code?: unknown }).code === '23505';
 
 export const validateMilkTestInput = (data: {
   rating: number;

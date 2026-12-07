@@ -1,6 +1,7 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { USERNAME_PATTERN } from "@/lib/security";
 
 interface AuthFormInputsProps {
   isLogin: boolean;
@@ -75,7 +76,7 @@ const AuthFormInputs = ({
           required={!isLogin}
           minLength={3}
           maxLength={30}
-          pattern="^[a-zA-Z0-9_-]+$"
+          pattern={USERNAME_PATTERN}
           title="Letters, numbers, underscores and hyphens only"
           className={fieldClass(usernameError)}
         />
