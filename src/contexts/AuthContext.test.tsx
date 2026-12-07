@@ -42,6 +42,10 @@ vi.mock("@/integrations/supabase/client", () => ({
             subscription: {
               unsubscribe: () => {
                 state.unsubscribes += 1;
+                // Like the real client: an unsubscribed listener hears
+                // nothing more. Leaving it reachable here once hid a provider
+                // that stopped listening the moment it finished starting up.
+                if (state.listener === cb) state.listener = null;
               },
             },
           },
@@ -159,6 +163,22 @@ describe("AuthContext", () => {
   });
 
   describe("auth events", () => {
+    it("is still listening once it has finished starting up", async () => {
+      // The pages that call supabase.auth.signOut() themselves, an expired
+      // session and a sign-out in another tab all arrive only as an event,
+      // long after the bootstrap. Dropping the subscription then leaves the
+      // whole app showing a user who no longer has a session.
+      state.session = SESSION;
+      const { result } = await mount();
+
+      expect(state.unsubscribes).toBe(0);
+      expect(state.listener).not.toBeNull();
+
+      await fire("SIGNED_OUT", null);
+
+      expect(result.current.user).toBeNull();
+    });
+
     it("takes on a user who signs in", async () => {
       const { result } = await mount();
       await fire("SIGNED_IN", SESSION);

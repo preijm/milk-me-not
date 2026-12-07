@@ -72,9 +72,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   useEffect(() => {
-    // Only run once on mount
-    if (initialized) return;
-    
+    // Runs once, on mount, and its cleanup runs once, on unmount. It must not
+    // depend on `initialized`: React runs the cleanup whenever a dependency
+    // changes, so that unsubscribed the listener below the moment the
+    // bootstrap finished, and nothing heard a later sign-out or expiry.
     // Marks the start of the async auth bootstrap kicked off just below. There
     // is nothing to derive this from — it is the act of starting work, not a
     // fact about props, so it belongs in an effect.
@@ -123,7 +124,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     });
 
     return () => subscription.unsubscribe();
-  }, [initialized]);
+  }, []);
 
   const value = {
     user,
