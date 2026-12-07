@@ -130,18 +130,18 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   // ── Supermarket own-labels ───────────────────────────────────────────
   // The chain is the useful half here: it is the difference between "rated 8.1"
   // and "rated 8.1, and only Lidl sells it".
-  vemondo: { owner: { name: "Lidl", kind: "own-label", chain: "Lidl" }, origin: "DE" },
+  vemondo: { owner: { name: "Lidl", kind: "own-label", chain: "Lidl" }, origin: "DE", status: { state: "listed", checked: "2026-12-07", source: "https://unternehmen.lidl.de/pressemitteilungen/2026/261029_v-label-award" } },
   "my-vay": { owner: { name: "Aldi", kind: "own-label", chain: "Aldi" }, origin: "DE" },
   biobio: { owner: { name: "Netto Marken-Discount", kind: "own-label", chain: "Netto" }, origin: "DE" },
   "take-it-veggie": { owner: { name: "Kaufland", kind: "own-label", chain: "Kaufland" }, origin: "DE" },
-  "ah-terra": { owner: { name: "Albert Heijn", kind: "own-label", chain: "Albert Heijn" }, origin: "NL" },
+  "ah-terra": { owner: { name: "Albert Heijn", kind: "own-label", chain: "Albert Heijn" }, origin: "NL", status: { state: "listed", checked: "2026-12-07", source: "https://www.ah.nl/producten/product/wi462463/ah-terra-plantaardige-haverdrink-ongezoet" } },
   auchan: { owner: { name: "Auchan", kind: "own-label", chain: "Auchan" }, origin: "FR" },
-  jumbo: { owner: { name: "Jumbo", kind: "own-label", chain: "Jumbo" }, origin: "NL" },
+  jumbo: { owner: { name: "Jumbo", kind: "own-label", chain: "Jumbo" }, origin: "NL", status: { state: "listed", checked: "2026-12-07", source: "https://www.jumbo.com/producten/jumbo-haverdrink-ongezoet-1-l-568357PAK" } },
   picnic: { owner: { name: "Picnic", kind: "own-label", chain: "Picnic" }, origin: "NL" },
   "edeka-bio-my-veggie": { owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" }, origin: "DE" },
   "rewe-bio": { owner: { name: "REWE", kind: "own-label", chain: "REWE" }, origin: "DE" },
   "bio-plus": { owner: { name: "Superunie", kind: "own-label" }, origin: "NL" },
-  dmbio: { owner: { name: "dm-drogerie markt", kind: "own-label", chain: "dm" }, origin: "DE" },
+  dmbio: { owner: { name: "dm-drogerie markt", kind: "own-label", chain: "dm" }, origin: "DE", status: { state: "listed", checked: "2026-12-07", source: "https://www.dm.de/p/d/1453941/dmbio-pflanzendrink-haferdrink-natur" } },
   // Superunie's shared brand, carried by the Dutch chains in that buying group.
   melkan: { owner: { name: "Superunie", kind: "own-label" }, origin: "NL" },
   enerbio: { owner: { name: "Rossmann", kind: "own-label", chain: "Rossmann" }, origin: "DE" },
@@ -164,14 +164,24 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   vehappy: { owner: { name: "EDEKA", kind: "own-label", chain: "Netto" }, origin: "DE" },
 
   // ── Brands inside a larger portfolio ─────────────────────────────────
-  alpro: { owner: { name: "Danone", kind: "group" }, origin: "BE", website: { url: "https://www.alpro.com", checked: "2026-12-03" } },
+  alpro: { owner: { name: "Danone", kind: "group" }, origin: "BE", website: { url: "https://www.alpro.com", checked: "2026-12-03" }, status: { state: "listed", checked: "2026-12-07", source: "https://www.danone.com/de/de/newsroom/pressemeldungen/alpro-lanciert-ready-to-drink-matcha-mit-kokosnuss.html" } },
   "friesche-vlag": { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL", website: { url: "https://www.frieschevlag.nl", checked: "2026-12-04" } },
   campina: { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL", website: { url: "https://www.campina.nl/plantaardig", checked: "2026-12-04" } },
   "oddly-good": { owner: { name: "Valio", kind: "group" }, origin: "FI", website: { url: "https://www.oddlygood.com", checked: "2026-12-03" } },
+  // Bought by Oddlygood, the plant-based company spun out of Valio, in October
+  // 2024; it trades on under its own name from the UK.
+  // https://vegconomist.com/investments-finance/investments-acquisitions/oddlygood-acquisition-rude-health/
+  "rude-health": {
+    owner: { name: "Oddlygood", kind: "group" },
+    origin: "GB",
+    website: { url: "https://www.rudehealth.com", checked: "2026-12-03" },
+    status: { state: "listed", checked: "2026-12-07", source: "https://www.grocerygazette.co.uk/2026/07/21/rude-health-expands-chilled-range-at-asda/" },
+    note: "Bought by Oddlygood in October 2024; still sold under the Rude Health name, and widened its chilled range at Asda in July 2026.",
+  },
   // Triballat Noyal renamed itself Olga on 1 April 2022.
   sojasun: { owner: { name: "Olga", kind: "group" }, origin: "FR", website: { url: "https://www.sojasun.com", checked: "2026-12-04" } },
   elovena: { owner: { name: "Raisio", kind: "group" }, origin: "FI", website: { url: "https://elovena.fi", checked: "2026-12-04" } },
-  bjorg: { owner: { name: "Ecotone", kind: "group" }, origin: "FR", website: { url: "https://www.bjorg.fr", checked: "2026-12-03" } },
+  bjorg: { owner: { name: "Ecotone", kind: "group" }, origin: "FR", website: { url: "https://www.bjorg.fr", checked: "2026-12-03" }, status: { state: "listed", checked: "2026-12-07", source: "https://www.auchan.fr/bjorg-boisson-vegetale-avoine-bio/pr-C1263864" } },
   zonnatura: { owner: { name: "Ecotone", kind: "group" }, origin: "NL", website: { url: "https://zonnatura.nl", checked: "2026-12-04" } },
   alnatura: { owner: { name: "Alnatura", kind: "group" }, origin: "DE", website: { url: "https://www.alnatura.de", checked: "2026-12-03" } },
   allos: { owner: { name: "Ecotone", kind: "group" }, origin: "DE", website: { url: "https://www.allos.de", checked: "2026-12-04" } },
@@ -192,21 +202,21 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   },
 
   // ── Their own companies ──────────────────────────────────────────────
-  oatly: { owner: { name: "Oatly Group", kind: "independent" }, origin: "SE", website: { url: "https://www.oatly.com", checked: "2026-12-03" } },
+  oatly: { owner: { name: "Oatly Group", kind: "independent" }, origin: "SE", website: { url: "https://www.oatly.com", checked: "2026-12-03" }, status: { state: "listed", checked: "2026-12-07", source: "https://www.oatly.com/products/oat-drink/oat-drink-1l" } },
   vly: { owner: { name: "vly foods", kind: "independent" }, origin: "DE", website: { url: "https://www.vlyfoods.com", checked: "2026-12-04" } },
   berief: {
     owner: { name: "Unternehmensgruppe Theo Müller", kind: "group" },
     origin: "DE",
     website: { url: "https://www.berief-food.de", checked: "2026-12-03" },
+    status: { state: "listed", checked: "2026-12-07", source: "https://www.berief-food.de/produkte/drinks" },
     note: "Bought by Unternehmensgruppe Theo Müller; the sale completed on 6 July 2026, and Berief runs on as its own business unit in Beckum (checked 6 December 2026).",
   },
-  "rude-health": { owner: { name: "Rude Health", kind: "independent" }, origin: "GB", website: { url: "https://www.rudehealth.com", checked: "2026-12-03" } },
-  natumi: { owner: { name: "Natumi", kind: "independent" }, origin: "DE", website: { url: "https://www.natumi.com", checked: "2026-12-03" } },
+  natumi: { owner: { name: "Natumi", kind: "independent" }, origin: "DE", website: { url: "https://www.natumi.com", checked: "2026-12-03" }, status: { state: "listed", checked: "2026-12-07", source: "https://www.dm.de/p/d/1670426/natumi-haferdrink-natural" } },
   joya: { owner: { name: "Joya", kind: "independent" }, origin: "AT", website: { url: "https://www.joya.info", checked: "2026-12-03" } },
   sproud: { owner: { name: "Sproud", kind: "independent" }, origin: "SE", website: { url: "https://www.besproud.com", checked: "2026-12-03" } },
   scotti: { owner: { name: "Riso Scotti", kind: "independent" }, origin: "IT", website: { url: "https://www.risoscotti.com", checked: "2026-12-04" } },
   // Spanish (Liquats Vegetals, the old YOSOY), not Dutch, despite where it is rated.
-  natrue: { owner: { name: "Liquats Vegetals", kind: "independent" }, origin: "ES", website: { url: "https://natruedrinks.com", checked: "2026-12-04" } },
+  natrue: { owner: { name: "Liquats Vegetals", kind: "independent" }, origin: "ES", website: { url: "https://natruedrinks.com", checked: "2026-12-04" }, status: { state: "listed", checked: "2026-12-07", source: "https://natruedrinks.com/plant-based-drinks-milks/oat-drink/" } },
   "harvest-moon": { owner: { name: "Whollees", kind: "independent" }, origin: "DE", website: { url: "https://harvestmoon.de", checked: "2026-12-04" } },
   "hofgut-storzeln": { owner: { name: "Hofgut Storzeln", kind: "independent" }, origin: "DE", website: { url: "https://www.hofgutstorzeln.de", checked: "2026-12-04" } },
   "lazy-heroes": { owner: { name: "Lazy Heroes", kind: "independent" }, origin: "DE", website: { url: "https://www.lazy-heroes.com", checked: "2026-12-04" } },

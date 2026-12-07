@@ -1,16 +1,16 @@
 brand,ratings,first_rated,latest_rated,new,logo,owner,owner_kind,based_in,website,website_checked,status,status_checked,needs
-Alpro,50,2022-12-04,2026-05-20,no,yes,Danone,group,BE,https://www.alpro.com,2026-12-03,unchecked,,status
-Oatly!,34,2023-02-16,2026-03-01,no,yes,Oatly Group,independent,SE,https://www.oatly.com,2026-12-03,unchecked,,status
-AH Terra,24,2022-12-04,2026-09-01,no,yes,Albert Heijn,own-label,NL,,,unchecked,,status
-Berief,16,2022-12-31,2026-11-30,no,yes,Unternehmensgruppe Theo Müller,group,DE,https://www.berief-food.de,2026-12-03,unchecked,,status
-Jumbo,16,2023-09-20,2026-02-28,no,yes,Jumbo,own-label,NL,,,unchecked,,status
-Natrue,15,2023-03-03,2026-04-27,no,yes,Liquats Vegetals,independent,ES,https://natruedrinks.com,2026-12-04,unchecked,,status
-Bjorg,13,2023-08-13,2026-06-23,no,yes,Ecotone,group,FR,https://www.bjorg.fr,2026-12-03,unchecked,,status
+Alpro,50,2022-12-04,2026-05-20,no,yes,Danone,group,BE,https://www.alpro.com,2026-12-03,listed,2026-12-07,
+Oatly!,34,2023-02-16,2026-03-01,no,yes,Oatly Group,independent,SE,https://www.oatly.com,2026-12-03,listed,2026-12-07,
+AH Terra,24,2022-12-04,2026-09-01,no,yes,Albert Heijn,own-label,NL,,,listed,2026-12-07,
+Berief,16,2022-12-31,2026-11-30,no,yes,Unternehmensgruppe Theo Müller,group,DE,https://www.berief-food.de,2026-12-03,listed,2026-12-07,
+Jumbo,16,2023-09-20,2026-02-28,no,yes,Jumbo,own-label,NL,,,listed,2026-12-07,
+Natrue,15,2023-03-03,2026-04-27,no,yes,Liquats Vegetals,independent,ES,https://natruedrinks.com,2026-12-04,listed,2026-12-07,
+Bjorg,13,2023-08-13,2026-06-23,no,yes,Ecotone,group,FR,https://www.bjorg.fr,2026-12-03,listed,2026-12-07,
 Picnic,13,2022-12-09,2025-08-02,no,yes,Picnic,own-label,NL,,,unchecked,,status
-Natumi,11,2023-09-22,2026-09-05,no,yes,Natumi,independent,DE,https://www.natumi.com,2026-12-03,unchecked,,status
-dmBio,10,2022-12-31,2026-06-02,no,yes,dm-drogerie markt,own-label,DE,,,unchecked,,status
-Rude Health,10,2023-02-24,2025-03-23,no,yes,Rude Health,independent,GB,https://www.rudehealth.com,2026-12-03,unchecked,,status
-Vemondo,9,2023-02-18,2026-10-30,no,yes,Lidl,own-label,DE,,,unchecked,,status
+Natumi,11,2023-09-22,2026-09-05,no,yes,Natumi,independent,DE,https://www.natumi.com,2026-12-03,listed,2026-12-07,
+dmBio,10,2022-12-31,2026-06-02,no,yes,dm-drogerie markt,own-label,DE,,,listed,2026-12-07,
+Rude Health,10,2023-02-24,2025-03-23,no,yes,Oddlygood,group,GB,https://www.rudehealth.com,2026-12-03,listed,2026-12-07,
+Vemondo,9,2023-02-18,2026-10-30,no,yes,Lidl,own-label,DE,,,listed,2026-12-07,
 Melkan,8,2022-12-18,2026-07-03,no,yes,Superunie,own-label,NL,,,unchecked,,status
 My Vay,8,2024-03-23,2025-07-26,no,yes,Aldi,own-label,DE,,,unchecked,,status
 Alnatura,6,2023-09-10,2026-09-15,no,yes,Alnatura,group,DE,https://www.alnatura.de,2026-12-03,unchecked,,status
