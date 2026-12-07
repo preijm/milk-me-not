@@ -17,19 +17,18 @@ enough ratings to be expected to have it, how many do.
 | Owner | 93% | 98% | 2+ ratings | 51 / 53 |
 | Based in | 93% | 98% | 2+ ratings | 51 / 53 |
 | Website | 82% | 95% | 2+ ratings | 31 / 34 |
-| Status checked | 19% | 59% | 3+ ratings | 14 / 32 |
+| Status checked | 20% | 62% | 3+ ratings | 15 / 32 |
 
 ## New this month (0)
 
 None.
 
-## To do (20 brands)
+## To do (19 brands)
 
 Most-rated first. A brand is listed when it has enough ratings for a field and lacks it, is new, or was checked over 180 days ago.
 
 | Ratings | Brand | Needs |
 | ---: | --- | --- |
-| 13 | Picnic | status |
 | 8 | Melkan | status |
 | 8 | My Vay | status |
 | 6 | Alnatura | status |

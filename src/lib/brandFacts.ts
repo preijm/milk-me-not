@@ -137,7 +137,9 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   "ah-terra": { owner: { name: "Albert Heijn", kind: "own-label", chain: "Albert Heijn" }, origin: "NL", status: { state: "listed", checked: "2026-12-07", source: "https://www.ah.nl/producten/product/wi462463/ah-terra-plantaardige-haverdrink-ongezoet" } },
   auchan: { owner: { name: "Auchan", kind: "own-label", chain: "Auchan" }, origin: "FR" },
   jumbo: { owner: { name: "Jumbo", kind: "own-label", chain: "Jumbo" }, origin: "NL", status: { state: "listed", checked: "2026-12-07", source: "https://www.jumbo.com/producten/jumbo-haverdrink-ongezoet-1-l-568357PAK" } },
-  picnic: { owner: { name: "Picnic", kind: "own-label", chain: "Picnic" }, origin: "NL" },
+  // Picnic is app-only, so no public page shows the oat drink; the owner, who
+  // shops there, confirmed it is still in the range on 7 December 2026.
+  picnic: { owner: { name: "Picnic", kind: "own-label", chain: "Picnic" }, origin: "NL", status: { state: "listed", checked: "2026-12-07" } },
   "edeka-bio-my-veggie": { owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" }, origin: "DE" },
   "rewe-bio": { owner: { name: "REWE", kind: "own-label", chain: "REWE" }, origin: "DE" },
   "bio-plus": { owner: { name: "Superunie", kind: "own-label" }, origin: "NL" },
