@@ -12,35 +12,50 @@ keeps the highlights.
 
 ## [Unreleased]
 
-Changes since v1.0.35 (27 August 2026).
+## [1.0.36] - 2026-12-07
+
+Everything since v1.0.35 (27 August 2026).
 
 ### Added
-- Brand pages: who owns a brand and whether you can still buy it, with a brand index you can sort and filter
+- Brand pages: who owns a brand, its home country and website, where it has been rated, whether you can still buy it, and the community's verdict, with a brand index you can sort and filter
+- Product pages rank every rated milk ("#8 of 97 oat milks"), and the rank opens the Scoreboard at that milk
+- Product pages show ratings as photo tiles, the milks beside it on the board, and the shops and countries it was spotted in
+- Members can delete their own account from Settings
+- Usernames are shown publicly, and a taken username is named plainly
 - Google sign-in on the web
 - Optional two-step sign-in for admins, with recovery codes
 - Admins can add product properties from the picker and correct which product a barcode leads to
 - Barcode scans match every barcode a product is known by, and ask before recording a new one
 - Install milkmenot.com on a phone's home screen as an app, with a branded launch screen
 - Privacy policy page
-- Every rated product page has its own HTML head and is listed in the sitemap
+- Every rated product and brand page has its own HTML head and is listed in the sitemap
+- A growth chart on the About page
 - Error reporting to Sentry, without locating visitors by their connection
 - Weekly database and photo backups, monitored from GitHub
 - A live-site browser smoke test after every deploy, and GitHub issues when the site or the pipeline breaks
 
 ### Changed
+- A refreshed look for the home page, product pages, the sign-in page, How it works and Settings
+- After a deploy, an open tab reloads on the next link click instead of showing an update banner
 - The feed loads thumbnails instead of full-size phone photos
 - Big phone photos are accepted, since they are shrunk before upload anyway
-- The results board is called the Scoreboard throughout
+- The results board is called the Scoreboard throughout, and its sort menu is a row of short chips
 - The site stays light when a phone is in dark mode
 - Mobile pages point at the home-screen install instead of an APK
 - The app uses Supabase's publishable and secret keys; the legacy API keys are gone
+- Brand facts and logos for dozens more brands
 - Releases are cut on request instead of on every merge
 
 ### Removed
+- The Lovable editor script, which sent every visitor's IP address to Lovable
 - react-hook-form and @hookform/resolvers, which nothing used
 - Capacitor and the native app shell; the home-screen install replaces it
 
 ### Fixed
+- Sign out from the account and profile pages signs you out at once
+- The username rule is enforced; names like "bad name!" no longer save
+- A tab left open across a deploy reloads once instead of showing an error page
+- The home board shows an empty tile, not a question mark, while it loads
 - The shop a tester types is no longer replaced
 - Product page and feed refresh after a product is edited
 - Mobile layouts of the feed card and the Scoreboard
@@ -97,7 +112,9 @@ Changes since v1.0.35 (27 August 2026).
 
 | Version | Date | Description |
 |---------|------|-------------|
-| 1.0.35 | 2026-08-27 | Latest release; notes for 1.0.1 to 1.0.35 are on [GitHub Releases](https://github.com/preijm/milk-me-not/releases) |
+| 1.0.36 | 2026-12-07 | Brand pages, home-screen install, account deletion; see above |
+| 1.0.35 | 2026-08-27 | Notes for 1.0.1 to 1.0.35 are on [GitHub Releases](https://github.com/preijm/milk-me-not/releases) |
 | 1.0.0 | 2024-12-01 | Initial public release |
 
-[Unreleased]: https://github.com/preijm/milk-me-not/compare/v1.0.35...HEAD
+[Unreleased]: https://github.com/preijm/milk-me-not/compare/v1.0.36...HEAD
+[1.0.36]: https://github.com/preijm/milk-me-not/compare/v1.0.35...v1.0.36
