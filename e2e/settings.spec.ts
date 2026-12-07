@@ -75,6 +75,31 @@ test.describe("Settings", () => {
     expect(errors).toEqual([]);
   });
 
+  // Signing out ends the session in the Supabase client; the rest of the app
+  // only finds out through the auth listener. When that listener was not
+  // attached, these pages went home still wearing the member's header, and
+  // once it was, the guard on the page sent a deliberate sign-out to the login
+  // form instead. Both ends are checked: where you land, and who the header
+  // thinks you are.
+  for (const path of ["/account", "/profile"]) {
+    test(`signing out on ${path} lands on the home page, signed out`, async ({ page }) => {
+      const errors = collectPageErrors(page);
+      await stubBackend(page, fixtures);
+      await signIn(page);
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(path);
+
+      const accountMenu = page.getByRole("button", { name: /^Account menu for/ });
+      await expect(accountMenu).toBeVisible();
+
+      await page.getByRole("button", { name: "Sign out" }).click();
+
+      await expect(accountMenu).toHaveCount(0);
+      await expect(page).toHaveURL(/\/$/);
+      expect(errors).toEqual([]);
+    });
+  }
+
   test("admins are not offered the delete button", async ({ page }) => {
     await stubBackend(page, { ...fixtures, rpc: { is_admin: true } });
     await signIn(page);
