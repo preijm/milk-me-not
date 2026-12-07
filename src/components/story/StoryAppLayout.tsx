@@ -52,7 +52,7 @@ export const StoryAppLayout = ({ children, title, width = "narrow", back, classN
           {back && (
             <Link
               to={back.to}
-              className="mb-3 inline-flex items-center gap-1.5 text-[0.8125rem] font-bold text-story-muted no-underline transition-colors hover:text-story-green-dark"
+              className="-mt-3 mb-0.5 inline-flex min-h-11 items-center gap-1.5 text-[0.8125rem] font-bold text-story-muted no-underline transition-colors hover:text-story-green-dark"
             >
               <BackArrow />
               {back.label}

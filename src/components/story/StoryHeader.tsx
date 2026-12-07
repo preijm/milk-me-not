@@ -209,6 +209,9 @@ export const StoryHeader = ({
           open ? "pointer-events-auto" : "pointer-events-none",
         )}
         aria-hidden={!open}
+        // Closed, the panel is off-screen but its links were still in the tab
+        // order: a keyboard reader tabbed into something they could not see.
+        inert={!open}
       >
         <button
           type="button"

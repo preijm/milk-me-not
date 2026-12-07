@@ -30,7 +30,7 @@ import type { MilkTestResult } from "@/types/milk-test";
 export const TILE_LIMIT = 9;
 
 /** The reader's own tile: rate this carton, or change the rating they gave it. */
-const RateTile = ({ onRate }: { onRate: () => void }) => (
+const RateTile = ({ onRate, hasRated }: { onRate: () => void; hasRated: boolean }) => (
   <li className="min-w-0">
     <button
       type="button"
@@ -42,8 +42,12 @@ const RateTile = ({ onRate }: { onRate: () => void }) => (
           <path d="M12 5v14M5 12h14" />
         </svg>
       </span>
-      <span className="font-display text-[1.0625rem] font-bold leading-tight text-story-ink">Rate it yourself</span>
-      <span className="text-[0.75rem] font-medium text-story-muted-2">Takes a minute</span>
+      <span className="font-display text-[1.0625rem] font-bold leading-tight text-story-ink">
+        {hasRated ? "Change your rating" : "Rate it yourself"}
+      </span>
+      <span className="text-[0.75rem] font-medium text-story-muted-2">
+        {hasRated ? "You have rated this one" : "Takes a minute"}
+      </span>
     </button>
   </li>
 );
@@ -177,11 +181,14 @@ export const RecentRatings = ({
   isAuthed,
   onJoin,
   onRate,
+  hasRated = false,
 }: {
   ratings: MilkTestResult[];
   isAuthed: boolean;
   onJoin: () => void;
   onRate: () => void;
+  /** The reader already rated this carton, so the tile offers a change, not a first rating. */
+  hasRated?: boolean;
 }) => {
   const [openId, setOpenId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -195,7 +202,7 @@ export const RecentRatings = ({
   return (
     <div>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-        <RateTile onRate={onRate} />
+        <RateTile onRate={onRate} hasRated={hasRated} />
         {shown.map((test) => (
           <RatingTile key={test.id} test={test} onOpen={() => setOpenId(test.id)} />
         ))}

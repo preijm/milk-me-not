@@ -39,7 +39,7 @@ export const FeedHero = ({ items, isLoading, isAuthenticated }: FeedHeroProps) =
         <MemberPageHead
           kicker="Live from the community"
           title="The feed"
-          meta={isLoading ? "Loading the latest pours…" : `${items.length} verdicts${latestAgo ? `, newest ${latestAgo}` : ""}`}
+          meta={isLoading ? "Loading the latest pours…" : `${items.length} ${items.length === 1 ? "verdict" : "verdicts"}${latestAgo ? `, newest ${latestAgo}` : ""}`}
           className="lg:hidden"
         />
       )}

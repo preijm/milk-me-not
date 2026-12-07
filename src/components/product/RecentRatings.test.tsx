@@ -103,6 +103,16 @@ describe("RecentRatings", () => {
     expect(onRate).toHaveBeenCalled();
   });
 
+  it("offers a change instead when the reader already rated the carton", () => {
+    render(
+      <MemoryRouter>
+        <RecentRatings ratings={[rating()]} isAuthed onJoin={vi.fn()} onRate={vi.fn()} hasRated />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("button", { name: /change your rating/i })).toBeInTheDocument();
+    expect(screen.queryByText("Rate it yourself")).not.toBeInTheDocument();
+  });
+
   it("does not repeat the score in a tile with no photo", () => {
     draw([rating({ picture_path: null })]);
     const tile = screen.getByRole("button", { name: /open the 9.5 rating/i });

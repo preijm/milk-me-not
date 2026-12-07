@@ -9,11 +9,11 @@ const Notifications = () => {
     <StoryAppLayout title="Who replied, who agreed.">
       <div className="story-hairline overflow-hidden rounded-3xl bg-white">
         {notifications.length > 0 && unreadCount > 0 && (
-          <div className="flex justify-end border-b border-story-ink/[0.07] px-5 py-3">
+          <div className="flex justify-end border-b border-story-ink/[0.07] px-5 py-0.5">
             <button
               type="button"
               onClick={markAllAsRead}
-              className="text-[0.8125rem] font-bold text-story-green-dark transition-opacity md:hover:opacity-70"
+              className="inline-flex min-h-11 items-center text-[0.8125rem] font-bold text-story-green-dark transition-opacity md:hover:opacity-70"
             >
               Mark all read
             </button>

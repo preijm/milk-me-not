@@ -238,7 +238,7 @@ const QuickRateForm = ({
                 <StoryButton
                   type="button"
                   size="sm"
-                  className="flex-1 bg-[#d8453a] shadow-none hover:brightness-105"
+                  className="flex-1 bg-story-amber-dark shadow-none hover:brightness-105"
                   disabled={formState.isDeleting}
                   onClick={handleDelete}
                 >

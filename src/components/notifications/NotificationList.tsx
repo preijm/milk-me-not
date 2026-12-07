@@ -189,8 +189,8 @@ export function NotificationList({ variant = "dropdown" }: { variant?: "dropdown
   const at = (n: Notification) => new Date(n.created_at);
 
   const groups = [
-    { title: "Last week", items: notifications.filter((n) => at(n) > sevenDaysAgo) },
-    { title: "Last month", items: notifications.filter((n) => at(n) <= sevenDaysAgo && at(n) > thirtyDaysAgo) },
+    { title: "Past 7 days", items: notifications.filter((n) => at(n) > sevenDaysAgo) },
+    { title: "Past 30 days", items: notifications.filter((n) => at(n) <= sevenDaysAgo && at(n) > thirtyDaysAgo) },
     { title: "Earlier", items: notifications.filter((n) => at(n) <= thirtyDaysAgo) },
   ];
 

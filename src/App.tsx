@@ -65,7 +65,8 @@ const App = () => {
                 <VersionCheck />
                 <InstallBanner />
                 <TwoFactorGate>
-                <main>
+                {/* No <main> here: every page brings its own through its layout,
+                    and a second one around them nested two main landmarks. */}
                 <Suspense fallback={<PageFallback />}>
                 <LaunchScreenDone />
                 <Routes>
@@ -98,7 +99,6 @@ const App = () => {
                 <Route path="*" element={<NotFound />} />
               </Routes>
               </Suspense>
-                </main>
                 </TwoFactorGate>
               <Toaster />
             </BrowserRouter>
