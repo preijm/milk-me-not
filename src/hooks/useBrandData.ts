@@ -140,11 +140,8 @@ export const useBrandData = (inputValue: string, brandId: string, setBrandId: (i
       // Invalidate the brands cache so it picks up the new entry
       queryClient.invalidateQueries({ queryKey: ['brands'] });
 
-      toast({
-        title: "Success",
-        description: "New brand added successfully!",
-      });
-      
+      // No toast: the field now holds the new brand, which is the confirmation.
+      // Registering the product announces itself once at the end.
       console.log("New brand created:", data);
       return data;
     } catch (error) {

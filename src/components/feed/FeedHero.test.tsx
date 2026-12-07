@@ -55,4 +55,13 @@ describe("FeedHero", () => {
     expect(screen.getByText("The feed")).toBeInTheDocument();
     expect(screen.getByText(/2 verdicts/)).toBeInTheDocument();
   });
+
+  it("counts a single rating as one verdict, not as 1 verdicts", () => {
+    render(
+      <MemoryRouter>
+        <FeedHero items={items.slice(0, 1)} isLoading={false} isAuthenticated />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(/^1 verdict(,|$)/)).toBeInTheDocument();
+  });
 });

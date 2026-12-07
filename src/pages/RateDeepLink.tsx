@@ -64,16 +64,16 @@ const RateDeepLink = () => {
 
   if (isLoading || (user && resolved)) {
     return (
-      <div className="story-surface flex min-h-dvh items-center justify-center">
+      <main className="story-surface flex min-h-dvh items-center justify-center">
         <Loader className="h-7 w-7 animate-spin text-story-green-dark" aria-label="Loading" />
-      </div>
+      </main>
     );
   }
 
   // Unknown code — send them somewhere useful rather than a dead end.
   if (isError || !resolved) {
     return (
-      <div className="story-surface flex min-h-dvh flex-col items-center justify-center px-6 text-center">
+      <main className="story-surface flex min-h-dvh flex-col items-center justify-center px-6 text-center">
         <Seo
           title="Rate a plant milk — Milk Me Not"
           description="Scan a code, log a rating."
@@ -100,7 +100,7 @@ const RateDeepLink = () => {
             Go to Milk Me Not
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -110,7 +110,7 @@ const RateDeepLink = () => {
   ]);
 
   return (
-    <div className="story-surface flex min-h-dvh flex-col px-6 py-8">
+    <main className="story-surface flex min-h-dvh flex-col px-6 py-8">
       <Seo
         title={`Rate ${resolved.brand_name} ${resolved.product_name} — Milk Me Not`}
         description="Log your rating for this plant milk. Takes about ninety seconds."
@@ -160,7 +160,7 @@ const RateDeepLink = () => {
           See what others scored it
         </Link>
       </div>
-    </div>
+    </main>
   );
 };
 

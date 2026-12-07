@@ -20,6 +20,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/hooks/useAggregatedResults", () => ({ useAggregatedResults: () => ({ data: [] }) }));
+vi.mock("@/hooks/useMyRatingForProduct", () => ({ useMyRatingForProduct: () => ({ data: null }) }));
 vi.mock("@/components/product/useProductStory", () => ({
   useProductStory: () => state.story,
 }));

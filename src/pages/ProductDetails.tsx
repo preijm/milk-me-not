@@ -30,6 +30,7 @@ import { RecentRatings } from "@/components/product/RecentRatings";
 import { WhereSpotted } from "@/components/product/WhereSpotted";
 import { productRanks, type ProductRank } from "@/components/product/productRanks";
 import { useAggregatedResults } from "@/hooks/useAggregatedResults";
+import { useMyRatingForProduct } from "@/hooks/useMyRatingForProduct";
 
 const BackToRatings = () => <BackLink to="/results">All ratings</BackLink>;
 
@@ -49,6 +50,9 @@ const ProductDetails = () => {
   // leaving the page. Everyone else goes to sign-up, which is what the shared
   // CTA already does — previously this button sent even signed-in readers to a
   // blank /add, throwing away the product they had just chosen.
+  // Only asked for a signed-in reader; the tile then says what the sheet will do.
+  const { data: myRating } = useMyRatingForProduct(productId);
+
   const onRateClick = () => {
     if (cta.isAuthed && productId) setQuickRateOpen(true);
     else cta.go();
@@ -285,7 +289,7 @@ const ProductDetails = () => {
           }
         />
         <div className="mt-6">
-          <RecentRatings ratings={story.ratings} isAuthed={story.isAuthed} onJoin={cta.go} onRate={onRateClick} />
+          <RecentRatings ratings={story.ratings} isAuthed={story.isAuthed} onJoin={cta.go} onRate={onRateClick} hasRated={!!myRating} />
         </div>
       </Band>
 

@@ -90,21 +90,21 @@ describe("NotificationList", () => {
       make({ id: "c", created_at: daysAgo(90) }),
     ];
     renderList();
-    expect(screen.getByText("Last week")).toBeInTheDocument();
-    expect(screen.getByText("Last month")).toBeInTheDocument();
+    expect(screen.getByText("Past 7 days")).toBeInTheDocument();
+    expect(screen.getByText("Past 30 days")).toBeInTheDocument();
     expect(screen.getByText("Earlier")).toBeInTheDocument();
   });
 
   it("omits a group with nothing in it", () => {
     state.notifications = [make({ created_at: daysAgo(1) })];
     renderList();
-    expect(screen.getByText("Last week")).toBeInTheDocument();
+    expect(screen.getByText("Past 7 days")).toBeInTheDocument();
     expect(screen.queryByText("Earlier")).not.toBeInTheDocument();
   });
 
   it("shows the empty state when there is nothing", () => {
     renderList();
-    expect(screen.queryByText("Last week")).not.toBeInTheDocument();
+    expect(screen.queryByText("Past 7 days")).not.toBeInTheDocument();
   });
 
   it("says so while loading", () => {

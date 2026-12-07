@@ -136,11 +136,8 @@ export const NameSelect = ({ productName, setProductName, onNameIdChange, autoFo
       return;
     }
 
-    toast({
-      title: "Success",
-      description: "New product name added successfully!",
-    });
-    
+    // No toast: the field now holds the new name, which is the confirmation.
+    // With the brand's and the product's own, three "Success" toasts stacked.
     if (onNameIdChange) onNameIdChange(data.id);
     setIsDropdownVisible(false);
   };
