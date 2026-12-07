@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildSitemap, productEntries, STATIC_ENTRIES, type RatingRow } from "./sitemap";
+import { brandEntries, buildSitemap, productEntries, STATIC_ENTRIES, type RatingRow } from "./sitemap";
 
 const row = (product_id: string | null, created_at: string | null): RatingRow => ({ product_id, created_at });
 
@@ -62,5 +62,14 @@ describe("the whole file", () => {
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
     expect(xml.trimEnd().endsWith("</urlset>")).toBe(true);
     expect(xml.match(/<url>/g)).toHaveLength(STATIC_ENTRIES.length + 1);
+  });
+});
+
+describe("brand entries", () => {
+  it("adds one /brand/<slug> per head, with its lastmod", () => {
+    const xml = buildSitemap(null, brandEntries({ oatly: { lastmod: "2026-11-20" }, wunda: {} }));
+    expect(xml).toContain("<loc>https://milkmenot.com/brand/oatly</loc>\n    <lastmod>2026-11-20</lastmod>");
+    expect(xml).toContain("<loc>https://milkmenot.com/brand/wunda</loc>");
+    expect(xml.match(/<url>/g)).toHaveLength(STATIC_ENTRIES.length + 2);
   });
 });

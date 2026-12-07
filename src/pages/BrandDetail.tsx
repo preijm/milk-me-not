@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { Helmet } from "react-helmet-async";
 import { Seo } from "@/components/Seo";
 import {
   ArrowRight,
@@ -27,6 +28,8 @@ import { RATING_FACTS_KEY, fetchRatingFacts } from "@/hooks/useRatingFacts";
 import { backState } from "@/lib/backOrigin";
 import { brandFacts, brandState } from "@/lib/brandFacts";
 import { brandSlug } from "@/lib/brandLogo";
+import { brandSeo } from "@/lib/brandSeo";
+import { SITE_URL } from "@/lib/staticSeo";
 
 const OWNER_KIND_LABEL = {
   "own-label": "Supermarket own-label",
@@ -116,6 +119,12 @@ const BrandDetail = () => {
   if (isLoading) {
     return (
       <StoryLayout>
+        {/* The canonical alone. main.tsx removes the one brand/<slug>.html
+            carries, and a crawler's snapshot can land before the ratings do;
+            the file's title and description are left standing meanwhile. */}
+        <Helmet>
+          <link rel="canonical" href={`${SITE_URL}/brand/${slug}`} />
+        </Helmet>
         <Band ground="cream" size="lg">
           <div className="story-hairline h-96 animate-pulse rounded-3xl bg-white" aria-hidden />
         </Band>
@@ -200,15 +209,7 @@ const BrandDetail = () => {
 
   return (
     <StoryLayout>
-      <Seo
-        title={`${brand} — every rating | Milk Me Not`}
-        description={
-          gone
-            ? `${brand} has been discontinued. ${ratings} community rating${ratings === 1 ? "" : "s"} of their plant milks are still on Milk Me Not.`
-            : `${ratings} community rating${ratings === 1 ? "" : "s"} of ${brand} plant milks, averaging ${average?.toFixed(1)} on Milk Me Not.`
-        }
-        path={`/brand/${slug}`}
-      />
+      <Seo {...brandSeo({ brand, ratings, average })} path={`/brand/${slug}`} />
 
       {/* Two columns, like a product page: who the brand is on the left, the
           community's verdict on the right. Phone-only padding, as on /brands:

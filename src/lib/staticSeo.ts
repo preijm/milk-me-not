@@ -9,7 +9,8 @@
  * nine copies of one page, and filed them as duplicates of the home page.
  *
  * `/` is absent on purpose. Its file is `index.html`, which the Worker also
- * serves for every address it has no file for — /product/:id, /brand/:slug —
+ * serves for every address it has no file for — a product or brand rated
+ * since the last deploy, an unknown path —
  * so anything stamped into it would be claimed by all of those too.
  *
  * No imports: vite.config.ts loads this file in Node.
@@ -22,6 +23,9 @@ export const SITE_URL = "https://milkmenot.com";
  * gitignored and never mistaken for source.
  */
 export const PRODUCT_HEADS_FILE = "node_modules/.cache/milkmenot/product-heads.json";
+
+/** The same for every rated brand, turned into brand/<slug>.html. */
+export const BRAND_HEADS_FILE = "node_modules/.cache/milkmenot/brand-heads.json";
 
 export const STATIC_SEO = {
   "/results": {

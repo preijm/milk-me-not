@@ -19,8 +19,8 @@ Three things that look like omissions and are not:
 - **`index.html` has no canonical and must not get one.** The Worker serves it
   for every address with no file of its own — `/product/:id`, `/brand/:slug` —
   so a canonical in it would tell Google all of those are the home page.
-  Rated products now have files of their own (below); brands and products
-  added since the last deploy still fall through to it. That
+  Rated products and rated brands now have files of their own (below); those
+  rated since the last deploy still fall through to it. That
   is also why `/` is not in `STATIC_SEO`.
 - **The body is still empty.** Markup placed in `#root` is torn down and
   redrawn by `createRoot` on every visit — content, spinner, content — unless
@@ -69,7 +69,24 @@ the bundle is written and stamps each into `dist/product/<id>.html` with
     not on a click from another page. Both load as before.
   - `main.tsx` fetches the page's chunk before mounting, so no spinner is drawn.
     It must not be a top-level await: chunks can import the entry, and deadlock.
-- **Brand pages are not done yet.** `/brand/:slug` still gets `index.html`.
+
+## Every rated brand gets its own HTML file too
+Done the same way in December 2026, after Search Console still listed 9 URLs as
+"duplicate without user-selected canonical" with the products already fixed:
+`/brand/alpro` was served the home page's title and no canonical.
+
+`brandHeads` in `src/lib/brandSeo.ts` folds the same ratings into one head per
+brand, keyed by `brandSlug`, and the prebuild script writes them to
+`node_modules/.cache/milkmenot/brand-heads.json`. `routeHeads` stamps each into
+`dist/brand/<slug>.html`. `BrandDetail` builds its `<Seo>` with the same
+`brandSeo`, and the counts follow the page's own rules (scored ratings only,
+the first spelling whose slug matches), so file and loaded page agree.
+
+- **No data in the file**, unlike products. The page reads the whole board's
+  ratings for its ranks; embedding that in every brand file is not worth it.
+  Instead, while it loads, `BrandDetail` sets the canonical alone, so the
+  file's title and description stay up and a snapshot taken mid-load still has
+  a canonical (`main.tsx` removes the file's own).
 
 ## The sitemap reads the database, and is not committed
 `public/sitemap.xml` was nine hand-written routes. Google still found product
@@ -108,10 +125,10 @@ Three things that look like omissions and are not:
 - **Unrated products are left out.** That page has no `aggregateRating` and
   little else, which is exactly what lands in "crawled — currently not
   indexed". Today that is one product of 234.
-- **Brand pages are still out**, but for a narrower reason than before: a
-  `/brand/:slug` page is thinner than a product's — an owner and a trading
-  status — not because the list would go stale. That was the old reason and it
-  no longer holds for either.
+- **Brand pages are in** since December 2026, one per rated brand, each with
+  `lastmod` set to its newest rating. `brandEntries` reads the same heads the
+  build stamps into files, so every brand `<loc>` has a file with that
+  canonical.
 
 Two traps. Each `<loc>` must match the canonical `Seo.tsx` emits exactly —
 `${SITE_URL}${path}`, no trailing slash — or the sitemap invents a second

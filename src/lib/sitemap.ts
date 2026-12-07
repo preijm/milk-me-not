@@ -19,9 +19,7 @@ export const SITE_URL = "https://milkmenot.com";
 export const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/results", changefreq: "daily", priority: "0.9" },
-  // The brand index only. Individual /brand/:slug pages are still left out:
-  // they are a thinner page than a product's — an owner and a status — and
-  // nothing has asked Google for them yet.
+  // Individual /brand/:slug pages follow the products, from `brandEntries`.
   { path: "/brands", changefreq: "weekly", priority: "0.7" },
   { path: "/feed", changefreq: "daily", priority: "0.9" },
   { path: "/about", changefreq: "monthly", priority: "0.6" },
@@ -96,5 +94,14 @@ export const renderSitemap = (entries: SitemapEntry[]): string =>
  * file is worse than a short one: the assets Worker answers any unknown path
  * with index.html and a 200, so /sitemap.xml would serve HTML.
  */
-export const buildSitemap = (rows: RatingRow[] | null): string =>
-  renderSitemap([...STATIC_ENTRIES, ...productEntries(rows)]);
+export const buildSitemap = (rows: RatingRow[] | null, brands: SitemapEntry[] = []): string =>
+  renderSitemap([...STATIC_ENTRIES, ...productEntries(rows), ...brands]);
+
+/**
+ * One entry per rated brand, from the heads the build stamps into
+ * brand/<slug>.html — so every `<loc>` here has a file with that canonical.
+ */
+export const brandEntries = (heads: Record<string, { lastmod?: string }>): SitemapEntry[] =>
+  Object.entries(heads).map(([slug, { lastmod }]) =>
+    lastmod ? { path: `/brand/${slug}`, lastmod } : { path: `/brand/${slug}` },
+  );

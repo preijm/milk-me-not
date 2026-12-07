@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
-import { PRODUCT_HEADS_FILE, STATIC_SEO, htmlForRoute } from "./src/lib/staticSeo";
+import { BRAND_HEADS_FILE, PRODUCT_HEADS_FILE, STATIC_SEO, htmlForRoute } from "./src/lib/staticSeo";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 
 /**
@@ -50,8 +50,8 @@ const emitBuildId = () => ({
  *
  * `.html` files rather than `about/index.html`: the Worker serves a file at
  * the bare path and a folder index at the path with a trailing slash, and the
- * canonical is the bare one. Routes with no file — /product/:id and the like —
- * still fall through to `index.html`, which is untouched.
+ * canonical is the bare one. Routes with no file — a product or brand rated
+ * since the last deploy, an unknown path — still fall through to `index.html`, which is untouched.
  *
  * Only the head. The body is still the empty root React fills in, because
  * markup put there would be torn down and redrawn on every visit unless the
@@ -82,7 +82,23 @@ const routeHeads = () => ({
       const route = `/product/${id}`;
       writeFileSync(path.join(dir, `${route.slice(1)}.html`), htmlForRoute(shell, route, heads[id]));
     }
-    console.log(`route-heads: ${Object.keys(STATIC_SEO).length} fixed routes, ${ids.length} products`);
+
+    // And one per rated brand, the same way: /brand/<slug> used to be the
+    // home page's head too. Slugs are [a-z0-9-] by construction (brandSlug).
+    const brandFile = path.resolve(BRAND_HEADS_FILE);
+    const brands: Record<string, { title: string; description: string }> = existsSync(brandFile)
+      ? JSON.parse(readFileSync(brandFile, "utf8"))
+      : {};
+    const slugs = Object.keys(brands).filter((slug) => /^[a-z0-9-]+$/.test(slug));
+    if (slugs.length) mkdirSync(path.join(dir, "brand"), { recursive: true });
+    for (const slug of slugs) {
+      const route = `/brand/${slug}`;
+      const { title, description } = brands[slug];
+      writeFileSync(path.join(dir, `${route.slice(1)}.html`), htmlForRoute(shell, route, { title, description }));
+    }
+    console.log(
+      `route-heads: ${Object.keys(STATIC_SEO).length} fixed routes, ${ids.length} products, ${slugs.length} brands`,
+    );
   },
 });
 
