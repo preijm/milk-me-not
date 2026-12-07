@@ -4,6 +4,9 @@ import {
   validateEmail,
   validatePassword,
   validateUsername,
+  isUsernameTakenError,
+  USERNAME_PATTERN,
+  USERNAME_RULES_HINT,
   validateMilkTestInput,
   validateSearchInput,
   sanitizeForDatabase,
@@ -137,6 +140,43 @@ describe("security utilities", () => {
     it("rejects empty username", () => {
       expect(validateUsername("").isValid).toBe(false);
       expect(validateUsername(null as unknown as string).isValid).toBe(false);
+    });
+
+    it("accepts hyphens and underscores", () => {
+      expect(validateUsername("oat-fan_2").isValid).toBe(true);
+    });
+
+    it("rejects anything but letters, numbers, underscores and hyphens", () => {
+      for (const name of ["bad name!", "bad name", "oat!", "bad<name", " oatfan", "oatfän", "a.b"]) {
+        expect(validateUsername(name)).toEqual({ isValid: false, message: USERNAME_RULES_HINT });
+      }
+    });
+  });
+
+  describe("USERNAME_PATTERN", () => {
+    // Browsers compile the pattern attribute as `^(?:…)$` with the v flag and
+    // ignore it when that throws, which is how the unescaped hyphen got out.
+    it("compiles the way a browser compiles a pattern attribute", () => {
+      const compiled = new RegExp(`^(?:${USERNAME_PATTERN})$`, "v");
+      expect(compiled.test("oat-fan_2")).toBe(true);
+      expect(compiled.test("bad name!")).toBe(false);
+    });
+  });
+
+  describe("isUsernameTakenError", () => {
+    it("recognises the unique-constraint failure", () => {
+      expect(
+        isUsernameTakenError({
+          code: "23505",
+          message: 'duplicate key value violates unique constraint "profiles_username_unique"',
+        }),
+      ).toBe(true);
+    });
+
+    it("leaves every other failure alone", () => {
+      expect(isUsernameTakenError(new Error("network down"))).toBe(false);
+      expect(isUsernameTakenError({ code: "42501" })).toBe(false);
+      expect(isUsernameTakenError(null)).toBe(false);
     });
   });
 

@@ -4,6 +4,13 @@ import { StoryButton } from "@/components/story/primitives";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  isUsernameTakenError,
+  validateUsername,
+  USERNAME_PATTERN,
+  USERNAME_RULES_HINT,
+  USERNAME_TAKEN_MESSAGE,
+} from "@/lib/security";
 import { Save } from "lucide-react";
 
 export default function ProfileSettings() {
@@ -11,6 +18,7 @@ export default function ProfileSettings() {
   // What the database holds, so the button only wakes up once there is
   // something to save — the same rule "Update password" already follows.
   const [savedUsername, setSavedUsername] = useState("");
+  const [usernameError, setUsernameError] = useState("");
   const [email, setEmail] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
@@ -46,6 +54,16 @@ export default function ProfileSettings() {
     e.preventDefault();
     if (!userId) return;
 
+    // The pattern attribute below is a courtesy; this is the check. A browser
+    // drops a pattern it cannot compile without saying so, which is how
+    // "bad name!" used to save.
+    const validation = validateUsername(username);
+    if (!validation.isValid) {
+      setUsernameError(validation.message);
+      return;
+    }
+    setUsernameError("");
+
     setLoading(true);
     try {
       const { data: existingUser } = await supabase
@@ -56,11 +74,7 @@ export default function ProfileSettings() {
         .maybeSingle();
 
       if (existingUser) {
-        toast({
-          title: "Username taken",
-          description: "Please choose a different username.",
-          variant: "destructive",
-        });
+        setUsernameError(USERNAME_TAKEN_MESSAGE);
         return;
       }
 
@@ -77,6 +91,12 @@ export default function ProfileSettings() {
         description: "Profile updated successfully.",
       });
     } catch (error: unknown) {
+      // The lookup above cannot see every profile, so the unique constraint is
+      // what really answers "is it taken" — in words, not Postgres's.
+      if (isUsernameTakenError(error)) {
+        setUsernameError(USERNAME_TAKEN_MESSAGE);
+        return;
+      }
       const err = error as Error;
       toast({
         title: "Error",
@@ -104,16 +124,24 @@ export default function ProfileSettings() {
             type="text"
             placeholder="Username"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(e) => {
+              setUsername(e.target.value);
+              if (usernameError) setUsernameError("");
+            }}
             required
             minLength={2}
             maxLength={30}
-            pattern="^[a-zA-Z0-9_-]+$"
+            pattern={USERNAME_PATTERN}
             title="Username can only contain letters, numbers, underscores, and hyphens"
+            aria-invalid={usernameError ? true : undefined}
           />
-          <p className="mt-1.5 text-[0.75rem] text-story-muted-2">
-            Only letters, numbers, underscores, and hyphens allowed
-          </p>
+          {usernameError ? (
+            <p className="mt-1.5 text-[0.75rem] font-medium text-story-amber-dark" role="alert">
+              {usernameError}
+            </p>
+          ) : (
+            <p className="mt-1.5 text-[0.75rem] text-story-muted-2">{USERNAME_RULES_HINT}</p>
+          )}
         </div>
 
         <StoryButton type="submit" size="md" disabled={loading || username === savedUsername}>

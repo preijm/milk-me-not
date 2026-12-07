@@ -9,6 +9,12 @@ import {
 } from "@/components/story";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  isUsernameTakenError,
+  validateUsername,
+  USERNAME_PATTERN,
+  USERNAME_TAKEN_MESSAGE,
+} from "@/lib/security";
 import { Upload, User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -33,6 +39,7 @@ export const ProfileEditDialog = ({
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(currentAvatarUrl || null);
   const [isLoading, setIsLoading] = useState(false);
+  const [usernameError, setUsernameError] = useState("");
   const { toast } = useToast();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,6 +60,17 @@ export const ProfileEditDialog = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Only a name the member actually changed is held to the rule: one from
+    // before the rule existed must not stop them changing their picture.
+    if (username !== currentUsername) {
+      const validation = validateUsername(username);
+      if (!validation.isValid) {
+        setUsernameError(validation.message);
+        return;
+      }
+    }
+    setUsernameError("");
     setIsLoading(true);
 
     try {
@@ -105,6 +123,10 @@ export const ProfileEditDialog = ({
       onSuccess();
       onOpenChange(false);
     } catch (error: unknown) {
+      if (isUsernameTakenError(error)) {
+        setUsernameError(USERNAME_TAKEN_MESSAGE);
+        return;
+      }
       const err = error as Error;
       toast({
         title: "Error updating profile",
@@ -150,13 +172,24 @@ export const ProfileEditDialog = ({
           </div>
         </div>
 
-        <StoryField label="Username" htmlFor="username" hint="This is the name shown on your ratings.">
+        <StoryField
+          label="Username"
+          htmlFor="username"
+          hint="Shown on your ratings. Letters, numbers, underscores and hyphens."
+          error={usernameError ? <span role="alert">{usernameError}</span> : undefined}
+        >
           <StoryInput
             id="username"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(e) => {
+              setUsername(e.target.value);
+              if (usernameError) setUsernameError("");
+            }}
             placeholder="What should we call you?"
-            maxLength={50}
+            maxLength={30}
+            pattern={username !== currentUsername ? USERNAME_PATTERN : undefined}
+            title="Letters, numbers, underscores and hyphens only"
+            aria-invalid={usernameError ? true : undefined}
             required
           />
         </StoryField>

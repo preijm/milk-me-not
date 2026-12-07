@@ -5,7 +5,7 @@ import AuthFormInputs from "./AuthFormInputs";
 import AuthFormButtons from "./AuthFormButtons";
 import GoogleSignInButton from "./GoogleSignInButton";
 import { useAuthOperations } from "@/hooks/auth/useAuthOperations";
-import { sanitizeInput } from "@/lib/security";
+import { sanitizeInput, validateUsername } from "@/lib/security";
 
 interface AuthFormProps {
   onForgotPassword: () => void;
@@ -63,6 +63,17 @@ const AuthForm = ({
       blank = true;
     }
     if (blank) return;
+
+    // Checked as typed, not as sanitized: sanitizing first would sign
+    // "bad<name" up as "badname" without a word. The form is noValidate, so
+    // the pattern attribute on the input never runs here at all.
+    if (!isLogin) {
+      const usernameValidation = validateUsername(username.trim());
+      if (!usernameValidation.isValid) {
+        setUsernameError(usernameValidation.message);
+        return;
+      }
+    }
     
     if (isLogin) {
       const result = await signIn(sanitizedEmail, password);
