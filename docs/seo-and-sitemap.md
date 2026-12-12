@@ -137,3 +137,20 @@ today, and past that this truncates silently, with `/results` reading the same
 call and thinning out first.
 
 
+
+## Reading the Search Console page-indexing report
+A walk through every row of "Waarom pagina's niet worden geïndexeerd", made on
+7–12 December 2026, with each cause checked against the live site. Most rows
+show the site working as intended. Search Console marks every row "not indexed"
+whether or not anything is wrong. **Don't press "Validatie starten" on a row
+that is meant to stay:** it can only end in "Mislukt".
+
+| Row (Dutch UI) | Dec 2026 | What it is | Act? |
+|---|---|---|---|
+| Alternatieve pagina met correcte canonieke tag | 98 | Filter and sort links (`/results?plants=oat`, `/brands?sortColumn=…`, `/brand/x?sort=…`), each with a canonical pointing at the clean page. Grew once the product pages, full of `/results?…` links, entered the sitemap. | No. Correct as it is. Worry only if a clean `/product/…` or `/brand/…` URL with no `?` turns up in the examples. |
+| Gevonden – momenteel niet geïndexeerd | 102 | Known but not yet fetched. The sitemap went from 9 URLs to ~240 on 24 Nov, and to ~320 with the brands. A young site is crawled slowly. robots.txt allows Googlebot, and a product page answers 200 in ~0.65 s. | Wait. Look again in January: if it's still ~100 with "Laatst gecrawld: N.v.t.", Google is choosing not to crawl, and the fix is more links in. |
+| Dubbele pagina, Google heeft een andere canonieke pagina gekozen | 31 | The "Loading — Milk Me Not" snapshots (see above), fixed on 3 Dec. Checked with the database blocked: a product page still draws its own title, heading and canonical from its file. | Revalidate once Google has recrawled them, about a week after 3 Dec. If URL inspection shows one crawled *after* 3 Dec with another product as Google's canonical, two products are reading as the same page. |
+| Pagina met omleiding | 21 | Old addresses forwarding in one hop: `http://` and `www.` with a 301, a trailing slash and `/x.html` with a 307 (the Cloudflare assets default). | No. It grows a little as old `www` links are recrawled. |
+| Dubbele pagina zonder door de gebruiker geselecteerde canonieke versie | 9 | All nine were `http://www.…/product/…` URLs last crawled 20–21 Nov, before the product heads. They now 301 to a page with its own canonical. Brand pages, which had no canonical until December, weren't in it. | Let the validation of 26 Nov run. Restart it if it fails. |
+| Uitgesloten door tag noindex | 1 | Noindex is deliberate on `/rate/:id`, `/auth`, `/reset-password`, not-found pages (product, brand, profile, 404), and a product page whose query errored. | Only if the URL is a real, existing `/product/…` page: that would be the database-error case. |
+| Gecrawld – momenteel niet geïndexeerd | 1 | Fetched and set aside, usually because the page is thin (a product with almost no ratings) or near-duplicate. | Depends on the URL. For one page, "Indexering aanvragen" in URL inspection beats validating the row. |
