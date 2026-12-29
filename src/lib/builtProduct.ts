@@ -9,7 +9,8 @@
  * It only fills the query cache's first value, marked as old, so the database
  * is still asked at once and a newer rating replaces it.
  */
-import { BUILT_PRODUCT_ID, type BuiltProduct } from "@/lib/productSeo";
+import type { BuiltProduct } from "@/lib/productSeo";
+import { BUILT_PRODUCT_ID } from "@/lib/staticSeo";
 
 let built: BuiltProduct | null = null;
 

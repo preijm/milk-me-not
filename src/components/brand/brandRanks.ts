@@ -1,4 +1,5 @@
-import { brandFacts, type BrandOwnerKind } from "@/lib/brandFacts";
+// Relative, because the sitemap script loads this in Node (see brandView.ts).
+import { brandFacts, type BrandOwnerKind } from "../../lib/brandFacts";
 import type { BrandSummary } from "./brandSummary";
 
 /** One place on one board: "#3 of 74 brands". Same shape as a product's. */
