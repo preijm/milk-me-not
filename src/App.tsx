@@ -14,6 +14,7 @@ import { InstallBanner } from "@/components/install/InstallBanner";
 import { LaunchScreenDone } from "@/components/install/LaunchScreenDone";
 const Home = lazy(() => import("./pages/Home"));
 import { Loader } from "lucide-react";
+import { loadBrandPage } from "@/lib/brandPage";
 import { loadProductPage } from "@/lib/productPage";
 
 // Lazy-loaded routes for code splitting
@@ -36,7 +37,7 @@ const FAQ = lazy(() => import("./pages/FAQ"));
 const RateDeepLink = lazy(() => import("./pages/RateDeepLink"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Brands = lazy(() => import("./pages/Brands"));
-const BrandDetail = lazy(() => import("./pages/BrandDetail"));
+const BrandDetail = lazy(loadBrandPage);
 
 const PageFallback = () => (
   <div className="min-h-screen flex items-center justify-center">

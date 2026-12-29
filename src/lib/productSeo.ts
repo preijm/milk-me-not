@@ -36,9 +36,6 @@ export const productSeo = ({ brandName, productName, count, avgScore }: ProductS
     : `Be the first to rate ${brandName} ${productName} on Milk Me Not.`,
 });
 
-/** The id of the script element in product/<id>.html that holds a `BuiltProduct`. */
-export const BUILT_PRODUCT_ID = "built-product";
-
 /** What `product_search_view` says about a product, as far as its page uses it. */
 export interface ProductFacts {
   id: string | null;

@@ -82,11 +82,24 @@ brand, keyed by `brandSlug`, and the prebuild script writes them to
 `brandSeo`, and the counts follow the page's own rules (scored ratings only,
 the first spelling whose slug matches), so file and loaded page agree.
 
-- **No data in the file**, unlike products. The page reads the whole board's
-  ratings for its ranks; embedding that in every brand file is not worth it.
-  Instead, while it loads, `BrandDetail` sets the canonical alone, so the
-  file's title and description stay up and a snapshot taken mid-load still has
-  a canonical (`main.tsx` removes the file's own).
+- **The file carries that one brand's data**, since late December 2026, as JSON
+  in `#built-brand`: name, average, rating count, products and ranks. Until then
+  it held none, because ranks need the whole board and that is too much to put
+  in every file. The build now works the ranks out and ships only the answer.
+  Preventive: no brand had yet been filed under "Google chose a different
+  canonical", but every one drew the same grey block until the ratings came.
+  - `brandView` (`src/components/brand/brandView.ts`) makes it, and the page
+    runs the same function over the live ratings, so nothing shifts when they
+    replace it. It is loaded in Node, so relative imports only.
+  - `src/lib/builtBrand.ts` reads it, and hands it out only for its own slug.
+    It is **not** in the query cache: `RATING_FACTS_KEY` is the whole board, and
+    other pages would take one brand for all of it.
+  - Dates, countries and raters are left out; the page shows none of them.
+    Members get the data too, as the page is the same for everyone.
+  - `main.tsx` fetches the page's chunk before mounting, as for products.
+- **Without data** — a click from another page, or a brand rated since the last
+  deploy — `BrandDetail` sets the canonical alone while it loads, so a snapshot
+  taken then still has one (`main.tsx` removes the file's own).
 
 ## The sitemap reads the database, and is not committed
 `public/sitemap.xml` was nine hand-written routes. Google still found product

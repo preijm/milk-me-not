@@ -27,6 +27,13 @@ export const PRODUCT_HEADS_FILE = "node_modules/.cache/milkmenot/product-heads.j
 /** The same for every rated brand, turned into brand/<slug>.html. */
 export const BRAND_HEADS_FILE = "node_modules/.cache/milkmenot/brand-heads.json";
 
+/**
+ * The ids of the script elements that hold a page's data: a `BuiltProduct` in
+ * product/<id>.html, a `BuiltBrand` in brand/<slug>.html.
+ */
+export const BUILT_PRODUCT_ID = "built-product";
+export const BUILT_BRAND_ID = "built-brand";
+
 export const STATIC_SEO = {
   "/results": {
     title: "Results — Plant-milk ratings | Milk Me Not",
@@ -89,6 +96,7 @@ export function htmlForRoute(
   shell: string,
   path: string,
   { title, description, data }: { title: string; description: string; data?: unknown },
+  dataId: string = BUILT_PRODUCT_ID,
 ): string {
   const t = escapeAttr(title);
   const d = escapeAttr(description);
@@ -125,6 +133,6 @@ export function htmlForRoute(
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
   return withHead.replace(
     root,
-    () => `<script type="application/json" id="built-product">${json}</script>\n    ${root}`,
+    () => `<script type="application/json" id="${dataId}">${json}</script>\n    ${root}`,
   );
 }

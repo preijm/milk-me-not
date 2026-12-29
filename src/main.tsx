@@ -2,6 +2,8 @@ import { createRoot } from 'react-dom/client'
 import { HelmetProvider } from 'react-helmet-async'
 import App from './App.tsx'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
+import { preloadBrandPage } from './lib/brandPage'
+import { captureBuiltBrand, hasBuiltBrand } from './lib/builtBrand'
 import { captureBuiltProduct, hasBuiltProduct } from './lib/builtProduct'
 import { preloadProductPage } from './lib/productPage'
 import { startErrorReporting } from './lib/errorReporting'
@@ -42,9 +44,11 @@ const mount = () => createRoot(document.getElementById("root")!).render(
   </ErrorBoundary>
 );
 
-// A product's file carries its data. Take it, and have the page's code ready
-// too, so the first thing drawn is the finished page. Not a top-level await:
+// A product's or brand's file carries its data. Take it, and have the page's
+// code ready too, so the first thing drawn is the finished page. Not a top-level await:
 // the page's chunk may import this one, and each would wait for the other.
 captureBuiltProduct(document);
+captureBuiltBrand(document);
 if (hasBuiltProduct()) void preloadProductPage().then(mount);
+else if (hasBuiltBrand()) void preloadBrandPage().then(mount);
 else mount();

@@ -22,13 +22,13 @@ import {
 import { ProductIdentity } from "@/components/story/ProductIdentity";
 import { ProductSortHeader, ProductSortSheet } from "@/components/brand/ProductSortControls";
 import { productSortQuery, readProductSort, sortProducts, type ProductSort } from "@/components/brand/brandProductSort";
-import { brandSummaries, findBrandName, productsForBrand } from "@/components/brand/brandSummary";
-import { brandRanks, type BrandRank } from "@/components/brand/brandRanks";
+import type { BrandRank } from "@/components/brand/brandRanks";
+import { brandView } from "@/components/brand/brandView";
 import { RATING_FACTS_KEY, fetchRatingFacts } from "@/hooks/useRatingFacts";
 import { backState } from "@/lib/backOrigin";
 import { brandFacts, brandState } from "@/lib/brandFacts";
-import { brandSlug } from "@/lib/brandLogo";
 import { brandSeo } from "@/lib/brandSeo";
+import { builtBrandFor } from "@/lib/builtBrand";
 import { SITE_URL } from "@/lib/staticSeo";
 
 const OWNER_KIND_LABEL = {
@@ -90,36 +90,29 @@ const siteLabel = (url: string) => {
  */
 const BrandDetail = () => {
   const { brandSlug: slug = "" } = useParams();
-  const { data: facts = [], isLoading } = useQuery({
+  const { data: facts, isLoading } = useQuery({
     queryKey: RATING_FACTS_KEY,
     queryFn: fetchRatingFacts,
   });
 
-  const brand = useMemo(() => findBrandName(facts, slug, brandSlug), [facts, slug]);
-  const products = useMemo(() => (brand ? productsForBrand(facts, brand) : []), [facts, brand]);
-  const ranks = useMemo(() => (brand ? brandRanks(brandSummaries(facts), brand) : []), [facts, brand]);
+  // What the build wrote into this brand's file, until the live ratings are in
+  // — and after them never again, even if they say the brand has gone.
+  const view = useMemo(() => (facts ? brandView(facts, slug) : builtBrandFor(slug)), [facts, slug]);
 
   // In the query string, like the brand index, so a sorted page is a link. The
   // router state goes along or the back link would forget where you came from.
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const sort = useMemo(() => readProductSort(searchParams), [searchParams]);
-  const rows = useMemo(() => sortProducts(products, sort), [products, sort]);
+  const rows = useMemo(() => sortProducts(view?.products ?? [], sort), [view, sort]);
   const setSort = (next: ProductSort) =>
     setSearchParams(productSortQuery(next), { replace: true, state: location.state });
 
-  const ratings = products.reduce((sum, p) => sum + p.n, 0);
-  const average = ratings ? products.reduce((sum, p) => sum + p.avg * p.n, 0) / ratings : null;
-  const info = brand ? brandFacts(brand) : null;
-  const state = brand ? brandState(brand) : "unchecked";
-  const status = info?.status;
-  // The page's products are already sorted best first.
-  const best = products[0];
-
-  if (isLoading) {
+  if (!view && isLoading) {
     return (
       <StoryLayout>
-        {/* The canonical alone. main.tsx removes the one brand/<slug>.html
+        {/* A click from another page, or a brand with no file or data of its
+            own. The canonical alone: main.tsx removes the one brand/<slug>.html
             carries, and a crawler's snapshot can land before the ratings do;
             the file's title and description are left standing meanwhile. */}
         <Helmet>
@@ -132,7 +125,7 @@ const BrandDetail = () => {
     );
   }
 
-  if (!brand) {
+  if (!view) {
     return (
       <StoryLayout>
         <Seo
@@ -161,6 +154,12 @@ const BrandDetail = () => {
     );
   }
 
+  const { brand, ratings, average, products, ranks } = view;
+  const info = brandFacts(brand);
+  const state = brandState(brand);
+  const status = info?.status;
+  // The page's products are already sorted best first.
+  const best = products[0];
   const owner = info?.owner;
   const gone = state === "discontinued";
   const origin = info?.origin;
