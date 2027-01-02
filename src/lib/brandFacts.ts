@@ -131,8 +131,8 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   // The chain is the useful half here: it is the difference between "rated 8.1"
   // and "rated 8.1, and only Lidl sells it".
   vemondo: { owner: { name: "Lidl", kind: "own-label", chain: "Lidl" }, origin: "DE", status: { state: "listed", checked: "2026-12-07", source: "https://unternehmen.lidl.de/pressemitteilungen/2026/261029_v-label-award" } },
-  "my-vay": { owner: { name: "Aldi", kind: "own-label", chain: "Aldi" }, origin: "DE" },
-  biobio: { owner: { name: "Netto Marken-Discount", kind: "own-label", chain: "Netto" }, origin: "DE" },
+  "my-vay": { owner: { name: "Aldi", kind: "own-label", chain: "Aldi" }, origin: "DE", status: { state: "listed", checked: "2027-01-02", source: "https://www.prospektangebote.de/geschaefte/aldi-nord/angebote/my-vay-barista-haferdrink-angebot-64600966/" } },
+  biobio: { owner: { name: "Netto Marken-Discount", kind: "own-label", chain: "Netto" }, origin: "DE", status: { state: "listed", checked: "2027-01-02", source: "https://www.prospektangebote.de/geschaefte/netto-marken-discount/angebote/biobio-haferdrink-angebot-64470752/" } },
   "take-it-veggie": { owner: { name: "Kaufland", kind: "own-label", chain: "Kaufland" }, origin: "DE" },
   "ah-terra": { owner: { name: "Albert Heijn", kind: "own-label", chain: "Albert Heijn" }, origin: "NL", status: { state: "listed", checked: "2026-12-07", source: "https://www.ah.nl/producten/product/wi462463/ah-terra-plantaardige-haverdrink-ongezoet" } },
   auchan: { owner: { name: "Auchan", kind: "own-label", chain: "Auchan" }, origin: "FR" },
@@ -140,12 +140,19 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   // Picnic is app-only, so no public page shows the oat drink; the owner, who
   // shops there, confirmed it is still in the range on 7 December 2026.
   picnic: { owner: { name: "Picnic", kind: "own-label", chain: "Picnic" }, origin: "NL", status: { state: "listed", checked: "2026-12-07" } },
-  "edeka-bio-my-veggie": { owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" }, origin: "DE" },
-  "rewe-bio": { owner: { name: "REWE", kind: "own-label", chain: "REWE" }, origin: "DE" },
-  "bio-plus": { owner: { name: "Superunie", kind: "own-label" }, origin: "NL" },
+  // Renamed, not gone: the release says the organic MY VEGGIE products move
+  // into EDEKA Bio, and the rest of MY VEGGIE into EDEKA Herzstücke.
+  "edeka-bio-my-veggie": {
+    owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" },
+    origin: "DE",
+    status: { state: "listed", checked: "2027-01-02", source: "https://verbund.edeka/verbunds-website/presse/pressemitteilungen/2026/edeka_pi_produkt-pr_vegane-produktauswahl.pdf" },
+    note: "EDEKA announced in January 2026 that its organic MY VEGGIE products are being folded into the EDEKA Bio range, so newer cartons may say just EDEKA Bio.",
+  },
+  "rewe-bio": { owner: { name: "REWE", kind: "own-label", chain: "REWE" }, origin: "DE", status: { state: "listed", checked: "2027-01-02", source: "https://www.rewe.de/shop/p/rewe-bio-pflanzlich-hafer-drink-ohne-zuckerzusatz-1l/2587736" } },
+  "bio-plus": { owner: { name: "Superunie", kind: "own-label" }, origin: "NL", status: { state: "listed", checked: "2027-01-02", source: "https://www.supermarktscanner.nl/product-vergelijken/bio%20drink" } },
   dmbio: { owner: { name: "dm-drogerie markt", kind: "own-label", chain: "dm" }, origin: "DE", status: { state: "listed", checked: "2026-12-07", source: "https://www.dm.de/p/d/1453941/dmbio-pflanzendrink-haferdrink-natur" } },
   // Superunie's shared brand, carried by the Dutch chains in that buying group.
-  melkan: { owner: { name: "Superunie", kind: "own-label" }, origin: "NL" },
+  melkan: { owner: { name: "Superunie", kind: "own-label" }, origin: "NL", status: { state: "listed", checked: "2027-01-02", source: "https://www.supermarktscanner.nl/product-vergelijken/melkan%20sojadrink" } },
   enerbio: { owner: { name: "Rossmann", kind: "own-label", chain: "Rossmann" }, origin: "DE" },
   "edeka-bio": { owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" }, origin: "DE" },
   "edeka-herzstucke": { owner: { name: "EDEKA", kind: "own-label", chain: "EDEKA" }, origin: "DE" },
@@ -168,7 +175,13 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   // ── Brands inside a larger portfolio ─────────────────────────────────
   alpro: { owner: { name: "Danone", kind: "group" }, origin: "BE", website: { url: "https://www.alpro.com", checked: "2026-12-03" }, status: { state: "listed", checked: "2026-12-07", source: "https://www.danone.com/de/de/newsroom/pressemeldungen/alpro-lanciert-ready-to-drink-matcha-mit-kokosnuss.html" } },
   "friesche-vlag": { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL", website: { url: "https://www.frieschevlag.nl", checked: "2026-12-04" } },
-  campina: { owner: { name: "FrieslandCampina", kind: "group" }, origin: "NL", website: { url: "https://www.campina.nl/plantaardig", checked: "2026-12-04" } },
+  campina: {
+    owner: { name: "FrieslandCampina", kind: "group" },
+    origin: "NL",
+    website: { url: "https://www.campina.nl/plantaardig", checked: "2026-12-04" },
+    status: { state: "listed", checked: "2027-01-02", source: "https://www.campina.nl/plantaardig" },
+    note: "Campina still lists its plant-based soy and oat drinks, but Jumbo no longer sells the oat drink online (checked 2 January 2027).",
+  },
   "oddly-good": { owner: { name: "Valio", kind: "group" }, origin: "FI", website: { url: "https://www.oddlygood.com", checked: "2026-12-03" } },
   // Bought by Oddlygood, the plant-based company spun out of Valio, in October
   // 2024; it trades on under its own name from the UK.
@@ -182,16 +195,16 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
   },
   // Triballat Noyal renamed itself Olga on 1 April 2022.
   sojasun: { owner: { name: "Olga", kind: "group" }, origin: "FR", website: { url: "https://www.sojasun.com", checked: "2026-12-04" } },
-  elovena: { owner: { name: "Raisio", kind: "group" }, origin: "FI", website: { url: "https://elovena.fi", checked: "2026-12-04" } },
+  elovena: { owner: { name: "Raisio", kind: "group" }, origin: "FI", website: { url: "https://elovena.fi", checked: "2026-12-04" }, status: { state: "listed", checked: "2027-01-02", source: "https://www.minimani.fi/elovena-kaurajuoma-kahviin-1l.html" } },
   bjorg: { owner: { name: "Ecotone", kind: "group" }, origin: "FR", website: { url: "https://www.bjorg.fr", checked: "2026-12-03" }, status: { state: "listed", checked: "2026-12-07", source: "https://www.auchan.fr/bjorg-boisson-vegetale-avoine-bio/pr-C1263864" } },
   zonnatura: { owner: { name: "Ecotone", kind: "group" }, origin: "NL", website: { url: "https://zonnatura.nl", checked: "2026-12-04" } },
-  alnatura: { owner: { name: "Alnatura", kind: "group" }, origin: "DE", website: { url: "https://www.alnatura.de", checked: "2026-12-03" } },
-  allos: { owner: { name: "Ecotone", kind: "group" }, origin: "DE", website: { url: "https://www.allos.de", checked: "2026-12-04" } },
+  alnatura: { owner: { name: "Alnatura", kind: "group" }, origin: "DE", website: { url: "https://www.alnatura.de", checked: "2026-12-03" }, status: { state: "listed", checked: "2027-01-02", source: "https://www.rewe.de/shop/p/alnatura-bio-hafer-drink-ohne-zucker-1l/7381513" } },
+  allos: { owner: { name: "Ecotone", kind: "group" }, origin: "DE", website: { url: "https://www.allos.de", checked: "2026-12-04" }, status: { state: "listed", checked: "2027-01-02", source: "https://www.allos.de/produkte/pflanzliche-drinks/" } },
   // Bought by Wessanen in 2018; Wessanen is now Ecotone.
   "abbot-kinney-s": { owner: { name: "Ecotone", kind: "group" }, origin: "NL", website: { url: "https://abbotkinneys.com", checked: "2026-12-04" } },
   "boom-box": { owner: { name: "Atlantic Grupa", kind: "group" }, origin: "HR", website: { url: "https://boombox.eu", checked: "2026-12-04" } },
   // Tymbark's range, so the link is its page on tymbark.com.
-  "just-plants": { owner: { name: "Maspex", kind: "group" }, origin: "PL", website: { url: "https://tymbark.com/produkty/just-plants/", checked: "2026-12-04" } },
+  "just-plants": { owner: { name: "Maspex", kind: "group" }, origin: "PL", website: { url: "https://tymbark.com/produkty/just-plants/", checked: "2026-12-04" }, status: { state: "listed", checked: "2027-01-02", source: "https://tymbark.com/produkty/just-plants/" } },
   "fazer-aito": { owner: { name: "Fazer", kind: "group" }, origin: "FI", website: { url: "https://www.fazer.fi", checked: "2026-12-04" } },
 
   // provamel.com redirected to Alpro's organic range ("Alpro Bio") when this
@@ -205,7 +218,7 @@ const BRAND_FACTS: Record<string, BrandFacts> = {
 
   // ── Their own companies ──────────────────────────────────────────────
   oatly: { owner: { name: "Oatly Group", kind: "independent" }, origin: "SE", website: { url: "https://www.oatly.com", checked: "2026-12-03" }, status: { state: "listed", checked: "2026-12-07", source: "https://www.oatly.com/products/oat-drink/oat-drink-1l" } },
-  vly: { owner: { name: "vly foods", kind: "independent" }, origin: "DE", website: { url: "https://www.vlyfoods.com", checked: "2026-12-04" } },
+  vly: { owner: { name: "vly foods", kind: "independent" }, origin: "DE", website: { url: "https://www.vlyfoods.com", checked: "2026-12-04" }, status: { state: "listed", checked: "2027-01-02", source: "https://www.vlyfoods.com" } },
   berief: {
     owner: { name: "Unternehmensgruppe Theo Müller", kind: "group" },
     origin: "DE",
